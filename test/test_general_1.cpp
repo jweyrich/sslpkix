@@ -1,9 +1,11 @@
 #include <catch2/catch_test_macros.hpp>
+
+#include "sslpkix/sslpkix.h"
+
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include "sslpkix/sslpkix.h"
 
 struct TestObjects {
 	std::unique_ptr<sslpkix::CertificateName> subject;

@@ -1,13 +1,15 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
+
+#include "sslpkix/x509/key.h"
+#include "sslpkix/x509/key_factory.h"
+
 #include <openssl/pem.h>
 #include <openssl/evp.h>
 #include <openssl/bio.h>
 #include <openssl/err.h>
 #include <sstream>
-#include <memory>
-
-#include "sslpkix/x509/key.h"
+#include <memory> // For std::unique_ptr
 
 using namespace sslpkix;
 

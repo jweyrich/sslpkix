@@ -1,33 +1,29 @@
 #pragma once
 
-#include <iostream>
-#include <memory>
-#include <functional>
-#include <stdexcept>
-#include <openssl/x509v3.h>
-#include <openssl/x509_vfy.h>
 #include "sslpkix/exception.h"
 #include "sslpkix/x509/cert.h"
+#include <memory> // For std::unique_ptr and std::move
+#include <openssl/x509_vfy.h> // For X509_STORE_CTX
 
 namespace sslpkix {
 
 namespace error {
     namespace cert_store {
-        using BadAllocError = BadAllocError;
-        using RuntimeError = RuntimeError;
+        using BadAllocError = exception::BadAllocError;
+        using RuntimeError = exception::RuntimeError;
     } // cert_store
 
     namespace cert_store_context {
-        using BadAllocError = BadAllocError;
-        using RuntimeError = RuntimeError;
+        using BadAllocError = exception::BadAllocError;
+        using RuntimeError = exception::RuntimeError;
     } // cert_store_context
 
     namespace cert_verifier {
-        using InvalidArgumentError = InvalidArgumentError;
-        class RuntimeError : public ::sslpkix::error::RuntimeError {
+        using InvalidArgumentError = exception::InvalidArgumentError;
+        class RuntimeError : public exception::RuntimeError {
         public:
             explicit RuntimeError(const X509_STORE_CTX* ctx, const std::string& msg)
-                : ::sslpkix::error::RuntimeError(msg, make_error_string(ctx))
+                : ::sslpkix::exception::RuntimeError(msg, make_error_string(ctx))
                 {}
 
         private:

@@ -1,17 +1,14 @@
 #pragma once
 
-#include <iostream>
-#include <memory>
-#include <stdexcept>
-#include <utility>
-#include <openssl/x509v3.h>
-#include <openssl/err.h>
 #include "sslpkix/bio_wrapper.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
 #include "sslpkix/x509/cert_name.h"
 #include "sslpkix/exception.h"
 #include "sslpkix/resource_ownership.h"
+#include <memory> // For std::unique_ptr and std::move
+#include <openssl/x509v3.h> // For X509V3_CTX
+#include <openssl/err.h>
 
 namespace sslpkix {
 
@@ -21,11 +18,11 @@ namespace detail {
 
 namespace error {
     namespace cert {
-        using BadAllocError = BadAllocError;
-        using RuntimeError = RuntimeError;
-        using InvalidArgumentError = InvalidArgumentError;
-        using LogicError = LogicError;
-        using OverflowError = OverflowError;
+        using BadAllocError = exception::BadAllocError;
+        using RuntimeError = exception::RuntimeError;
+        using InvalidArgumentError = exception::InvalidArgumentError;
+        using LogicError = exception::LogicError;
+        using OverflowError = exception::OverflowError;
     } // cert
 } // namespace error
 

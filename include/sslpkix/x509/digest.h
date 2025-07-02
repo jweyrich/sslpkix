@@ -1,7 +1,8 @@
 #pragma once
 
+#include <stdexcept> // For std::invalid_argument
 #include <openssl/opensslv.h>
-#include <openssl/evp.h>
+#include <openssl/evp.h> // For EVP_MD
 
 namespace sslpkix {
 

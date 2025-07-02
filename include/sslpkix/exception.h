@@ -6,7 +6,7 @@
 
 namespace sslpkix {
 
-namespace error {
+namespace exception {
 
 namespace detail {
 
@@ -35,7 +35,7 @@ private:
 template <typename BaseType>
 class BaseException : public BaseType, private detail::ExceptionReason {
 public:
-    explicit BaseException(const std::string& msg, const std::string& reason = get_error_string())
+    explicit BaseException(const std::string& msg, const std::string& reason = error::get_error_string())
         : BaseType(msg)
         , detail::ExceptionReason(reason) {}
 
@@ -51,7 +51,7 @@ public:
 template <>
 class BaseException<std::bad_alloc> : public std::bad_alloc, private detail::ExceptionReason {
 public:
-    explicit BaseException(const std::string& reason = get_error_string())
+    explicit BaseException(const std::string& reason = error::get_error_string())
         : std::bad_alloc()
         , detail::ExceptionReason(reason) {}
 
@@ -75,6 +75,6 @@ using RangeError = BaseException<std::range_error>;
 using RuntimeError = BaseException<std::runtime_error>;
 using UnderflowError = BaseException<std::underflow_error>;
 
-} // namespace error
+} // namespace exception
 
 } // namespace sslpkix

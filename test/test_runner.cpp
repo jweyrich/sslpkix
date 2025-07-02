@@ -1,6 +1,6 @@
 #define CATCH_CONFIG_RUNNER
 #include <catch2/catch_session.hpp>
-#include <iostream>
+
 #include "sslpkix/sslpkix.h"
 
 struct TestRunnerSetup {

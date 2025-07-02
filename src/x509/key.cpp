@@ -1,5 +1,6 @@
 #include "sslpkix/x509/key.h"
-#include <openssl/param_build.h>
+#include "sslpkix/x509/key_factory.h"
+#include "sslpkix/x509/key_traits.h"
 
 namespace sslpkix {
 

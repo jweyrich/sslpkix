@@ -1,17 +1,18 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
+
+#include "sslpkix/iosink.h"
+#include "sslpkix/x509/cert_name.h"
+#include "sslpkix/x509/cert_req.h"
+#include "sslpkix/x509/digest.h"
+#include "sslpkix/x509/key.h"
+#include "sslpkix/x509/key_factory.h"
+
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #include <openssl/x509.h>
-#include <openssl/x509v3.h>
 #include <sstream>
-#include <memory>
-
-#include "sslpkix/x509/cert_req.h"
-#include "sslpkix/x509/key.h"
-#include "sslpkix/x509/cert_name.h"
-#include "sslpkix/x509/digest.h"
-#include "sslpkix/iosink.h"
+#include <memory> // For std::unique_ptr
 
 using namespace sslpkix;
 

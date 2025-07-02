@@ -1,21 +1,21 @@
 #pragma once
 
+#include "sslpkix/exception.h"
 #include <cstring>
 #include <iostream>
 #include <string>
-#include <memory>
+#include <memory> // For std::unique_ptr
 #include <functional>
 #include <openssl/bio.h>
-#include "sslpkix/exception.h"
 
 namespace sslpkix {
 
 namespace error {
     namespace iosink {
-        using BadAllocError = BadAllocError;
-        using RuntimeError = RuntimeError;
-        using InvalidArgumentError = InvalidArgumentError;
-        using LogicError = LogicError;
+        using BadAllocError = exception::BadAllocError;
+        using RuntimeError = exception::RuntimeError;
+        using InvalidArgumentError = exception::InvalidArgumentError;
+        using LogicError = exception::LogicError;
         using IosBaseFailure = std::ios_base::failure;
     } // iosink
 } // namespace error

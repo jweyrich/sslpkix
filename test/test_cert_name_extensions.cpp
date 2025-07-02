@@ -2,11 +2,13 @@
 #include <catch2/reporters/catch_reporter_event_listener.hpp>
 #include <catch2/reporters/catch_reporter_registrars.hpp>
 #include <catch2/catch_test_case_info.hpp>
+
+#include "sslpkix/sslpkix.h"
+
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
 #include <sstream>
-#include "sslpkix/sslpkix.h"
 
 static const char * const SN_clientToken = "clientTokenIdentifier";
 static const char * const LN_clientToken = "Client Token Identifier";

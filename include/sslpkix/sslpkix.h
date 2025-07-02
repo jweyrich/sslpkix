@@ -2,12 +2,13 @@
 
 #include "sslpkix/error.h"
 #include "sslpkix/iosink.h"
-#include "sslpkix/x509/cert_name.h"
 #include "sslpkix/x509/cert.h"
+#include "sslpkix/x509/cert_name.h"
 #include "sslpkix/x509/cert_req.h"
 #include "sslpkix/x509/cert_store.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
+#include "sslpkix/x509/key_factory.h"
 
 namespace sslpkix {
 
