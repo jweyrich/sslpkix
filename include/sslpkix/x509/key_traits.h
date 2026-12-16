@@ -5,6 +5,9 @@
 #include <openssl/core_names.h> // For OSSL parameter names
 #include <openssl/evp.h> // For EVP_PKEY
 #include <openssl/param_build.h> // For OSSL_PARAM_BLD
+#include <optional> // For std::optional
+#include <string> // For std::string
+#include <variant> // For std::variant
 
 namespace sslpkix {
 
@@ -389,14 +392,49 @@ namespace traits {
     // Function to extract public key parameters from a key based on a type
     template<typename KeyType, typename... Args,
         std::enable_if_t<
-            std::is_invocable_v<decltype(traits::key_type_traits<KeyType>::extract_pubkey_params_func), Args...>, int> = 0>
-    inline traits::ossl_param_ptr extract_pubkey_parameters(Args&&... args) {
-        static_assert(traits::is_key_type_supported_v<KeyType>, "Key type not supported");
-        return traits::key_type_traits<KeyType>::extract_pubkey_params_func(std::forward<Args>(args)...);
+            std::is_invocable_v<
+                decltype(key_type_traits<KeyType>::extract_pubkey_params_func), Args...
+            >, int
+        > = 0>
+    inline ossl_param_ptr extract_pubkey_parameters(Args&&... args) {
+        static_assert(is_key_type_supported_v<KeyType>, "Key type not supported");
+        return key_type_traits<KeyType>::extract_pubkey_params_func(std::forward<Args>(args)...);
     }
 
     // Function to extract public key parameters from a key based on a type name
-    traits::ossl_param_ptr extract_pubkey_parameters(const char *key_type_name, EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder);
+    ossl_param_ptr extract_pubkey_parameters(const char *key_type_name, EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder);
+
+    // Variant type to hold different key traits
+    using key_traits_variant = std::variant<
+        key_type_traits<traits::RSA>,
+        key_type_traits<traits::DSA>,
+        key_type_traits<traits::DH>,
+        key_type_traits<traits::EC>,
+        key_type_traits<traits::ED>,
+        key_type_traits<traits::X25519>,
+        key_type_traits<traits::X448>
+    >;
+
+    // Look up the traits for a key type name (e.g. "RSA", "ED25519").
+    // Returns std::nullopt if the name is null or not supported.
+    std::optional<key_traits_variant> lookup_key_traits(const char* key_type_name);
+
+    // Look up the traits for a key type name and invoke the visitor with them.
+    // The visitor must accept any key_type_traits<T> (e.g. a generic lambda).
+    // Throws InvalidArgumentError if the name is null or not supported.
+    template<typename Visitor>
+    decltype(auto) dispatch_key_traits(const char* key_type_name, Visitor&& visitor) {
+        if (!key_type_name) {
+            throw error::key::InvalidArgumentError("Invalid key type name");
+        }
+
+        auto key_traits = lookup_key_traits(key_type_name);
+        if (!key_traits) {
+            throw error::key::InvalidArgumentError("Unknown key type: " + std::string(key_type_name));
+        }
+
+        return std::visit(std::forward<Visitor>(visitor), *key_traits);
+    }
 
 } // namespace traits
 
