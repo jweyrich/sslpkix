@@ -7,6 +7,7 @@
 #include "sslpkix/x509/key_capabilities.h"
 #include "sslpkix/x509/key_traits.h"
 #include <iostream>
+#include <limits> // For std::numeric_limits
 #include <memory> // For std::unique_ptr and std::move
 #include <openssl/evp.h> // For EVP_PKEY
 #include <openssl/pem.h> // For PEM_read_*, PEM_write_*, etc
@@ -271,13 +272,39 @@ public:
         return ret;
     }
 
-    // Virtual methods for derived classes
-    virtual void load(IoSink& sink [[maybe_unused]], const char* password [[maybe_unused]]) {
-        // TODO(jweyrich): implement this using PEM_read_bio_PUBKEY
+    /**
+     * @brief Loads a PEM-encoded public key (SubjectPublicKeyInfo) from the sink, replacing the current key.
+     *
+     * @param sink The sink to read from.
+     * @param password Unused: public keys are not encrypted. Derived classes may use it.
+     *
+     * @throws `error::key::RuntimeError` if the sink does not contain a valid PEM public key.
+     * The current key is left unchanged in that case.
+     */
+    virtual void load(IoSink& sink, const char* password [[maybe_unused]]) {
+        EVP_PKEY* new_key = PEM_read_bio_PUBKEY_ex(sink.handle(), nullptr, nullptr, nullptr, nullptr, nullptr);
+        if (!new_key) {
+            throw error::key::RuntimeError("Failed to load public key from " + sink.source());
+        }
+        _handle.reset(new_key);
     }
 
-    virtual void save(IoSink& sink [[maybe_unused]]) const {
-        // TODO(jweyrich): implement this using PEM_write_bio_PUBKEY
+    /**
+     * @brief Saves the public key to the sink in PEM format (SubjectPublicKeyInfo).
+     * Only the public part is written, even if the key also holds a private key.
+     *
+     * @param sink The sink to write to.
+     *
+     * @throws `error::key::LogicError` if the key handle is null.
+     * @throws `error::key::RuntimeError` if the key cannot be written.
+     */
+    virtual void save(IoSink& sink) const {
+        if (!_handle) {
+            throw error::key::LogicError("Invalid public key handle");
+        }
+        if (!PEM_write_bio_PUBKEY(sink.handle(), _handle.get())) {
+            throw error::key::RuntimeError("Failed to save public key to " + sink.source());
+        }
     }
 
     // Comparison operators
@@ -406,26 +433,45 @@ public:
         }
     }
 
-    // Factory method to create a private key from file
-    static std::unique_ptr<PrivateKey> from_file([[maybe_unused]]const std::string& filename,
+    /**
+     * @brief Loads a PEM-encoded private key from a file.
+     *
+     * @param filename Path of the PEM file.
+     * @param password Passphrase for an encrypted key, or nullptr.
+     *
+     * @return The loaded private key (never nullptr).
+     *
+     * @throws `error::iosink::RuntimeError` if the file cannot be opened.
+     * @throws `error::key::RuntimeError` if the file does not contain a valid private key,
+     * or the password is wrong.
+     */
+    static std::unique_ptr<PrivateKey> from_file(const std::string& filename,
                                                 const char* password = nullptr) {
-        try {
-            IoSink sink; // Assuming IoSink can be constructed from filename
-            return std::make_unique<PrivateKey>(sink, password);
-        } catch (const std::exception& e) {
-            return nullptr;
-        }
+        FileSink sink;
+        sink.open(filename, "r");
+        return std::make_unique<PrivateKey>(sink, password);
     }
 
-    // Factory method to create a private key from memory
-    static std::unique_ptr<PrivateKey> from_memory([[maybe_unused]] const std::string& pem_data,
+    /**
+     * @brief Loads a PEM-encoded private key from memory.
+     *
+     * @param pem_data The PEM data.
+     * @param password Passphrase for an encrypted key, or nullptr.
+     *
+     * @return The loaded private key (never nullptr).
+     *
+     * @throws `error::iosink::InvalidArgumentError` if `pem_data` is empty or too large.
+     * @throws `error::key::RuntimeError` if `pem_data` is not a valid private key,
+     * or the password is wrong.
+     */
+    static std::unique_ptr<PrivateKey> from_memory(const std::string& pem_data,
                                                  const char* password = nullptr) {
-        try {
-            IoSink sink; // Assuming IoSink can be constructed from memory
-            return std::make_unique<PrivateKey>(sink, password);
-        } catch (const std::exception& e) {
-            return nullptr;
+        if (pem_data.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+            throw error::iosink::InvalidArgumentError("PEM data is too large");
         }
+        MemorySink sink;
+        sink.open_ro(pem_data.data(), static_cast<int>(pem_data.size()));
+        return std::make_unique<PrivateKey>(sink, password);
     }
 };
 

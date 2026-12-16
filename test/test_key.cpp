@@ -8,8 +8,11 @@
 #include <openssl/evp.h>
 #include <openssl/bio.h>
 #include <openssl/err.h>
-#include <sstream>
+#include <filesystem>
+#include <fstream>
 #include <memory> // For std::unique_ptr
+#include <random>
+#include <sstream>
 
 using namespace sslpkix;
 
@@ -371,6 +374,124 @@ TEST_CASE_METHOD(KeyTestFixture, "Key pubkey", "[Key][pubkey]") {
 
     // Compare the printed public keys
     REQUIRE(sink1.read_all() == sink2.read_all());
+}
+
+TEST_CASE_METHOD(KeyTestFixture, "Key save and load public key", "[Key][save][load]") {
+    auto keypair = factory::generate_key_rsa(512);
+    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
+    auto public_key = private_key.pubkey();
+    REQUIRE(public_key != nullptr);
+
+    SECTION("Round-trip through a memory sink") {
+        MemorySink save_sink;
+        REQUIRE_NOTHROW(save_sink.open_rw());
+        REQUIRE_NOTHROW(public_key->save(save_sink));
+
+        const std::string pem = save_sink.read_all();
+        REQUIRE_THAT(pem, Catch::Matchers::StartsWith("-----BEGIN PUBLIC KEY-----"));
+
+        MemorySink load_sink;
+        REQUIRE_NOTHROW(load_sink.open_ro(pem.c_str(), static_cast<int>(pem.length())));
+        Key loaded;
+        REQUIRE_NOTHROW(loaded.load(load_sink, nullptr));
+        REQUIRE(loaded.algorithm() == KeyType::RSA);
+        REQUIRE(loaded == *public_key);
+        REQUIRE(loaded == private_key);
+    }
+
+    SECTION("Load invalid PEM throws and keeps the existing key") {
+        const std::string invalid_pem = "invalid pem data";
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_ro(invalid_pem.c_str(), static_cast<int>(invalid_pem.length())));
+        REQUIRE_THROWS_AS(public_key->load(sink, nullptr), error::key::RuntimeError);
+        REQUIRE(*public_key == private_key);
+    }
+
+    SECTION("Save a key with a null handle throws") {
+        Key null_key(nullptr, ResourceOwnership::Default);
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_THROWS_AS(null_key.save(sink), error::key::LogicError);
+    }
+
+    SECTION("Save an empty key throws") {
+        Key empty_key;
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_THROWS_AS(empty_key.save(sink), error::key::RuntimeError);
+    }
+}
+
+TEST_CASE_METHOD(KeyTestFixture, "PrivateKey from_memory", "[PrivateKey][from_memory]") {
+    SECTION("Loads a valid PEM") {
+        const std::string pem = create_test_private_key_pem();
+        auto key = PrivateKey::from_memory(pem);
+        REQUIRE(key != nullptr);
+        REQUIRE(key->algorithm() == KeyType::RSA);
+        REQUIRE(detail::has_private_key(key->handle()));
+
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_NOTHROW(key->save(sink));
+        REQUIRE(sink.read_all() == pem);
+    }
+
+    SECTION("Loads an encrypted PEM with its password") {
+        auto keypair = factory::generate_key_rsa(512);
+        PrivateKey original(keypair, ResourceOwnership::Transfer);
+
+        char password[] = "secret";
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE(PEM_write_bio_PrivateKey(sink.handle(), original.handle(), EVP_aes_256_cbc(),
+                                         nullptr, 0, nullptr, password) == 1);
+        const std::string encrypted_pem = sink.read_all();
+
+        auto key = PrivateKey::from_memory(encrypted_pem, password);
+        REQUIRE(key != nullptr);
+        REQUIRE(*key == original);
+    }
+
+    SECTION("Throws on invalid PEM") {
+        REQUIRE_THROWS_AS(PrivateKey::from_memory("invalid pem data"), error::key::RuntimeError);
+    }
+
+    SECTION("Throws on empty input") {
+        REQUIRE_THROWS_AS(PrivateKey::from_memory(""), error::iosink::InvalidArgumentError);
+    }
+}
+
+TEST_CASE_METHOD(KeyTestFixture, "PrivateKey from_file", "[PrivateKey][from_file]") {
+    namespace fs = std::filesystem;
+
+    SECTION("Loads a valid PEM file") {
+        const std::string pem = create_test_private_key_pem();
+        const fs::path path = fs::temp_directory_path()
+            / ("sslpkix_test_key_" + std::to_string(std::random_device{}()) + ".pem");
+        {
+            std::ofstream out(path, std::ios::binary);
+            REQUIRE(out.good());
+            out << pem;
+        }
+
+        std::unique_ptr<PrivateKey> key;
+        REQUIRE_NOTHROW(key = PrivateKey::from_file(path.string()));
+        fs::remove(path);
+
+        REQUIRE(key != nullptr);
+        REQUIRE(key->algorithm() == KeyType::RSA);
+
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_NOTHROW(key->save(sink));
+        REQUIRE(sink.read_all() == pem);
+    }
+
+    SECTION("Throws on a missing file") {
+        const fs::path path = fs::temp_directory_path() / "sslpkix_test_key_does_not_exist.pem";
+        REQUIRE_FALSE(fs::exists(path));
+        REQUIRE_THROWS_AS(PrivateKey::from_file(path.string()), error::iosink::RuntimeError);
+    }
 }
 
 TEST_CASE("lookup_key_traits", "[traits][lookup]") {
