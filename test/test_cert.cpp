@@ -378,6 +378,78 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Serial Number", "[certific
         cert.set_serial(large_serial);
         REQUIRE(cert.serial() == large_serial);
     }
+
+    SECTION("Round-trips serial 0xffffffff") {
+        Certificate cert;
+        cert.set_serial(0xffffffffLL);
+        REQUIRE(cert.serial() == 0xffffffffLL);
+        REQUIRE(cert.serial_hex() == "FFFFFFFF");
+    }
+
+    SECTION("Round-trips the int64_t limits") {
+        Certificate cert;
+        cert.set_serial(INT64_MAX);
+        REQUIRE(cert.serial() == INT64_MAX);
+        REQUIRE(cert.serial_hex() == "7FFFFFFFFFFFFFFF");
+        cert.set_serial(INT64_MIN);
+        REQUIRE(cert.serial() == INT64_MIN);
+        REQUIRE(cert.serial_hex() == "-8000000000000000");
+    }
+
+    SECTION("Round-trips serial -1") {
+        Certificate cert;
+        cert.set_serial(-1);
+        REQUIRE(cert.serial() == -1);
+    }
+
+    SECTION("serial() throws for a 128-bit serial, which serial_hex() returns") {
+        Certificate cert;
+        set_128bit_serial(cert);
+        REQUIRE_THROWS_AS(cert.serial(), std::overflow_error);
+
+        BIGNUM* bn = ASN1_INTEGER_to_BN(X509_get0_serialNumber(cert.handle()), nullptr);
+        REQUIRE(bn != nullptr);
+        char* hex = BN_bn2hex(bn);
+        REQUIRE(hex != nullptr);
+        const std::string expected(hex);
+        OPENSSL_free(hex);
+        BN_free(bn);
+        REQUIRE(expected.size() == 32);
+        REQUIRE(cert.serial_hex() == expected);
+    }
+
+    SECTION("set_serial_bytes sets a 128-bit serial") {
+        Certificate cert;
+        const std::vector<uint8_t> bytes = {
+            0x9A, 0x3B, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55,
+            0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD,
+        };
+        cert.set_serial_bytes(bytes);
+        REQUIRE(cert.serial_hex() == "9A3B00112233445566778899AABBCCDD");
+        REQUIRE_THROWS_AS(cert.serial(), std::overflow_error);
+        REQUIRE(ASN1_STRING_length(X509_get0_serialNumber(cert.handle())) == 16);
+    }
+
+    SECTION("set_serial_bytes reads the bytes as an unsigned big-endian integer") {
+        Certificate cert;
+        cert.set_serial_bytes({0x00, 0x00, 0xFF, 0xFF, 0xFF, 0xFF});
+        REQUIRE(cert.serial() == 0xffffffffLL);
+        REQUIRE(cert.serial_hex() == "FFFFFFFF");
+    }
+
+    SECTION("set_serial_bytes rejects an empty serial") {
+        Certificate cert;
+        REQUIRE_THROWS_AS(cert.set_serial_bytes({}), std::invalid_argument);
+    }
+
+    SECTION("Serial accessors throw on a moved-from certificate") {
+        Certificate cert;
+        Certificate other(std::move(cert));
+        REQUIRE_THROWS_AS(cert.serial(), std::logic_error);
+        REQUIRE_THROWS_AS(cert.serial_hex(), std::logic_error);
+        REQUIRE_THROWS_AS(cert.set_serial(1), std::logic_error);
+        REQUIRE_THROWS_AS(cert.set_serial_bytes({0x01}), std::logic_error);
+    }
 }
 
 // Validity Period Tests

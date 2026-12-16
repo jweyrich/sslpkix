@@ -6,7 +6,13 @@
 #include "sslpkix/x509/cert_name.h"
 #include "sslpkix/exception.h"
 #include "sslpkix/resource_ownership.h"
+#include <cstddef>
+#include <cstdint>
+#include <limits>
 #include <memory> // For std::unique_ptr and std::move
+#include <string>
+#include <vector>
+#include <openssl/bn.h>
 #include <openssl/x509v3.h> // For X509V3_CTX
 #include <openssl/err.h>
 
@@ -248,27 +254,79 @@ public:
         return static_cast<Version>(version);
     }
 
-    void set_serial(long serial) {
+    void set_serial(int64_t serial) {
         if (!_handle) {
             throw error::cert::LogicError("Certificate handle is null");
         }
 
         ASN1_INTEGER* serial_number = X509_get_serialNumber(_handle.get());
-        int result = ASN1_INTEGER_set(serial_number, serial);
-        if (result == 0) {
+        if (ASN1_INTEGER_set_int64(serial_number, serial) != 1) {
             throw error::cert::RuntimeError("Failed to set certificate serial number");
         }
     }
 
-    long serial() const {
-        ASN1_INTEGER* serial_number = X509_get_serialNumber(_handle.get());
-        auto serial = ASN1_INTEGER_get(serial_number);
+    /**
+     * Set the serial number from an unsigned big-endian byte string, such as the
+     * 64-bit or wider random serials that public CAs must issue. Leading zero bytes
+     * are dropped.
+     */
+    void set_serial_bytes(const std::vector<uint8_t>& big_endian) {
+        if (!_handle) {
+            throw error::cert::LogicError("Certificate handle is null");
+        }
+        if (big_endian.empty()) {
+            throw error::cert::InvalidArgumentError("Certificate serial number cannot be empty");
+        }
+        if (big_endian.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+            throw error::cert::InvalidArgumentError("Certificate serial number is too long");
+        }
 
-        // Handle potential overflow warning
-        if (serial == 0xffffffffL) {
-            throw error::cert::OverflowError("Certificate serial number is too large to fit in a long");
+        std::unique_ptr<BIGNUM, decltype(&BN_free)> bn(
+            BN_bin2bn(big_endian.data(), static_cast<int>(big_endian.size()), nullptr), BN_free);
+        if (!bn) {
+            throw error::cert::RuntimeError("Failed to convert certificate serial number");
+        }
+        if (!BN_to_ASN1_INTEGER(bn.get(), X509_get_serialNumber(_handle.get()))) {
+            throw error::cert::RuntimeError("Failed to set certificate serial number");
+        }
+    }
+
+    /**
+     * Return the serial number. Throws OverflowError if it does not fit in an
+     * int64_t, as with the 128-bit serials public CAs issue: use serial_hex() for those.
+     */
+    int64_t serial() const {
+        if (!_handle) {
+            throw error::cert::LogicError("Certificate handle is null");
+        }
+
+        int64_t serial = 0;
+        if (ASN1_INTEGER_get_int64(&serial, X509_get0_serialNumber(_handle.get())) != 1) {
+            throw error::cert::OverflowError("Certificate serial number does not fit in an int64_t");
         }
         return serial;
+    }
+
+    /**
+     * Return the serial number of any size as uppercase hexadecimal, with a leading
+     * '-' if it is negative, for example "9A3B00112233445566778899AABBCCDD".
+     */
+    std::string serial_hex() const {
+        if (!_handle) {
+            throw error::cert::LogicError("Certificate handle is null");
+        }
+
+        std::unique_ptr<BIGNUM, decltype(&BN_free)> bn(
+            ASN1_INTEGER_to_BN(X509_get0_serialNumber(_handle.get()), nullptr), BN_free);
+        if (!bn) {
+            throw error::cert::RuntimeError("Failed to convert certificate serial number");
+        }
+        std::unique_ptr<char, void (*)(char*)> hex(
+            BN_bn2hex(bn.get()), [](char* p) { OPENSSL_free(p); });
+        if (!hex) {
+            throw error::cert::RuntimeError("Failed to convert certificate serial number to hex");
+        }
+        return std::string(hex.get());
     }
 
     void set_valid_since(int days) {
