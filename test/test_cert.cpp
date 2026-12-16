@@ -862,3 +862,42 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Swap", "[certificate][swap
         REQUIRE(cert2.serial() == 111);
     }
 }
+TEST_CASE("Certificate accessors throw on a moved-from certificate", "[certificate][null]") {
+    Certificate cert;
+    Certificate other(std::move(cert));
+    const Certificate& const_cert = cert;
+
+    REQUIRE_THROWS_AS(cert.is_signed(), std::logic_error);
+    REQUIRE_THROWS_AS(cert.is_self_signed(), std::logic_error);
+    REQUIRE_THROWS_AS(cert.version(), std::logic_error);
+    REQUIRE_THROWS_AS(cert.serial(), std::logic_error);
+    REQUIRE_THROWS_AS(cert.serial_hex(), std::logic_error);
+    REQUIRE_THROWS_AS(cert.pubkey(), std::logic_error);
+    REQUIRE_THROWS_AS(const_cert.pubkey(), std::logic_error);
+    REQUIRE_THROWS_AS(cert.subject(), std::logic_error);
+    REQUIRE_THROWS_AS(const_cert.subject(), std::logic_error);
+    REQUIRE_THROWS_AS(cert.issuer(), std::logic_error);
+    REQUIRE_THROWS_AS(const_cert.issuer(), std::logic_error);
+    auto bio = BioWrapper(BIO_new(BIO_s_mem()));
+    REQUIRE(bio);
+    REQUIRE_THROWS_AS(cert.print_ex(bio.get()), std::logic_error);
+    REQUIRE_THROWS_AS(cert.print(), std::logic_error);
+
+    // Setters and other operations already threw; keep them covered.
+    Key key;
+    CertificateName name;
+    REQUIRE_THROWS_AS(cert.set_version(Certificate::Version::v3), std::logic_error);
+    REQUIRE_THROWS_AS(cert.set_valid_since(0), std::logic_error);
+    REQUIRE_THROWS_AS(cert.set_valid_until(1), std::logic_error);
+    REQUIRE_THROWS_AS(cert.set_pubkey(key), std::logic_error);
+    REQUIRE_THROWS_AS(cert.set_subject(name), std::logic_error);
+    REQUIRE_THROWS_AS(cert.set_issuer(name), std::logic_error);
+    REQUIRE_THROWS_AS(cert.sign(key), std::logic_error);
+    REQUIRE_THROWS_AS(cert.add_extension(NID_basic_constraints, "CA:FALSE"), std::logic_error);
+    REQUIRE_THROWS_AS(cert.verify_signature(key), std::logic_error);
+    REQUIRE_THROWS_AS(cert.matches_private_key(key), std::logic_error);
+
+    // Queries that are defined for a null handle keep their answers.
+    REQUIRE_FALSE(cert.has_handle());
+    REQUIRE_FALSE(cert.has_required_fields());
+}

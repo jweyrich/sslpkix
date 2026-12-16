@@ -552,3 +552,40 @@ TEST_CASE_METHOD(KeyTestFixture, "Key pubkey for non-RSA key types", "[Key][pubk
     REQUIRE(extracted_public_key != nullptr);
     REQUIRE(EVP_PKEY_eq(private_key.handle(), extracted_public_key->handle()) == 1);
 }
+
+TEST_CASE("Key accessors throw on a null handle", "[Key][null]") {
+    auto require_accessors_throw = [](const Key& key) {
+        REQUIRE_THROWS_AS(key.bit_length(), std::logic_error);
+        REQUIRE_THROWS_AS(key.type_name(), std::logic_error);
+        REQUIRE_THROWS_AS(key.base_type(), std::logic_error);
+        REQUIRE_THROWS_AS(key.can_sign(), std::logic_error);
+        auto bio = BioWrapper(BIO_new(BIO_s_mem()));
+        REQUIRE(bio);
+        REQUIRE_THROWS_AS(key.print_ex(bio.get()), std::logic_error);
+        REQUIRE_THROWS_AS(key.print(), std::logic_error);
+
+        // Queries that are defined for a null handle keep their answers.
+        REQUIRE_FALSE(key.has_handle());
+        REQUIRE_FALSE(key.has_public_key());
+        REQUIRE_FALSE(key.has_private_key());
+        REQUIRE(key.algorithm() == KeyType::UNKNOWN);
+    };
+
+    SECTION("Moved-from Key") {
+        Key key;
+        Key other(std::move(key));
+        require_accessors_throw(key);
+    }
+
+    SECTION("Key constructed from a null handle") {
+        Key key(nullptr, ResourceOwnership::Default);
+        require_accessors_throw(key);
+    }
+
+    SECTION("Moved-from PrivateKey") {
+        PrivateKey key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+        PrivateKey other(std::move(key));
+        require_accessors_throw(key);
+        REQUIRE(other.bit_length() == 512);
+    }
+}

@@ -383,3 +383,44 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Error Handli
         REQUIRE_THROWS_AS(req.matches_private_key(*private_key), std::logic_error);
     }
 }
+TEST_CASE("CertificateRequest accessors throw on a null handle", "[certificate_request][null]") {
+    auto require_accessors_throw = [](CertificateRequest& req) {
+        const CertificateRequest& const_req = req;
+        REQUIRE_THROWS_AS(req.version(), std::logic_error);
+        REQUIRE_THROWS_AS(req.pubkey(), std::logic_error);
+        REQUIRE_THROWS_AS(const_req.pubkey(), std::logic_error);
+        REQUIRE_THROWS_AS(req.subject(), std::logic_error);
+        REQUIRE_THROWS_AS(const_req.subject(), std::logic_error);
+        auto bio = BioWrapper(BIO_new(BIO_s_mem()));
+        REQUIRE(bio);
+        REQUIRE_THROWS_AS(req.print_ex(bio.get()), std::logic_error);
+        REQUIRE_THROWS_AS(req.print(), std::logic_error);
+
+        // Setters and other operations already threw; keep them covered.
+        Key key;
+        CertificateName name;
+        REQUIRE_THROWS_AS(req.set_version(CertificateRequest::Version::v1), std::logic_error);
+        REQUIRE_THROWS_AS(req.set_pubkey(key), std::logic_error);
+        REQUIRE_THROWS_AS(req.set_subject(name), std::logic_error);
+        REQUIRE_THROWS_AS(req.sign(key), std::logic_error);
+        REQUIRE_THROWS_AS(req.verify_signature(key), std::logic_error);
+        REQUIRE_THROWS_AS(req.matches_private_key(key), std::logic_error);
+    };
+
+    SECTION("Moved-from request") {
+        CertificateRequest req;
+        CertificateRequest other(std::move(req));
+        require_accessors_throw(req);
+    }
+
+    SECTION("Request constructed from nullptr") {
+        CertificateRequest req(nullptr);
+        require_accessors_throw(req);
+    }
+
+    SECTION("Load from a sink that is not open throws") {
+        CertificateRequest req(nullptr);
+        MemorySink sink;
+        REQUIRE_THROWS_AS(req.load(sink), std::invalid_argument);
+    }
+}

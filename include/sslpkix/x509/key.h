@@ -168,17 +168,19 @@ public:
     }
 
     /**
-     * @brief Returns the bit length of the key, or 0 if the size is not available or the key is not valid.
+     * @brief Returns the bit length of the key, or 0 if the size is not available.
+     * @throws `error::key::LogicError` if the key handle is null.
      */
     int bit_length() const {
-        return EVP_PKEY_get_bits(_handle.get());
+        return EVP_PKEY_get_bits(checked());
     }
 
     /**
-     * @brief Returns the type name of the key, or "unknown" if the key is not valid.
+     * @brief Returns the type name of the key, or "unknown" if it is not available.
+     * @throws `error::key::LogicError` if the key handle is null.
      */
-    std::string type_name() const noexcept{
-        const char* name = EVP_PKEY_get0_type_name(_handle.get());
+    std::string type_name() const {
+        const char* name = EVP_PKEY_get0_type_name(checked());
         if (!name) {
             return "unknown";
         }
@@ -187,18 +189,20 @@ public:
 
     /**
      * @brief Returns the base type of the key (EVP_PKEY_RSA, EVP_PKEY_EC, etc.),
-     * or EVP_PKEY_NONE if the key is not valid.
+     * or EVP_PKEY_NONE if the key has no type yet.
+     * @throws `error::key::LogicError` if the key handle is null.
      */
-    int base_type() const noexcept {
-        return EVP_PKEY_get_base_id(_handle.get());
+    int base_type() const {
+        return EVP_PKEY_get_base_id(checked());
     }
 
     /**
      * @brief Returns true if the key can be used to sign data.
      * @note It does not mean that the key is a private key.
+     * @throws `error::key::LogicError` if the key handle is null.
      */
-    bool can_sign() const noexcept {
-        return EVP_PKEY_can_sign(_handle.get()) == 1;
+    bool can_sign() const {
+        return EVP_PKEY_can_sign(checked()) == 1;
     }
 
     /**
@@ -262,11 +266,17 @@ public:
         }
     }
 
-    virtual int print_ex(BIO* bio) const noexcept {
-        return EVP_PKEY_print_public(bio, _handle.get(), 0, NULL);
+    /**
+     * @throws `error::key::LogicError` if the key handle is null.
+     */
+    virtual int print_ex(BIO* bio) const {
+        return EVP_PKEY_print_public(bio, checked(), 0, NULL);
     }
 
-    virtual int print(FILE* stream = stdout) const noexcept {
+    /**
+     * @throws `error::key::LogicError` if the key handle is null.
+     */
+    virtual int print(FILE* stream = stdout) const {
         auto bio_out = BioWrapper(BIO_new_fp(stream, BIO_NOCLOSE));
         int ret = print_ex(bio_out.get());
         return ret;
@@ -299,10 +309,7 @@ public:
      * @throws `error::key::RuntimeError` if the key cannot be written.
      */
     virtual void save(IoSink& sink) const {
-        if (!_handle) {
-            throw error::key::LogicError("Invalid public key handle");
-        }
-        if (!PEM_write_bio_PUBKEY(sink.handle(), _handle.get())) {
+        if (!PEM_write_bio_PUBKEY(sink.handle(), checked())) {
             throw error::key::RuntimeError("Failed to save public key to " + sink.source());
         }
     }
@@ -348,6 +355,19 @@ public:
     std::unique_ptr<Key> pubkey() const;
 
 protected:
+    /**
+     * @brief Returns the handle, for methods that cannot work without one.
+     * A key has a null handle after it is moved from, or when it was constructed from a null handle.
+     *
+     * @throws `error::key::LogicError` if the key handle is null.
+     */
+    detail::handle_type* checked() const {
+        if (!_handle) {
+            throw error::key::LogicError("Key handle is null");
+        }
+        return _handle.get();
+    }
+
     /**
      * @brief Sets an external EVP_PKEY handle for the key.
      * This method allows the Key object to wrap an existing EVP_PKEY handle.
@@ -405,8 +425,11 @@ public:
         // std::cout << "Destroying PrivateKey " << key_id << std::endl;
     }
 
-    virtual int print_ex(BIO* bio) const noexcept override {
-        return EVP_PKEY_print_private(bio, _handle.get(), 0, NULL);
+    /**
+     * @throws `error::key::LogicError` if the key handle is null.
+     */
+    virtual int print_ex(BIO* bio) const override {
+        return EVP_PKEY_print_private(bio, checked(), 0, NULL);
     }
 
     // Load private key from IoSink
@@ -422,11 +445,7 @@ public:
 
     // Save private key to IoSink
     void save(IoSink& sink) const override {
-        if (!_handle) {
-            throw error::key::LogicError("Invalid private key handle");
-        }
-
-        int ret = PEM_write_bio_PrivateKey(sink.handle(), _handle.get(),
+        int ret = PEM_write_bio_PrivateKey(sink.handle(), checked(),
                                          nullptr, nullptr, 0, 0, nullptr);
         if (ret == 0) {
             throw error::key::RuntimeError("Failed to save private key to " + sink.source());
