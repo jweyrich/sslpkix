@@ -70,21 +70,31 @@ public:
         set_external_handle(external_handle, ownership);
     }
 
-    // Copy constructor
+    /**
+     * @brief Copy constructor. Makes a deep copy of the certificate.
+     *
+     * Any certificate can be copied, including one that is incomplete or unsigned.
+     * Use `has_required_fields()` to check whether a certificate is complete.
+     *
+     * A signed certificate is copied with `X509_dup`. `X509_dup` works by DER-encoding the
+     * certificate, which fails for an unsigned one (its signature algorithm is empty), so an
+     * unsigned certificate is copied field by field instead. See `duplicate_unsigned()`.
+     *
+     * @throws `error::cert::InvalidArgumentError` if `other` has a null handle (for example, after a move).
+     * @throws `error::cert::RuntimeError` if the duplication fails.
+     */
     Certificate(const Certificate& other) {
         if (!other.has_handle()) {
             throw error::cert::InvalidArgumentError("Certificate handle cannot be null");
         }
-        if (!other.has_required_fields()) {
-            throw error::cert::RuntimeError("Cannot duplicate certificate");
-        }
-
-        if (other._handle) {
+        if (other.is_signed()) {
             auto* duplicated = X509_dup(other._handle.get());
             if (!duplicated) {
                 throw error::cert::RuntimeError("Failed to duplicate certificate");
             }
             _handle.reset(duplicated);
+        } else {
+            _handle.reset(duplicate_unsigned(other._handle.get()));
         }
     }
 
@@ -131,12 +141,13 @@ public:
             return false;
         }
 
-        // Check if the certificate has all the required fields
-        // If any of the fields are missing, the certificate cannot be duplicated
+        // Check if the certificate has all the required fields.
+        // This is a query only: copying a certificate does not depend on it.
         // The version field of certificates, certificate requests and CRLs has a DEFAULT value of v1(0) meaning the field should be omitted for version 1.
+        // Check that a serial is present, whatever its size. ASN1_INTEGER_get cannot be used here,
+        // because it returns -1 for any serial wider than a long, such as the 128-bit serials public CAs issue.
         const ASN1_INTEGER* serial_number = X509_get0_serialNumber(_handle.get());
-        long serial = ASN1_INTEGER_get(serial_number);
-        if (serial == -1) {
+        if (!serial_number || ASN1_STRING_length(serial_number) <= 0) {
             ERR_raise(ERR_LIB_USER, 1);
             ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing serialNumber");
             return false;
@@ -615,6 +626,84 @@ protected:
         _handle.reset(handle);
     }
 private:
+    /**
+     * @brief Copies an unsigned certificate field by field.
+     *
+     * `X509_dup` cannot copy an unsigned certificate, because it DER-encodes the
+     * certificate and an empty signature algorithm (or an empty serial) cannot be
+     * encoded. This copies every field of the TBSCertificate that the library can set:
+     * version, serial, issuer, subject, validity, public key and extensions. There is
+     * no signature to copy.
+     *
+     * @throws `error::cert::BadAllocError` if a new X509 cannot be created.
+     * @throws `error::cert::RuntimeError` if a field cannot be copied, or if the
+     * certificate has an issuerUniqueID or subjectUniqueID, which OpenSSL cannot set.
+     */
+    static handle_type* duplicate_unsigned(const handle_type* src) {
+        handle_ptr dst(X509_new(), Deleter());
+        if (!dst) {
+            throw error::cert::BadAllocError("Failed to create new X509");
+        }
+        auto fail = [](const std::string& what) {
+            throw error::cert::RuntimeError("Failed to duplicate certificate: " + what);
+        };
+
+        const ASN1_BIT_STRING* issuer_uid = nullptr;
+        const ASN1_BIT_STRING* subject_uid = nullptr;
+        X509_get0_uids(src, &issuer_uid, &subject_uid);
+        if (issuer_uid || subject_uid) {
+            fail("cannot copy issuerUniqueID or subjectUniqueID of an unsigned certificate");
+        }
+
+        if (X509_set_version(dst.get(), X509_get_version(src)) != 1) {
+            fail("version");
+        }
+        // X509_set_serialNumber takes a non-const pointer, but only reads from it.
+        if (X509_set_serialNumber(dst.get(), const_cast<ASN1_INTEGER*>(X509_get0_serialNumber(src))) != 1) {
+            fail("serialNumber");
+        }
+        if (X509_set_issuer_name(dst.get(), X509_get_issuer_name(src)) != 1) {
+            fail("issuer");
+        }
+        if (X509_set_subject_name(dst.get(), X509_get_subject_name(src)) != 1) {
+            fail("subject");
+        }
+        const ASN1_TIME* not_before = X509_get0_notBefore(src);
+        if (not_before && X509_set1_notBefore(dst.get(), not_before) != 1) {
+            fail("notBefore");
+        }
+        const ASN1_TIME* not_after = X509_get0_notAfter(src);
+        if (not_after && X509_set1_notAfter(dst.get(), not_after) != 1) {
+            fail("notAfter");
+        }
+
+        // A certificate without a public key is valid here. X509_get0_pubkey then
+        // returns null and may queue an error, which the mark discards.
+        ERR_set_mark();
+        EVP_PKEY* pubkey = X509_get0_pubkey(src);
+        ERR_pop_to_mark();
+        if (pubkey) {
+            if (X509_set_pubkey(dst.get(), pubkey) != 1) {
+                fail("public key");
+            }
+        } else {
+            ASN1_OBJECT* key_alg = nullptr;
+            X509_PUBKEY_get0_param(&key_alg, nullptr, nullptr, nullptr, X509_get_X509_PUBKEY(src));
+            if (key_alg && OBJ_obj2nid(key_alg) != NID_undef) {
+                fail("public key cannot be decoded");
+            }
+        }
+
+        const int ext_count = X509_get_ext_count(src);
+        for (int i = 0; i < ext_count; ++i) {
+            if (X509_add_ext(dst.get(), X509_get_ext(src, i), -1) != 1) {
+                fail("extension " + std::to_string(i));
+            }
+        }
+
+        return dst.release();
+    }
+
     void add_extension_from_issuer(int nid, const char* value, X509* issuer) {
         if (!value) {
             throw error::cert::InvalidArgumentError("Extension value cannot be null");

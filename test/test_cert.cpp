@@ -9,6 +9,7 @@
 #include "sslpkix/x509/key.h"
 #include "sslpkix/x509/key_factory.h"
 
+#include <openssl/bn.h>
 #include <openssl/core_names.h>
 #include <openssl/err.h>
 #include <openssl/evp.h>
@@ -17,8 +18,34 @@
 #include <openssl/x509.h>
 #include <memory> // For std::unique_ptr
 #include <stdexcept>
+#include <vector>
 
 using namespace sslpkix;
+
+namespace {
+
+// DER encoding of a certificate, used to compare a copy with its original.
+std::vector<unsigned char> to_der(const Certificate& cert) {
+    // i2d_X509 takes a non-const X509* in older OpenSSL releases.
+    X509* x509 = const_cast<X509*>(cert.handle());
+    int len = i2d_X509(x509, nullptr);
+    REQUIRE(len > 0);
+    std::vector<unsigned char> der(static_cast<size_t>(len));
+    unsigned char* p = der.data();
+    REQUIRE(i2d_X509(x509, &p) == len);
+    return der;
+}
+
+// Give the certificate a random 128-bit serial, as public CAs do.
+void set_128bit_serial(Certificate& cert) {
+    BIGNUM* bn = BN_new();
+    REQUIRE(bn != nullptr);
+    REQUIRE(BN_rand(bn, 128, BN_RAND_TOP_ONE, BN_RAND_BOTTOM_ANY) == 1);
+    REQUIRE(BN_to_ASN1_INTEGER(bn, X509_get_serialNumber(cert.handle())) != nullptr);
+    BN_free(bn);
+}
+
+} // namespace
 
 // Test fixture for Certificate tests
 class CertificateTestFixture {
@@ -97,9 +124,126 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Construction", "[certifica
 // Copy and Move Semantics Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Copy and Move Semantics", "[certificate][semantics]") {
 
-    SECTION("Copy constructor throws when certificate is missing required fields") {
+    SECTION("Copy constructor copies a default-constructed certificate") {
         Certificate original;
-        REQUIRE_THROWS_AS(Certificate(original), std::runtime_error);
+        Certificate copy(original);
+        REQUIRE(copy.handle() != nullptr);
+        REQUIRE(copy.handle() != original.handle());
+    }
+
+    SECTION("Copy constructor throws for a moved-from certificate") {
+        Certificate original;
+        Certificate moved(std::move(original));
+        REQUIRE_THROWS_AS(Certificate(original), error::cert::InvalidArgumentError);
+    }
+
+    SECTION("Copy constructor copies a certificate with a 128-bit serial") {
+        Certificate original;
+        original.set_version(Certificate::Version::v3);
+        set_128bit_serial(original);
+        original.set_valid_since(0);
+        original.set_valid_until(365);
+        original.set_subject(*test_subject);
+        original.set_issuer(*test_issuer);
+        original.set_pubkey(*test_public_key);
+        original.sign(*test_private_key, Digest::TYPE_SHA256);
+
+        Certificate copy(original);
+        REQUIRE(copy.handle() != original.handle());
+        REQUIRE(ASN1_INTEGER_cmp(X509_get0_serialNumber(copy.handle()),
+                                 X509_get0_serialNumber(original.handle())) == 0);
+        REQUIRE(to_der(copy) == to_der(original));
+    }
+
+    SECTION("Copy constructor copies a certificate without a commonName") {
+        CertificateName name;
+        name.set_organization("Example Org");
+
+        Certificate original;
+        original.set_version(Certificate::Version::v3);
+        original.set_serial(12345);
+        original.set_valid_since(0);
+        original.set_valid_until(365);
+        original.set_subject(name);
+        original.set_issuer(name);
+        original.set_pubkey(*test_public_key);
+        original.sign(*test_private_key, Digest::TYPE_SHA256);
+
+        Certificate copy(original);
+        REQUIRE(copy.handle() != original.handle());
+        REQUIRE(copy.subject() == original.subject());
+        REQUIRE(to_der(copy) == to_der(original));
+    }
+
+    SECTION("Copy constructor copies an unsigned certificate") {
+        Certificate original;
+        original.set_version(Certificate::Version::v3);
+        original.set_serial(12345);
+        original.set_valid_since(0);
+        original.set_valid_until(365);
+        original.set_subject(*test_subject);
+        original.set_issuer(*test_issuer);
+        original.set_pubkey(*test_public_key);
+        original.add_extension(NID_basic_constraints, "critical,CA:FALSE");
+        original.add_extension(NID_key_usage, "critical,digitalSignature");
+        REQUIRE_FALSE(original.is_signed());
+
+        Certificate copy(original);
+        REQUIRE(copy.handle() != original.handle());
+        REQUIRE_FALSE(copy.is_signed());
+        REQUIRE(copy.version() == original.version());
+        REQUIRE(copy.serial() == original.serial());
+        REQUIRE(copy.subject() == original.subject());
+        REQUIRE(copy.issuer() == original.issuer());
+        REQUIRE(X509_get_ext_count(copy.handle()) == 2);
+
+        // RSA PKCS#1 v1.5 signatures are deterministic, so signing both with the same
+        // key gives the same DER only if every TBSCertificate field was copied.
+        original.sign(*test_private_key, Digest::TYPE_SHA256);
+        copy.sign(*test_private_key, Digest::TYPE_SHA256);
+        REQUIRE(to_der(copy) == to_der(original));
+    }
+
+    SECTION("Copy of an unsigned certificate is independent of the original") {
+        Certificate original;
+        original.set_serial(1);
+        original.set_subject(*test_subject);
+
+        Certificate copy(original);
+        original.set_serial(2);
+        original.set_subject(*test_issuer);
+        REQUIRE(copy.serial() == 1);
+        REQUIRE(copy.subject() == *test_subject);
+    }
+
+    SECTION("Copy assignment copies a certificate with a 128-bit serial") {
+        Certificate original;
+        set_128bit_serial(original);
+
+        Certificate copy;
+        copy = original;
+        REQUIRE(copy.handle() != original.handle());
+        REQUIRE(ASN1_INTEGER_cmp(X509_get0_serialNumber(copy.handle()),
+                                 X509_get0_serialNumber(original.handle())) == 0);
+    }
+
+    SECTION("has_required_fields accepts a 128-bit serial") {
+        Certificate cert;
+        cert.set_version(Certificate::Version::v3);
+        set_128bit_serial(cert);
+        cert.set_valid_since(0);
+        cert.set_valid_until(365);
+        cert.set_subject(*test_subject);
+        cert.set_issuer(*test_issuer);
+        cert.set_pubkey(*test_public_key);
+        cert.sign(*test_private_key, Digest::TYPE_SHA256);
+
+        REQUIRE(cert.has_required_fields());
+    }
+
+    SECTION("has_required_fields rejects a certificate without a serial") {
+        Certificate cert;
+        REQUIRE_FALSE(cert.has_required_fields());
     }
 
     SECTION("Copy constructor creates independent copy") {
