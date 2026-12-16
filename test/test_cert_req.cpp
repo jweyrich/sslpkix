@@ -267,6 +267,14 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Verification
         REQUIRE(req.matches_private_key(*public_key));
     }
 
+    #ifndef OPENSSL_NO_EC
+    SECTION("Key of a different type does not match request") {
+        PrivateKey ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        REQUIRE_NOTHROW(req.matches_private_key(ec_key));
+        REQUIRE_FALSE(req.matches_private_key(ec_key));
+    }
+    #endif
+
     SECTION("Verification fails on default constructed request") {
         CertificateRequest default_req;
         REQUIRE_FALSE(default_req.verify_signature(*public_key));

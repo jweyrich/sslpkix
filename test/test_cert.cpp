@@ -707,6 +707,17 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Verification", "[certifica
         REQUIRE(cert.matches_private_key(*test_public_key));
     }
 
+    #ifndef OPENSSL_NO_EC
+    SECTION("Key of a different type does not match certificate") {
+        Certificate cert;
+        cert.set_pubkey(*test_public_key);
+
+        PrivateKey ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        REQUIRE_NOTHROW(cert.matches_private_key(ec_key));
+        REQUIRE_FALSE(cert.matches_private_key(ec_key));
+    }
+    #endif
+
     SECTION("Verify with wrong key returns false") {
         Certificate cert;
         cert.set_version(Certificate::Version::v3);
