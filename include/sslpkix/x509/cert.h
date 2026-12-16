@@ -209,15 +209,19 @@ public:
         return true;
     }
 
-    bool is_signed() const noexcept {
+    /**
+     * @throws `error::cert::LogicError` if the certificate handle is null.
+     */
+    bool is_signed() const {
+        const X509* x509 = checked();
         // Check if the signature algorithm is set
-        const X509_ALGOR* alg = X509_get0_tbs_sigalg(_handle.get());
+        const X509_ALGOR* alg = X509_get0_tbs_sigalg(x509);
         if (!alg || OBJ_obj2nid(alg->algorithm) == NID_undef)
             return false;
 
         // Check if the actual signature value exists
         const ASN1_BIT_STRING* sig = nullptr;
-        X509_get0_signature(&sig, nullptr, _handle.get());
+        X509_get0_signature(&sig, nullptr, x509);
         if (!sig || sig->length == 0)
             return false;
 
@@ -229,37 +233,34 @@ public:
      * @note For success the issuer and subject names must match, the components of the authority key identifier (if present)
      * must match the subject key identifier etc. The signature itself is actually verified only if verify_signature is 1, as
      * for explicitly trusted certificates this verification is not worth the effort.
+     * @throws `error::cert::LogicError` if the certificate handle is null.
      */
-    bool is_self_signed() const noexcept {
-        return X509_self_signed(_handle.get(), 1) == 1;
+    bool is_self_signed() const {
+        return X509_self_signed(checked(), 1) == 1;
     }
 
     void set_version(Version version) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (version == Version::invalid) {
             throw error::cert::InvalidArgumentError("Invalid certificate version");
         }
 
         long version_long = static_cast<long>(version);
-        int ret = X509_set_version(_handle.get(), version_long);
+        int ret = X509_set_version(x509, version_long);
         if (ret == 0) {
             throw error::cert::RuntimeError("Failed to set certificate version to " + std::to_string(version_long));
         }
     }
 
-    Version version() const noexcept {
-        auto version = X509_get_version(_handle.get());
+    Version version() const {
+        auto version = X509_get_version(checked());
         return static_cast<Version>(version);
     }
 
     void set_serial(int64_t serial) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
 
-        ASN1_INTEGER* serial_number = X509_get_serialNumber(_handle.get());
+        ASN1_INTEGER* serial_number = X509_get_serialNumber(x509);
         if (ASN1_INTEGER_set_int64(serial_number, serial) != 1) {
             throw error::cert::RuntimeError("Failed to set certificate serial number");
         }
@@ -271,9 +272,7 @@ public:
      * are dropped.
      */
     void set_serial_bytes(const std::vector<uint8_t>& big_endian) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (big_endian.empty()) {
             throw error::cert::InvalidArgumentError("Certificate serial number cannot be empty");
         }
@@ -286,7 +285,7 @@ public:
         if (!bn) {
             throw error::cert::RuntimeError("Failed to convert certificate serial number");
         }
-        if (!BN_to_ASN1_INTEGER(bn.get(), X509_get_serialNumber(_handle.get()))) {
+        if (!BN_to_ASN1_INTEGER(bn.get(), X509_get_serialNumber(x509))) {
             throw error::cert::RuntimeError("Failed to set certificate serial number");
         }
     }
@@ -296,12 +295,10 @@ public:
      * int64_t, as with the 128-bit serials public CAs issue: use serial_hex() for those.
      */
     int64_t serial() const {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
 
         int64_t serial = 0;
-        if (ASN1_INTEGER_get_int64(&serial, X509_get0_serialNumber(_handle.get())) != 1) {
+        if (ASN1_INTEGER_get_int64(&serial, X509_get0_serialNumber(x509)) != 1) {
             throw error::cert::OverflowError("Certificate serial number does not fit in an int64_t");
         }
         return serial;
@@ -312,12 +309,10 @@ public:
      * '-' if it is negative, for example "9A3B00112233445566778899AABBCCDD".
      */
     std::string serial_hex() const {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
 
         std::unique_ptr<BIGNUM, decltype(&BN_free)> bn(
-            ASN1_INTEGER_to_BN(X509_get0_serialNumber(_handle.get()), nullptr), BN_free);
+            ASN1_INTEGER_to_BN(X509_get0_serialNumber(x509), nullptr), BN_free);
         if (!bn) {
             throw error::cert::RuntimeError("Failed to convert certificate serial number");
         }
@@ -330,11 +325,9 @@ public:
     }
 
     void set_valid_since(int days) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
 
-        ASN1_TIME* not_before = X509_getm_notBefore(_handle.get());
+        ASN1_TIME* not_before = X509_getm_notBefore(x509);
         ASN1_TIME* result = X509_gmtime_adj(not_before, static_cast<long>(60) * 60 * 24 * days);
         if (!result) {
             throw error::cert::RuntimeError("Failed to set certificate valid since");
@@ -342,11 +335,9 @@ public:
     }
 
     void set_valid_until(int days) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
 
-        ASN1_TIME* not_after = X509_getm_notAfter(_handle.get());
+        ASN1_TIME* not_after = X509_getm_notAfter(x509);
         ASN1_TIME* result = X509_gmtime_adj(not_after, static_cast<long>(60) * 60 * 24 * days);
         if (!result) {
             throw error::cert::RuntimeError("Failed to set certificate valid until");
@@ -367,16 +358,14 @@ public:
      * It is the caller's responsibility to ensure the key remains valid.
      */
     void set_pubkey(const Key& key) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
         }
 
         // IMPORTANT: This does not duplicate the key or increment its reference count!
         // It is the caller's responsibility to ensure the key remains valid.
-        int ret = X509_set_pubkey(_handle.get(), key.handle());
+        int ret = X509_set_pubkey(x509, key.handle());
         if (ret == 0) {
             throw error::cert::RuntimeError("Failed to set public key");
         }
@@ -384,7 +373,7 @@ public:
 
     const Key pubkey() const {
         // NOTE: On success, X509_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_get_pubkey(_handle.get());
+        auto pubkey = X509_get_pubkey(checked());
         if (!pubkey) {
             throw error::cert::RuntimeError("Failed to get public key");
         }
@@ -394,7 +383,7 @@ public:
 
     Key pubkey() {
         // NOTE: On success, X509_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_get_pubkey(_handle.get());
+        auto pubkey = X509_get_pubkey(checked());
         if (!pubkey) {
             throw error::cert::RuntimeError("Failed to get public key");
         }
@@ -403,9 +392,7 @@ public:
     }
 
     void sign(const Key& key, Digest::type_e digest = Digest::TYPE_SHA1) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
         }
@@ -436,7 +423,7 @@ public:
             throw error::cert::InvalidArgumentError("Invalid digest type");
         }
 
-        if (!X509_sign(_handle.get(), key.handle(), md)) {
+        if (!X509_sign(x509, key.handle(), md)) {
             throw error::cert::RuntimeError("Failed to sign certificate");
         }
     }
@@ -449,10 +436,8 @@ public:
      * overload that takes an issuer for a certificate issued by a CA.
      */
     void add_extension(int nid, const char* value) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
-        add_extension_from_issuer(nid, value, _handle.get());
+        auto* x509 = checked();
+        add_extension_from_issuer(x509, nid, value, x509);
     }
 
     /**
@@ -463,43 +448,37 @@ public:
      * issuer name: call set_issuer() for that.
      */
     void add_extension(int nid, const char* value, const Certificate& issuer) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!issuer._handle) {
             throw error::cert::InvalidArgumentError("Issuer certificate handle cannot be null");
         }
-        add_extension_from_issuer(nid, value, issuer._handle.get());
+        add_extension_from_issuer(x509, nid, value, issuer._handle.get());
     }
 
     void add_extension(X509_EXTENSION* ext) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!ext) {
             throw error::cert::InvalidArgumentError("Extension cannot be null");
         }
 
-        if (X509_add_ext(_handle.get(), ext, -1) == 0) {
+        if (X509_add_ext(x509, ext, -1) == 0) {
             throw error::cert::RuntimeError("Failed to add extension");
         }
     }
 
     void set_subject(const CertificateName& subject) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!subject.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid subject");
         }
 
-        if (X509_set_subject_name(_handle.get(), subject.handle()) == 0) {
+        if (X509_set_subject_name(x509, subject.handle()) == 0) {
             throw error::cert::RuntimeError("Failed to set subject name");
         }
     }
 
     const CertificateName subject() const {
-        auto subject = X509_get_subject_name(_handle.get());
+        auto subject = X509_get_subject_name(checked());
         if (!subject) {
             throw error::cert::RuntimeError("Failed to get subject name");
         }
@@ -512,7 +491,7 @@ public:
     }
 
     CertificateName subject() {
-        auto subject = X509_get_subject_name(_handle.get());
+        auto subject = X509_get_subject_name(checked());
         if (!subject) {
             throw error::cert::RuntimeError("Failed to get subject name");
         }
@@ -525,20 +504,18 @@ public:
     }
 
     void set_issuer(const CertificateName& issuer) {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!issuer.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid issuer");
         }
 
-        if (X509_set_issuer_name(_handle.get(), issuer.handle()) == 0) {
+        if (X509_set_issuer_name(x509, issuer.handle()) == 0) {
             throw error::cert::RuntimeError("Failed to set issuer name");
         }
     }
 
     const CertificateName issuer() const {
-        auto issuer = X509_get_issuer_name(_handle.get());
+        auto issuer = X509_get_issuer_name(checked());
         if (!issuer) {
             throw error::cert::RuntimeError("Failed to get issuer name");
         }
@@ -551,7 +528,7 @@ public:
     }
 
     CertificateName issuer() {
-        auto issuer = X509_get_issuer_name(_handle.get());
+        auto issuer = X509_get_issuer_name(checked());
         if (!issuer) {
             throw error::cert::RuntimeError("Failed to get issuer name");
         }
@@ -564,13 +541,11 @@ public:
     }
 
     bool verify_signature(const Key& key) const {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
         }
-        return X509_verify(_handle.get(), key.handle()) == 1;
+        return X509_verify(x509, key.handle()) == 1;
     }
 
     /**
@@ -578,14 +553,12 @@ public:
      * @note It compares the public key in the certificate with the public key in the provided key.
      */
     bool matches_private_key(const Key& key) const {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
         }
 
-        EVP_PKEY* this_pkey = X509_get0_pubkey(_handle.get());
+        EVP_PKEY* this_pkey = X509_get0_pubkey(x509);
         EVP_PKEY* provided_pkey = key.handle();
 
         int result = EVP_PKEY_eq(this_pkey, provided_pkey);
@@ -599,11 +572,17 @@ public:
         }
     }
 
-    bool print_ex(BIO* bio, int name_fmt_flags = XN_FLAG_COMPAT, int cert_print_flags = X509_FLAG_COMPAT) const noexcept {
-        return X509_print_ex(bio, _handle.get(), name_fmt_flags, cert_print_flags) == 1;
+    /**
+     * @throws `error::cert::LogicError` if the certificate handle is null.
+     */
+    bool print_ex(BIO* bio, int name_fmt_flags = XN_FLAG_COMPAT, int cert_print_flags = X509_FLAG_COMPAT) const {
+        return X509_print_ex(bio, checked(), name_fmt_flags, cert_print_flags) == 1;
     }
 
-    bool print(FILE* stream = stdout) const noexcept {
+    /**
+     * @throws `error::cert::LogicError` if the certificate handle is null.
+     */
+    bool print(FILE* stream = stdout) const {
         auto bio_out = BioWrapper(BIO_new_fp(stream, BIO_NOCLOSE));
         const auto ret = print_ex(bio_out.get());
         return ret;
@@ -623,15 +602,13 @@ public:
     }
 
     virtual void save(const IoSink& sink) const {
-        if (!_handle) {
-            throw error::cert::LogicError("Certificate handle is null");
-        }
+        auto* x509 = checked();
         if (!sink.is_open()) {
             throw error::cert::InvalidArgumentError("IoSink is not open");
         }
 
-        if (!X509_print(sink.handle(), _handle.get()) ||
-            !PEM_write_bio_X509(sink.handle(), _handle.get()))
+        if (!X509_print(sink.handle(), x509) ||
+            !PEM_write_bio_X509(sink.handle(), x509))
         {
             throw error::cert::RuntimeError("Failed to save certificate to: " + sink.source());
         }
@@ -684,6 +661,19 @@ protected:
         _handle.reset(handle);
     }
 private:
+    /**
+     * @brief Returns the handle, for methods that cannot work without one.
+     * A certificate has a null handle after it is moved from.
+     *
+     * @throws `error::cert::LogicError` if the certificate handle is null.
+     */
+    handle_type* checked() const {
+        if (!_handle) {
+            throw error::cert::LogicError("Certificate handle is null");
+        }
+        return _handle.get();
+    }
+
     /**
      * @brief Copies an unsigned certificate field by field.
      *
@@ -762,14 +752,14 @@ private:
         return dst.release();
     }
 
-    void add_extension_from_issuer(int nid, const char* value, X509* issuer) {
+    void add_extension_from_issuer(X509* subject, int nid, const char* value, X509* issuer) {
         if (!value) {
             throw error::cert::InvalidArgumentError("Extension value cannot be null");
         }
 
         X509V3_CTX ctx;
         X509V3_set_ctx_nodb(&ctx);
-        X509V3_set_ctx(&ctx, issuer, _handle.get(), nullptr, nullptr, 0);
+        X509V3_set_ctx(&ctx, issuer, subject, nullptr, nullptr, 0);
 
         auto* ext = X509V3_EXT_conf_nid(nullptr, &ctx, nid, const_cast<char*>(value));
         if (!ext) {
@@ -780,7 +770,7 @@ private:
         std::unique_ptr<X509_EXTENSION, decltype(&X509_EXTENSION_free)>
             ext_guard(ext, &X509_EXTENSION_free);
 
-        if (X509_add_ext(_handle.get(), ext, -1) == 0) {
+        if (X509_add_ext(subject, ext, -1) == 0) {
             throw error::cert::RuntimeError("Failed to add extension with NID: " + std::to_string(nid));
         }
     }

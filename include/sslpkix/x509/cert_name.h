@@ -41,6 +41,19 @@ public:
 private:
     handle_ptr handle_{nullptr, Deleter{true}};
 
+    /**
+     * @brief Returns the handle, for methods that cannot work without one.
+     * A name has a null handle after it is moved from, or when it was constructed from a null handle.
+     *
+     * @throws `error::cert_name::LogicError` if the name handle is null.
+     */
+    X509_NAME* checked() const {
+        if (!handle_) {
+            throw error::cert_name::LogicError("Certificate name handle is null");
+        }
+        return handle_.get();
+    }
+
 public:
     // Constructors
     CertificateName() {
@@ -113,15 +126,18 @@ public:
 
     /**
      * @brief Add an entry to the certificate name
-     * @note If it fails to add the entry, throw an exception of type error::cert_name::RuntimeError
+     * @throws `error::cert_name::LogicError` if the name handle is null.
+     * @throws `error::cert_name::InvalidArgumentError` if the value is empty.
+     * @throws `error::cert_name::RuntimeError` if the entry cannot be added.
      */
     void add_entry_by_nid(int nid, const std::string& value) {
+        auto* name = checked();
         if (value.empty()) {
             throw error::cert_name::InvalidArgumentError("Empty string is not allowed for certificate name entry (nid=" + std::to_string(nid) + ")");
         }
 
         const int result = X509_NAME_add_entry_by_NID(
-            handle_.get(),
+            name,
             nid,
             MBSTRING_ASC,
             reinterpret_cast<const unsigned char*>(value.c_str()),
@@ -135,11 +151,12 @@ public:
 
     /**
      * @brief Add an entry to the certificate name
-     * @note If it fails to add the entry, throw an exception of type error::cert_name::RuntimeError
+     * @throws `error::cert_name::LogicError` if the name handle is null.
+     * @throws `error::cert_name::RuntimeError` if the entry cannot be added.
      */
     void add_entry_by_txt(const std::string& field, const std::string& value) {
         const int result = X509_NAME_add_entry_by_txt(
-            handle_.get(),
+            checked(),
             field.c_str(),
             MBSTRING_ASC,
             reinterpret_cast<const unsigned char*>(value.c_str()),
@@ -254,8 +271,12 @@ public:
 
     /**
      * @brief Print the certificate name to a BIO
+     * @note If handle is null, print nothing and return false
      */
     bool print_ex(BIO* bio, int indent = 0, int flags = XN_FLAG_COMPAT) const noexcept {
+        if (!handle_) {
+            return false;
+        }
         const int result = X509_NAME_print_ex(bio, handle_.get(), indent, flags);
         return result > 0;
     }

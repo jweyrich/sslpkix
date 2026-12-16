@@ -496,3 +496,28 @@ TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName edge cases", "[Cer
 		REQUIRE_FALSE(name.common_name() == long_value);
 	}
 }
+TEST_CASE("CertificateName setters throw on a null handle", "[CertificateName][null]") {
+	auto require_setters_throw = [](CertificateName& name) {
+		REQUIRE_THROWS_AS(name.add_entry_by_nid(NID_commonName, "Test"), std::logic_error);
+		REQUIRE_THROWS_AS(name.add_entry_by_txt("CN", "Test"), std::logic_error);
+		REQUIRE_THROWS_AS(name.set_common_name("Test"), std::logic_error);
+
+		// Queries that are defined for a null handle keep their answers.
+		REQUIRE(name.entry_count() == 0);
+		REQUIRE(name.to_string().empty());
+		auto bio = BioWrapper(BIO_new(BIO_s_mem()));
+		REQUIRE(bio);
+		REQUIRE_FALSE(name.print_ex(bio.get()));
+	};
+
+	SECTION("Moved-from name") {
+		CertificateName name;
+		CertificateName other(std::move(name));
+		require_setters_throw(name);
+	}
+
+	SECTION("Name constructed from a null handle") {
+		CertificateName name(nullptr, ResourceOwnership::Transfer);
+		require_setters_throw(name);
+	}
+}

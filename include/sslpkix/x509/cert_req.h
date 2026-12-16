@@ -129,23 +129,21 @@ public:
     }
 
     bool set_version(Version version) {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
         if (version == Version::invalid) {
             throw error::cert_req::InvalidArgumentError("Invalid certificate version");
         }
 
         long version_long = static_cast<long>(version);
-        if (X509_REQ_set_version(_handle.get(), version_long) == 0) {
+        if (X509_REQ_set_version(req, version_long) == 0) {
             throw error::cert_req::RuntimeError("Failed to set version to " + std::to_string(version_long));
         }
 
         return true;
     }
 
-    Version version() const noexcept {
-        auto version = X509_REQ_get_version(_handle.get());
+    Version version() const {
+        auto version = X509_REQ_get_version(checked());
         switch (version) {
             case X509_REQ_VERSION_1:
                 return Version::v1;
@@ -169,16 +167,14 @@ public:
      * It is the caller's responsibility to ensure the key remains valid.
      */
     void set_pubkey(Key& key) {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");
         }
 
         // IMPORTANT: This does not duplicate the key or increment its reference count!
         // It is the caller's responsibility to ensure the key remains valid.
-        int ret = X509_REQ_set_pubkey(_handle.get(), key.handle());
+        int ret = X509_REQ_set_pubkey(req, key.handle());
         if (ret == 0) {
             throw error::cert_req::RuntimeError("Failed to set public key");
         }
@@ -187,7 +183,7 @@ public:
     // Get public key
     const Key pubkey() const {
         // NOTE: On success, X509_REQ_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_REQ_get_pubkey(_handle.get());
+        auto pubkey = X509_REQ_get_pubkey(checked());
         if (!pubkey) {
             throw error::cert_req::RuntimeError("Failed to get public key");
         }
@@ -197,7 +193,7 @@ public:
 
     Key pubkey() {
         // NOTE: On success, X509_REQ_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_REQ_get_pubkey(_handle.get());
+        auto pubkey = X509_REQ_get_pubkey(checked());
         if (!pubkey) {
             throw error::cert_req::RuntimeError("Failed to get public key");
         }
@@ -207,9 +203,7 @@ public:
 
     // Sign the certificate request. Can be used with a private key or a public key
     void sign(Key& key, Digest::type_e digest = Digest::TYPE_SHA1) {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");
         }
@@ -224,36 +218,32 @@ public:
             throw error::cert_req::RuntimeError("Key is missing public or private part");
         }
 
-        if (!X509_REQ_sign(_handle.get(), key.handle(), Digest::handle(digest))) {
+        if (!X509_REQ_sign(req, key.handle(), Digest::handle(digest))) {
             throw error::cert_req::RuntimeError("Failed to sign certificate request");
         }
     }
 
     // Add extensions
     void add_extensions(STACK_OF(X509_EXTENSION)* exts) {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
 
-        if (X509_REQ_add_extensions(_handle.get(), exts) == 0) {
+        if (X509_REQ_add_extensions(req, exts) == 0) {
             throw error::cert_req::RuntimeError("Failed to add extensions");
         }
     }
 
     // Set subject
     void set_subject(CertificateName& subject) {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
 
-        if (X509_REQ_set_subject_name(_handle.get(), subject.handle()) == 0) {
+        if (X509_REQ_set_subject_name(req, subject.handle()) == 0) {
             throw error::cert_req::RuntimeError("Failed to set subject name");
         }
     }
 
     // Get subject
     const CertificateName subject() const {
-        auto subject = X509_REQ_get_subject_name(_handle.get());
+        auto subject = X509_REQ_get_subject_name(checked());
         if (!subject) {
             throw error::cert_req::RuntimeError("Failed to get subject name");
         }
@@ -266,7 +256,7 @@ public:
     }
 
     CertificateName subject() {
-        auto subject = X509_REQ_get_subject_name(_handle.get());
+        auto subject = X509_REQ_get_subject_name(checked());
         if (!subject) {
             throw error::cert_req::RuntimeError("Failed to get subject name");
         }
@@ -280,13 +270,11 @@ public:
 
     // Verify signature
     bool verify_signature(Key& key) const {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");
         }
-        return X509_REQ_verify(_handle.get(), key.handle()) == 1;
+        return X509_REQ_verify(req, key.handle()) == 1;
     }
 
     /**
@@ -294,14 +282,12 @@ public:
      * @note It compares the public key in the certificate request with the public key in the provided key.
      */
     bool matches_private_key(const Key& key) const {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");
         }
 
-        EVP_PKEY* this_pkey = X509_REQ_get0_pubkey(_handle.get());
+        EVP_PKEY* this_pkey = X509_REQ_get0_pubkey(req);
         EVP_PKEY* provided_pkey = key.handle();
 
         int result = EVP_PKEY_eq(this_pkey, provided_pkey);
@@ -315,11 +301,17 @@ public:
         }
     }
 
-    bool print_ex(BIO* bio, int name_fmt_flags = XN_FLAG_COMPAT, int cert_skip_flags = X509_FLAG_COMPAT) const noexcept {
-        return X509_REQ_print_ex(bio, _handle.get(), name_fmt_flags, cert_skip_flags) == 1;
+    /**
+     * @throws `error::cert_req::LogicError` if the certificate request handle is null.
+     */
+    bool print_ex(BIO* bio, int name_fmt_flags = XN_FLAG_COMPAT, int cert_skip_flags = X509_FLAG_COMPAT) const {
+        return X509_REQ_print_ex(bio, checked(), name_fmt_flags, cert_skip_flags) == 1;
     }
 
-    bool print(FILE* stream = stdout) const noexcept {
+    /**
+     * @throws `error::cert_req::LogicError` if the certificate request handle is null.
+     */
+    bool print(FILE* stream = stdout) const {
         auto bio_out = BioWrapper(BIO_new_fp(stream, BIO_NOCLOSE));
         const auto ret = print_ex(bio_out.get());
         return ret;
@@ -327,6 +319,10 @@ public:
 
     // Load from IoSink
     virtual void load(IoSink& sink) {
+        if (!sink.is_open()) {
+            throw error::cert_req::InvalidArgumentError("IoSink is not open");
+        }
+
         auto* new_handle = PEM_read_bio_X509_REQ(sink.handle(), nullptr, nullptr, nullptr);
         if (!new_handle) {
             throw error::cert_req::RuntimeError("Failed to load certificate request from " + sink.source());
@@ -337,18 +333,30 @@ public:
 
     // Save to IoSink
     virtual void save(IoSink& sink) const {
-        if (!_handle) {
-            throw error::cert_req::LogicError("Certificate request handle is null");
-        }
+        auto* req = checked();
 
-        if (!X509_REQ_print(sink.handle(), _handle.get()) ||
-            !PEM_write_bio_X509_REQ(sink.handle(), _handle.get()))
+        if (!X509_REQ_print(sink.handle(), req) ||
+            !PEM_write_bio_X509_REQ(sink.handle(), req))
         {
             throw error::cert_req::RuntimeError("Failed to save certificate request to " + sink.source());
         }
     }
 
 private:
+    /**
+     * @brief Returns the handle, for methods that cannot work without one.
+     * A certificate request has a null handle after it is moved from,
+     * or when it was constructed from nullptr.
+     *
+     * @throws `error::cert_req::LogicError` if the certificate request handle is null.
+     */
+    handle_type* checked() const {
+        if (!_handle) {
+            throw error::cert_req::LogicError("Certificate request handle is null");
+        }
+        return _handle.get();
+    }
+
     unique_ptr_type _handle;
 };
 
