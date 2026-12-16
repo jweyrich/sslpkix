@@ -4,6 +4,7 @@
 #include "sslpkix/iosink.h"
 #include "sslpkix/x509/cert.h"
 #include "sslpkix/x509/cert_name.h"
+#include "sslpkix/x509/cert_store.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
 #include "sslpkix/x509/key_factory.h"
@@ -345,6 +346,72 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Extensions", "[certificate
         Certificate cert;
         // Using an invalid NID should cause an error
         REQUIRE_THROWS_AS(cert.add_extension(-1, "somevalue"), std::runtime_error);
+    }
+
+    SECTION("Add extension with an issuer that has a null handle throws") {
+        Certificate cert;
+        Certificate issuer;
+        Certificate other(std::move(issuer)); // leaves `issuer` with a null handle
+        REQUIRE_THROWS_AS(cert.add_extension(NID_authority_key_identifier, "keyid:always", issuer),
+                          std::invalid_argument);
+    }
+}
+
+TEST_CASE_METHOD(CertificateTestFixture, "Certificate Extensions From Issuer", "[certificate][extensions][issuer]") {
+    // CA: self-signed, with its own subjectKeyIdentifier.
+    Certificate ca;
+    ca.set_version(Certificate::Version::v3);
+    ca.set_serial(1);
+    ca.set_valid_since(0);
+    ca.set_valid_until(365);
+    ca.set_pubkey(*test_public_key);
+    ca.set_subject(*test_issuer);
+    ca.set_issuer(*test_issuer);
+    ca.add_extension(NID_basic_constraints, "critical,CA:TRUE");
+    ca.add_extension(NID_key_usage, "critical,keyCertSign,cRLSign");
+    ca.add_extension(NID_subject_key_identifier, "hash");
+    ca.add_extension(NID_authority_key_identifier, "keyid:always");
+    ca.sign(*test_private_key);
+
+    // Leaf: its own key, issued by the CA.
+    PrivateKey leaf_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+    auto leaf_pubkey = leaf_key.pubkey();
+
+    Certificate leaf;
+    leaf.set_version(Certificate::Version::v3);
+    leaf.set_serial(2);
+    leaf.set_valid_since(0);
+    leaf.set_valid_until(365);
+    leaf.set_pubkey(*leaf_pubkey);
+    leaf.set_subject(*test_subject);
+    leaf.set_issuer(*test_issuer);
+    leaf.add_extension(NID_basic_constraints, "critical,CA:FALSE");
+    leaf.add_extension(NID_subject_key_identifier, "hash");
+    leaf.add_extension(NID_authority_key_identifier, "keyid:always", ca);
+    leaf.sign(*test_private_key);
+
+    const ASN1_OCTET_STRING* ca_skid = X509_get0_subject_key_id(ca.handle());
+    const ASN1_OCTET_STRING* leaf_skid = X509_get0_subject_key_id(leaf.handle());
+    const ASN1_OCTET_STRING* leaf_akid = X509_get0_authority_key_id(leaf.handle());
+    REQUIRE(ca_skid != nullptr);
+    REQUIRE(leaf_skid != nullptr);
+    REQUIRE(leaf_akid != nullptr);
+
+    SECTION("Self-signed CA AKID equals its own SKID") {
+        const ASN1_OCTET_STRING* ca_akid = X509_get0_authority_key_id(ca.handle());
+        REQUIRE(ca_akid != nullptr);
+        REQUIRE(ASN1_OCTET_STRING_cmp(ca_akid, ca_skid) == 0);
+    }
+
+    SECTION("Leaf AKID equals the CA SKID, not the leaf SKID") {
+        REQUIRE(ASN1_OCTET_STRING_cmp(leaf_akid, ca_skid) == 0);
+        REQUIRE(ASN1_OCTET_STRING_cmp(leaf_akid, leaf_skid) != 0);
+    }
+
+    SECTION("Leaf verifies against the trusted CA") {
+        CertificateVerifier verifier;
+        REQUIRE(verifier.store().add_trusted_cert(ca));
+        REQUIRE(verifier.verify(leaf));
     }
 }
 

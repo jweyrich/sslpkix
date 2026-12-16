@@ -372,30 +372,35 @@ public:
         }
     }
 
+    /**
+     * Add an extension to a self-issued certificate.
+     *
+     * Extensions that read issuer data, such as authorityKeyIdentifier or
+     * issuerAltName=issuer:copy, take it from this certificate. Use the
+     * overload that takes an issuer for a certificate issued by a CA.
+     */
     void add_extension(int nid, const char* value) {
         if (!_handle) {
             throw error::cert::LogicError("Certificate handle is null");
         }
-        if (!value) {
-            throw error::cert::InvalidArgumentError("Extension value cannot be null");
+        add_extension_from_issuer(nid, value, _handle.get());
+    }
+
+    /**
+     * Add an extension to a certificate issued by `issuer`.
+     *
+     * Extensions that read issuer data, such as authorityKeyIdentifier or
+     * issuerAltName=issuer:copy, take it from `issuer`. This does not set the
+     * issuer name: call set_issuer() for that.
+     */
+    void add_extension(int nid, const char* value, const Certificate& issuer) {
+        if (!_handle) {
+            throw error::cert::LogicError("Certificate handle is null");
         }
-
-        X509V3_CTX ctx;
-        X509V3_set_ctx_nodb(&ctx);
-        X509V3_set_ctx(&ctx, _handle.get(), _handle.get(), nullptr, nullptr, 0);
-
-        auto* ext = X509V3_EXT_conf_nid(nullptr, &ctx, nid, const_cast<char*>(value));
-        if (!ext) {
-            throw error::cert::RuntimeError("Failed to create extension with NID: " + std::to_string(nid));
+        if (!issuer._handle) {
+            throw error::cert::InvalidArgumentError("Issuer certificate handle cannot be null");
         }
-
-        // Use RAII for extension cleanup
-        std::unique_ptr<X509_EXTENSION, decltype(&X509_EXTENSION_free)>
-            ext_guard(ext, &X509_EXTENSION_free);
-
-        if (X509_add_ext(_handle.get(), ext, -1) == 0) {
-            throw error::cert::RuntimeError("Failed to add extension with NID: " + std::to_string(nid));
-        }
+        add_extension_from_issuer(nid, value, issuer._handle.get());
     }
 
     void add_extension(X509_EXTENSION* ext) {
@@ -405,10 +410,6 @@ public:
         if (!ext) {
             throw error::cert::InvalidArgumentError("Extension cannot be null");
         }
-
-        X509V3_CTX ctx;
-        X509V3_set_ctx_nodb(&ctx);
-        X509V3_set_ctx(&ctx, _handle.get(), _handle.get(), nullptr, nullptr, 0);
 
         if (X509_add_ext(_handle.get(), ext, -1) == 0) {
             throw error::cert::RuntimeError("Failed to add extension");
@@ -614,6 +615,29 @@ protected:
         _handle.reset(handle);
     }
 private:
+    void add_extension_from_issuer(int nid, const char* value, X509* issuer) {
+        if (!value) {
+            throw error::cert::InvalidArgumentError("Extension value cannot be null");
+        }
+
+        X509V3_CTX ctx;
+        X509V3_set_ctx_nodb(&ctx);
+        X509V3_set_ctx(&ctx, issuer, _handle.get(), nullptr, nullptr, 0);
+
+        auto* ext = X509V3_EXT_conf_nid(nullptr, &ctx, nid, const_cast<char*>(value));
+        if (!ext) {
+            throw error::cert::RuntimeError("Failed to create extension with NID: " + std::to_string(nid));
+        }
+
+        // Use RAII for extension cleanup
+        std::unique_ptr<X509_EXTENSION, decltype(&X509_EXTENSION_free)>
+            ext_guard(ext, &X509_EXTENSION_free);
+
+        if (X509_add_ext(_handle.get(), ext, -1) == 0) {
+            throw error::cert::RuntimeError("Failed to add extension with NID: " + std::to_string(nid));
+        }
+    }
+
     handle_ptr _handle{nullptr, Deleter()};
 };
 
