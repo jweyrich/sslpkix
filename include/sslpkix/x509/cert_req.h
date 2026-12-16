@@ -290,13 +290,18 @@ public:
         EVP_PKEY* this_pkey = X509_REQ_get0_pubkey(req);
         EVP_PKEY* provided_pkey = key.handle();
 
+        // EVP_PKEY_eq queues an error when it returns -1 or -2. Those results mean
+        // "not equal" here, so drop the error instead of leaving it on the queue.
+        ERR_set_mark();
         int result = EVP_PKEY_eq(this_pkey, provided_pkey);
+        ERR_pop_to_mark();
         // See https://docs.openssl.org/3.1/man3/EVP_PKEY_eq//#return-values
         switch (result) {
             case 1: return true; // Keys are equal
-            case 0: return false; // Keys are different
-            case -1: throw error::cert_req::RuntimeError("Failed to compare keys");
-            case -2: throw error::cert_req::RuntimeError("Operation is not supported");
+            case 0: // Keys are different
+            case -1: // Key types are different
+            case -2: // Comparison is not supported, e.g. empty keys
+                return false;
             default: throw error::cert_req::RuntimeError("Unexpected result from EVP_PKEY_eq");
         }
     }

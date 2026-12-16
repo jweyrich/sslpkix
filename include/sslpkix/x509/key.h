@@ -9,6 +9,7 @@
 #include <iostream>
 #include <limits> // For std::numeric_limits
 #include <memory> // For std::unique_ptr and std::move
+#include <openssl/err.h> // For ERR_set_mark, ERR_pop_to_mark
 #include <openssl/evp.h> // For EVP_PKEY
 #include <openssl/pem.h> // For PEM_read_*, PEM_write_*, etc
 
@@ -330,13 +331,18 @@ public:
             return lhs._handle == rhs._handle;
         }
 
+        // EVP_PKEY_eq queues an error when it returns -1 or -2. Those results mean
+        // "not equal" here, so drop the error instead of leaving it on the queue.
+        ERR_set_mark();
         int result = EVP_PKEY_eq(lhs._handle.get(), rhs._handle.get());
+        ERR_pop_to_mark();
         // See https://docs.openssl.org/3.1/man3/EVP_PKEY_eq//#return-values
         switch (result) {
             case 1: return true; // Keys are equal
-            case 0: return false; // Keys are different
-            case -1: throw error::key::RuntimeError("Failed to compare keys");
-            case -2: throw error::key::RuntimeError("Operation is not supported");
+            case 0: // Keys are different
+            case -1: // Key types are different
+            case -2: // Comparison is not supported, e.g. empty keys
+                return false;
             default: throw error::key::RuntimeError("Unexpected result from EVP_PKEY_eq");
         }
     }

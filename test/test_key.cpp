@@ -202,10 +202,30 @@ TEST_CASE_METHOD(KeyTestFixture, "Key comparison operators", "[Key][comparison]"
     Key key1, key2, key3;
 
     SECTION("Default keys comparison") {
-        // Comparting invalid keys should throw an error
-        REQUIRE_THROWS_AS(key1 != key2, error::key::RuntimeError);
-        REQUIRE_THROWS_AS(key1 == key2, error::key::RuntimeError);
+        // Empty keys cannot be compared by OpenSSL, so they are reported as different
+        REQUIRE_NOTHROW(key1 == key2);
+        REQUIRE_FALSE(key1 == key2);
+        REQUIRE(key1 != key2);
     }
+
+    #ifndef OPENSSL_NO_EC
+    SECTION("Keys of different types compare as different") {
+        Key rsa_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+        Key ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        REQUIRE_NOTHROW(rsa_key == ec_key);
+        REQUIRE_FALSE(rsa_key == ec_key);
+        REQUIRE(rsa_key != ec_key);
+        REQUIRE_FALSE(ec_key == rsa_key);
+    }
+
+    SECTION("Comparing keys of different types leaves no OpenSSL error queued") {
+        Key rsa_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+        Key ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        ERR_clear_error();
+        REQUIRE_FALSE(rsa_key == ec_key);
+        REQUIRE(ERR_peek_error() == 0);
+    }
+    #endif
 
     SECTION("Different keys comparison") {
         // Copying a key should result in an equal key
