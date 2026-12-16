@@ -27,7 +27,6 @@ void cleanup(void) {
 	OPENSSL_cleanup();
 }
 
-
 void initialize(void) {
 	uint64_t opts = 0
 		| OPENSSL_INIT_ADD_ALL_CIPHERS

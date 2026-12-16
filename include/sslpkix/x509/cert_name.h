@@ -1,24 +1,22 @@
 #pragma once
 
-#include <iostream>
-#include <string>
-#include <memory>
-#include <stdexcept>
-#include <cassert>
-#include <openssl/x509v3.h>
-#include <openssl/bio.h>
 #include "sslpkix/bio_wrapper.h"
 #include "sslpkix/exception.h"
 #include "sslpkix/resource_ownership.h"
+#include <iostream>
+#include <string>
+#include <memory> // For std::unique_ptr and std::move
+#include <openssl/x509.h> // For X509_NAME
+#include <openssl/bio.h> // For BIO
 
 namespace sslpkix {
 
 namespace error {
     namespace cert_name {
-        using RuntimeError = RuntimeError;
-        using BadAllocError = BadAllocError;
-        using InvalidArgumentError = InvalidArgumentError;
-        using LogicError = LogicError;
+        using RuntimeError = exception::RuntimeError;
+        using BadAllocError = exception::BadAllocError;
+        using InvalidArgumentError = exception::InvalidArgumentError;
+        using LogicError = exception::LogicError;
     } // cert_name
 } // namespace error
 

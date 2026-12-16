@@ -1,12 +1,14 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_template_test_macros.hpp>
+
+#include "sslpkix/bio_wrapper.h"
+#include "sslpkix/x509/cert_name.h"
+
 #include <openssl/x509.h>
-#include <openssl/x509v3.h>
+#include <openssl/x509.h>
 #include <openssl/bio.h>
 #include <unordered_set>
 #include <unordered_map>
-#include "sslpkix/bio_wrapper.h"
-#include "sslpkix/x509/cert_name.h"
 
 using namespace sslpkix;
 

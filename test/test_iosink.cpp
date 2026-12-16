@@ -1,11 +1,13 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/catch_template_test_macros.hpp>
+
+#include "sslpkix/iosink.h"
+
 #include <fstream>
 #include <filesystem>
 #include <cstring>
 #include <random>
 #include <sstream>
-#include "sslpkix/iosink.h"
 
 using namespace sslpkix;
 

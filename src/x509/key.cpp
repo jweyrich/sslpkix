@@ -1,5 +1,8 @@
 #include "sslpkix/x509/key.h"
-#include <openssl/param_build.h>
+#include "sslpkix/x509/key_factory.h"
+#include "sslpkix/x509/key_traits.h"
+#include <unordered_map>
+#include <string_view>
 
 namespace sslpkix {
 
@@ -9,7 +12,9 @@ using evp_pkey_ctx_ptr = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_fr
 
 int Key::static_key_counter = 0;
 
-ossl_param_ptr traits::build_key_params(OSSL_PARAM_BLD* builder) {
+namespace traits {
+
+ossl_param_ptr build_key_params(OSSL_PARAM_BLD* builder) {
     auto params = OSSL_PARAM_BLD_to_param(builder);
     if (!params) {
         throw error::key::RuntimeError("Failed on OSSL_PARAM_BLD_to_param");
@@ -17,32 +22,43 @@ ossl_param_ptr traits::build_key_params(OSSL_PARAM_BLD* builder) {
     return ossl_param_ptr(params, OSSL_PARAM_free);
 }
 
-traits::ossl_param_ptr traits::extract_pubkey_parameters(const char *key_type_name, EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
+std::optional<key_traits_variant> lookup_key_traits(const char* key_type_name) {
+    if (!key_type_name) {
+        return std::nullopt;
+    }
+
+    static const std::unordered_map<std::string_view, key_traits_variant> trait_map = {
+        {"RSA", key_type_traits<RSA>{}},
+        {"DSA", key_type_traits<DSA>{}},
+        {"DH", key_type_traits<DH>{}},
+        {"EC", key_type_traits<EC>{}},
+        {"ED25519", key_type_traits<ED>{}},
+        {"ED448", key_type_traits<ED>{}},
+        {"X25519", key_type_traits<X25519>{}},
+        {"X448", key_type_traits<X448>{}},
+    };
+
+    auto it = trait_map.find(key_type_name);
+    return it != trait_map.end() ? std::make_optional(it->second) : std::nullopt;
+}
+
+ossl_param_ptr extract_pubkey_parameters(const char *key_type_name, EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
     if (!key_type_name || !pkey || !params_builder) {
         throw error::key::InvalidArgumentError("Invalid arguments for extracting public key parameters");
     }
 
-    auto name_func_pairs = {
-        std::make_pair("RSA", &traits::RSA::extract_pubkey_params),
-        std::make_pair("DSA", &traits::DSA::extract_pubkey_params),
-        std::make_pair("DH", &traits::DH::extract_pubkey_params),
-        std::make_pair("EC", &traits::EC::extract_pubkey_params),
-        std::make_pair("ED25519", &traits::ED::extract_pubkey_params),
-        std::make_pair("ED448", &traits::ED::extract_pubkey_params),
-        std::make_pair("X25519", &traits::X25519::extract_pubkey_params),
-        std::make_pair("X448", &traits::X25519::extract_pubkey_params)
-    };
+    ossl_param_ptr params = dispatch_key_traits(key_type_name, [pkey, params_builder](const auto& key_traits) -> ossl_param_ptr {
+        return key_traits.extract_pubkey_params_func(pkey, params_builder);
+    });
 
-    traits::ossl_param_ptr params(nullptr, OSSL_PARAM_free);
-    for (const auto& pair : name_func_pairs) {
-        if (strcmp(key_type_name, pair.first) == 0) {
-            params = pair.second(pkey, params_builder);
-            break;
-        }
+    if (!params) {
+        throw error::key::RuntimeError("Failed to extract public key parameters for key type: " + std::string(key_type_name));
     }
 
-    return params; // It may return nullptr if no matching type was found
+    return params;
 }
+
+} // namespace traits
 
 // TODO(jweyrich): Move to a KeyExtractor class that supports specialized extraction of public keys
 std::unique_ptr<Key> Key::pubkey() const {
@@ -85,6 +101,7 @@ std::unique_ptr<Key> Key::pubkey() const {
 }
 
 namespace factory {
+
     // Move to a KeyGenerator class?
     EVP_PKEY* generate_key_ex(const char* key_type_name, const OSSL_PARAM* params) {
         if (!key_type_name) {
@@ -116,6 +133,7 @@ namespace factory {
 
         return pkey;
     }
-}
+
+} // namespace factory
 
 } // namespace sslpkix

@@ -1,13 +1,15 @@
 #include <catch2/catch_test_macros.hpp>
 #include <catch2/matchers/catch_matchers_string.hpp>
+
+#include "sslpkix/x509/key.h"
+#include "sslpkix/x509/key_factory.h"
+
 #include <openssl/pem.h>
 #include <openssl/evp.h>
 #include <openssl/bio.h>
 #include <openssl/err.h>
 #include <sstream>
-#include <memory>
-
-#include "sslpkix/x509/key.h"
+#include <memory> // For std::unique_ptr
 
 using namespace sslpkix;
 
@@ -369,4 +371,63 @@ TEST_CASE_METHOD(KeyTestFixture, "Key pubkey", "[Key][pubkey]") {
 
     // Compare the printed public keys
     REQUIRE(sink1.read_all() == sink2.read_all());
+}
+
+TEST_CASE("lookup_key_traits", "[traits][lookup]") {
+    using namespace sslpkix::traits;
+
+    SECTION("returns the matching traits for supported key type names") {
+        auto rsa = lookup_key_traits("RSA");
+        REQUIRE(rsa.has_value());
+        REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::RSA>>(*rsa));
+
+        auto ed448 = lookup_key_traits("ED448");
+        REQUIRE(ed448.has_value());
+        REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::ED>>(*ed448));
+
+        auto x448 = lookup_key_traits("X448");
+        REQUIRE(x448.has_value());
+        REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::X448>>(*x448));
+    }
+
+    SECTION("returns nullopt for null or unknown key type names") {
+        REQUIRE_FALSE(lookup_key_traits(nullptr).has_value());
+        REQUIRE_FALSE(lookup_key_traits("").has_value());
+        REQUIRE_FALSE(lookup_key_traits("rsa").has_value()); // Names are case-sensitive
+        REQUIRE_FALSE(lookup_key_traits("NOT-A-KEY-TYPE").has_value());
+    }
+}
+
+TEST_CASE("dispatch_key_traits", "[traits][dispatch]") {
+    using namespace sslpkix::traits;
+
+    SECTION("invokes the visitor with the matching traits") {
+        auto evp_type = dispatch_key_traits("X25519", [](const auto& key_traits) {
+            return std::decay_t<decltype(key_traits)>::evp_pkey_type;
+        });
+        REQUIRE(evp_type == EVP_PKEY_X25519);
+    }
+
+    SECTION("throws on null or unknown key type names") {
+        auto visitor = [](const auto&) { return 0; };
+        REQUIRE_THROWS_AS(dispatch_key_traits(nullptr, visitor), sslpkix::error::key::InvalidArgumentError);
+        REQUIRE_THROWS_AS(dispatch_key_traits("NOT-A-KEY-TYPE", visitor), sslpkix::error::key::InvalidArgumentError);
+    }
+}
+
+TEST_CASE_METHOD(KeyTestFixture, "Key pubkey for non-RSA key types", "[Key][pubkey]") {
+    EVP_PKEY* keypair = nullptr;
+
+    SECTION("EC") { keypair = factory::generate_key_ec(traits::EC::KeyGroup::P256); }
+    SECTION("ED25519") { keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519); }
+    SECTION("ED448") { keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED448); }
+    SECTION("X25519") { keypair = factory::generate_key<traits::X25519>(); }
+    SECTION("X448") { keypair = factory::generate_key<traits::X448>(); }
+
+    REQUIRE(keypair != nullptr);
+    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
+
+    auto extracted_public_key = private_key.pubkey();
+    REQUIRE(extracted_public_key != nullptr);
+    REQUIRE(EVP_PKEY_eq(private_key.handle(), extracted_public_key->handle()) == 1);
 }
