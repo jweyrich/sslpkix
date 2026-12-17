@@ -161,7 +161,7 @@ jobs:
 
         echo "::group::ASan starts with the test binary"
         ASAN_OPTIONS=verbosity=1 ./build/run_tests --list-tests > asan-start.log 2>&1
-        grep AddressSanitizer asan-start.log
+        grep "AddressSanitizer Init done" asan-start.log
         echo "::endgroup::"
 
         echo "::group::ASan and LeakSanitizer report errors"
