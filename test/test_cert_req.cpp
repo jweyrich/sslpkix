@@ -198,6 +198,7 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Signing Oper
 
     SECTION("Sign certificate request with default digest") {
         REQUIRE_NOTHROW(req.sign(*private_key));
+        REQUIRE(X509_REQ_get_signature_nid(req.handle()) == NID_sha256WithRSAEncryption);
     }
 
     SECTION("Sign certificate request with specific digest") {

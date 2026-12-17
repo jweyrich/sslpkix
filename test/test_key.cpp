@@ -197,6 +197,13 @@ TEST_CASE_METHOD(KeyTestFixture, "Key bit_length method", "[Key][bit_length]") {
         REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
         REQUIRE(key.bit_length() == 512);
     }
+
+    SECTION("RSA key generated with the default size is 2048 bits") {
+        auto keypair = factory::generate_key_rsa();
+        REQUIRE(keypair != nullptr);
+        REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
+        REQUIRE(key.bit_length() == 2048);
+    }
     #endif
 
     #ifndef OPENSSL_NO_DSA
