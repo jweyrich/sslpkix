@@ -6,6 +6,7 @@
 #include <iostream>
 #include <string>
 #include <memory> // For std::unique_ptr and std::move
+#include <cstring> // For std::memcpy
 #include <openssl/x509.h> // For X509_NAME
 #include <openssl/bio.h> // For BIO
 
@@ -52,6 +53,38 @@ private:
             throw error::cert_name::LogicError("Certificate name handle is null");
         }
         return handle_.get();
+    }
+
+    struct OpenSSLFree {
+        void operator()(unsigned char* ptr) const noexcept {
+            OPENSSL_free(ptr);
+        }
+    };
+
+    static constexpr int entry_not_found = -2;
+
+    /**
+     * @brief Converts the value of the first entry with `nid` to UTF-8, whatever its ASN.1 string type.
+     *
+     * @param out Receives a buffer the caller must release with `OPENSSL_free`, when the result is not negative.
+     * @return The length of the UTF-8 value in bytes, `entry_not_found` if the handle is null or has no
+     *         such entry, or -1 if the value cannot be converted.
+     */
+    int entry_value_to_utf8(int nid, unsigned char** out) const noexcept {
+        if (!handle_) {
+            return entry_not_found;
+        }
+        const int index = X509_NAME_get_index_by_NID(handle_.get(), nid, -1);
+        if (index < 0) {
+            return entry_not_found;
+        }
+        const X509_NAME_ENTRY* entry = X509_NAME_get_entry(handle_.get(), index);
+        const ASN1_STRING* data = entry ? X509_NAME_ENTRY_get_data(entry) : nullptr;
+        if (!data) {
+            return -1;
+        }
+        const int length = ASN1_STRING_to_UTF8(out, data);
+        return length < 0 ? -1 : length;
     }
 
 public:
@@ -126,9 +159,11 @@ public:
 
     /**
      * @brief Add an entry to the certificate name
+     * @param value The entry value, encoded as UTF-8.
      * @throws `error::cert_name::LogicError` if the name handle is null.
      * @throws `error::cert_name::InvalidArgumentError` if the value is empty.
-     * @throws `error::cert_name::RuntimeError` if the entry cannot be added.
+     * @throws `error::cert_name::RuntimeError` if the entry cannot be added, for example
+     *         because the value is not valid UTF-8 or does not fit the field's string type.
      */
     void add_entry_by_nid(int nid, const std::string& value) {
         auto* name = checked();
@@ -139,7 +174,7 @@ public:
         const int result = X509_NAME_add_entry_by_NID(
             name,
             nid,
-            MBSTRING_ASC,
+            MBSTRING_UTF8,
             reinterpret_cast<const unsigned char*>(value.c_str()),
             -1, -1, 0
         );
@@ -151,14 +186,16 @@ public:
 
     /**
      * @brief Add an entry to the certificate name
+     * @param value The entry value, encoded as UTF-8.
      * @throws `error::cert_name::LogicError` if the name handle is null.
-     * @throws `error::cert_name::RuntimeError` if the entry cannot be added.
+     * @throws `error::cert_name::RuntimeError` if the entry cannot be added, for example
+     *         because the value is not valid UTF-8 or does not fit the field's string type.
      */
     void add_entry_by_txt(const std::string& field, const std::string& value) {
         const int result = X509_NAME_add_entry_by_txt(
             checked(),
             field.c_str(),
-            MBSTRING_ASC,
+            MBSTRING_UTF8,
             reinterpret_cast<const unsigned char*>(value.c_str()),
             -1, -1, 0
         );
@@ -212,31 +249,46 @@ public:
     }
 
     /**
-     * @brief Get entry value as string
+     * @brief Get entry value as a UTF-8 string
      * @note If entry is not found, return empty string
+     * @throws `error::cert_name::RuntimeError` if the value cannot be converted to UTF-8.
      */
     std::string get_entry_value(int nid) const {
-        if (!handle_) {
+        unsigned char* utf8 = nullptr;
+        const int length = entry_value_to_utf8(nid, &utf8);
+        if (length == entry_not_found) {
             return {};
         }
-
-        const int size = X509_NAME_get_text_by_NID(handle_.get(), nid, nullptr, 0);
-        if (size <= 0) {
-            return {};
+        if (length < 0) {
+            throw error::cert_name::RuntimeError("Failed to convert certificate name entry (nid=" + std::to_string(nid) + ") to UTF-8");
         }
-
-        auto buffer = std::make_unique<char[]>(size + 1);
-        X509_NAME_get_text_by_NID(handle_.get(), nid, buffer.get(), size + 1);
-
-        return std::string(buffer.get());
+        const std::unique_ptr<unsigned char, OpenSSLFree> guard(utf8);
+        return std::string(reinterpret_cast<const char*>(utf8), static_cast<std::size_t>(length));
     }
 
     /**
-     * @brief Get entry value into provided buffer
-     * @note If buffer is null, return the size of the entry value
+     * @brief Get entry value, as UTF-8, into provided buffer
+     * @note If buffer is null, return the length of the UTF-8 value, in bytes.
+     * Otherwise copy at most `buffer_size - 1` bytes, NUL-terminate, and return the number of bytes copied.
+     * Return -1 if the entry is not found or its value cannot be converted to UTF-8.
      */
     int get_entry_value(int nid, char* buffer, int buffer_size) const noexcept {
-        return handle_ ? X509_NAME_get_text_by_NID(handle_.get(), nid, buffer, buffer_size) : -1;
+        unsigned char* utf8 = nullptr;
+        const int length = entry_value_to_utf8(nid, &utf8);
+        if (length < 0) {
+            return -1;
+        }
+        const std::unique_ptr<unsigned char, OpenSSLFree> guard(utf8);
+        if (!buffer) {
+            return length;
+        }
+        if (buffer_size <= 0) {
+            return 0;
+        }
+        const int copied = length < buffer_size - 1 ? length : buffer_size - 1;
+        std::memcpy(buffer, utf8, static_cast<std::size_t>(copied));
+        buffer[copied] = '\0';
+        return copied;
     }
 
     // Legacy method names

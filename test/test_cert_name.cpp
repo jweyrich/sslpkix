@@ -277,6 +277,72 @@ TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName entry operations",
 	}
 }
 
+TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName non-ASCII values", "[CertificateName][utf8]") {
+	const std::string sao_paulo = "S\xC3\xA3o Paulo";  // "São Paulo", 10 bytes of UTF-8
+	const std::string tokyo = "\xE6\x9D\xB1\xE4\xBA\xAC"; // "東京", 6 bytes of UTF-8
+
+	SECTION("UTF-8 values round-trip through the setters and getters") {
+		CertificateName name;
+		REQUIRE_NOTHROW(name.set_locality(sao_paulo));
+		REQUIRE_NOTHROW(name.add_entry_by_txt("CN", tokyo));
+		REQUIRE(name.locality() == sao_paulo);
+		REQUIRE(name.common_name() == tokyo);
+	}
+
+	SECTION("UTF-8 values are stored as the original bytes, not double-encoded") {
+		CertificateName name;
+		name.set_locality(sao_paulo);
+		X509_NAME_ENTRY* entry = name.get_entry(name.find_entry_by_nid(NID_localityName));
+		REQUIRE(entry != nullptr);
+		const ASN1_STRING* data = X509_NAME_ENTRY_get_data(entry);
+		REQUIRE(ASN1_STRING_type(data) == V_ASN1_UTF8STRING);
+		const std::string stored(reinterpret_cast<const char*>(ASN1_STRING_get0_data(data)), ASN1_STRING_length(data));
+		REQUIRE(stored == sao_paulo);
+	}
+
+	SECTION("ASCII values keep their narrow string type") {
+		CertificateName name;
+		name.set_country("BR");
+		X509_NAME_ENTRY* entry = name.get_entry(name.find_entry_by_nid(NID_countryName));
+		REQUIRE(entry != nullptr);
+		REQUIRE(ASN1_STRING_type(X509_NAME_ENTRY_get_data(entry)) == V_ASN1_PRINTABLESTRING);
+		REQUIRE(name.country() == "BR");
+	}
+
+	SECTION("BMPString values are returned as UTF-8") {
+		// "東京" as big-endian UCS-2, the way a loaded certificate may carry it
+		const unsigned char bmp[] = { 0x67, 0x71, 0x4E, 0xAC };
+		X509_NAME* raw = X509_NAME_new();
+		REQUIRE(raw != nullptr);
+		REQUIRE(X509_NAME_add_entry_by_NID(raw, NID_commonName, V_ASN1_BMPSTRING, bmp, sizeof(bmp), -1, 0) == 1);
+		CertificateName name(raw, ResourceOwnership::Transfer);
+		REQUIRE(name.common_name() == tokyo);
+	}
+
+	SECTION("The buffer overload returns UTF-8") {
+		CertificateName name;
+		name.set_locality(sao_paulo);
+
+		REQUIRE(name.get_entry_value(NID_localityName, nullptr, 0) == static_cast<int>(sao_paulo.size()));
+
+		char buffer[64];
+		REQUIRE(name.get_entry_value(NID_localityName, buffer, sizeof(buffer)) == static_cast<int>(sao_paulo.size()));
+		REQUIRE(std::string(buffer) == sao_paulo);
+
+		// A short buffer receives a truncated, NUL-terminated copy
+		char small[4];
+		REQUIRE(name.get_entry_value(NID_localityName, small, sizeof(small)) == 3);
+		REQUIRE(std::string(small) == sao_paulo.substr(0, 3));
+	}
+
+	SECTION("Invalid UTF-8 is rejected") {
+		CertificateName name;
+		REQUIRE_THROWS_AS(name.set_locality("S\xC3 Paulo"), std::runtime_error);
+		REQUIRE_THROWS_AS(name.add_entry_by_txt("L", "S\xC3 Paulo"), std::runtime_error);
+		REQUIRE(name.entry_count() == 0);
+	}
+}
+
 TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName string representation", "[CertificateName][string]") {
 	auto name = createTestName();
 

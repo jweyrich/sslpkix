@@ -133,8 +133,8 @@ TEST_CASE("CertificateName entries", "[certificate_name][entries]")
 	REQUIRE_NOTHROW(name.set_email("john.doe@example.com"));
 	REQUIRE(name.email() == "john.doe@example.com");
 
-	REQUIRE_NOTHROW(name.set_locality("Sao Paulo"));
-	REQUIRE(name.locality() == "Sao Paulo");
+	REQUIRE_NOTHROW(name.set_locality("S\xC3\xA3o Paulo"));
+	REQUIRE(name.locality() == "S\xC3\xA3o Paulo");
 
 	REQUIRE_NOTHROW(name.set_organization("Independent"));
 	REQUIRE(name.organization() == "Independent");
