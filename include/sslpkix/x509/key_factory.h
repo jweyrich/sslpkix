@@ -36,7 +36,7 @@ namespace factory {
         return traits::key_type_traits<KeyType>::generate_func(std::forward<Args>(args)...);
     }
 
-    inline EVP_PKEY* generate_key_rsa(int bits = 1024) {
+    inline EVP_PKEY* generate_key_rsa(int bits = 2048) {
         using key_type = traits::RSA;
         return traits::key_type_traits<key_type>::generate_func(bits);
     }

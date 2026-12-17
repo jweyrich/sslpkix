@@ -665,6 +665,20 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][s
         REQUIRE_THROWS_AS(cert.sign(invalid_key), std::invalid_argument);
     }
 
+    SECTION("Sign with the default digest uses SHA-256") {
+        Certificate cert;
+        cert.set_version(Certificate::Version::v3);
+        cert.set_serial(12345);
+        cert.set_valid_since(0);
+        cert.set_valid_until(365);
+        cert.set_pubkey(*test_public_key);
+        cert.set_subject(*test_subject);
+        cert.set_issuer(*test_issuer);
+
+        REQUIRE_NOTHROW(cert.sign(*test_private_key));
+        REQUIRE(X509_get_signature_nid(cert.handle()) == NID_sha256WithRSAEncryption);
+    }
+
     SECTION("Sign certificate with different digest algorithms") {
         Certificate cert;
         cert.set_version(Certificate::Version::v3);

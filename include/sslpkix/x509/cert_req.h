@@ -202,7 +202,7 @@ public:
     }
 
     // Sign the certificate request. Can be used with a private key or a public key
-    void sign(Key& key, Digest::type_e digest = Digest::TYPE_SHA1) {
+    void sign(Key& key, Digest::type_e digest = Digest::TYPE_SHA256) {
         auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");

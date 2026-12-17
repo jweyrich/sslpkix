@@ -391,7 +391,7 @@ public:
         return Key(pubkey, ResourceOwnership::Transfer);
     }
 
-    void sign(const Key& key, Digest::type_e digest = Digest::TYPE_SHA1) {
+    void sign(const Key& key, Digest::type_e digest = Digest::TYPE_SHA256) {
         auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
