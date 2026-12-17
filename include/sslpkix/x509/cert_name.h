@@ -305,15 +305,24 @@ public:
     }
 
     // String representations
+    /**
+     * @brief Get the name in OpenSSL's one-line format, such as "/C=US/CN=Example"
+     * @note If handle is null, return empty string
+     * @throws `error::cert_name::RuntimeError` if the name cannot be formatted.
+     */
     std::string to_string() const {
         if (!handle_) {
             return {};
         }
 
-        constexpr int buffer_size = 512;  // Increased for longer names
-        char buffer[buffer_size];
-        const char* result = X509_NAME_oneline(handle_.get(), buffer, buffer_size);
-        return result ? std::string(result) : std::string{};
+        // With a null buffer, OpenSSL allocates one large enough for the whole name.
+        char* result = X509_NAME_oneline(handle_.get(), nullptr, 0);
+        if (!result) {
+            throw error::cert_name::RuntimeError("Failed to format certificate name");
+        }
+        std::string str(result);
+        OPENSSL_free(result);
+        return str;
     }
 
     // Legacy method name
@@ -500,9 +509,11 @@ struct CertificateNameHash {
             return 0;
         }
 
-        // Use the one-line string representation for hashing
-        const std::string str = name.to_string();
-        return std::hash<std::string>{}(str);
+        // Hash the canonical encoding, which is what operator== compares through
+        // X509_NAME_cmp, so names that differ only in case or whitespace hash alike.
+        int ok = 0;
+        const unsigned long hash = X509_NAME_hash_ex(name.handle(), nullptr, nullptr, &ok);
+        return ok ? static_cast<std::size_t>(hash) : 0;
     }
 };
 
