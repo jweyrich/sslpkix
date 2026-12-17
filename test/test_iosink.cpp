@@ -440,3 +440,70 @@ TEST_CASE("Stream operators", "[StreamOperators]") {
         REQUIRE(content == test_string);
     }
 }
+
+TEST_CASE("Stream operators handle empty and chunk-aligned input", "[StreamOperators]") {
+    SECTION("operator<<(IoSink&, const std::string&) accepts an empty string") {
+        MemorySink sink;
+        sink.open_rw();
+
+        REQUIRE_NOTHROW(sink << std::string());
+        REQUIRE_NOTHROW(sink << "");
+        REQUIRE(sink.read_all().empty());
+    }
+
+    SECTION("operator>>(std::istream&, IoSink&) copies inputs of 0, 1024, 1500 and 2048 bytes") {
+        for (size_t size : {size_t{0}, size_t{1024}, size_t{1500}, size_t{2048}}) {
+            INFO("input size: " << size);
+            std::string input(size, '\0');
+            for (size_t i = 0; i < size; ++i) {
+                input[i] = static_cast<char>('A' + (i % 26));
+            }
+            std::stringstream ss(input);
+
+            MemorySink sink;
+            sink.open_rw();
+
+            REQUIRE_NOTHROW(ss >> sink);
+            REQUIRE(sink.read_all() == input);
+        }
+    }
+}
+
+TEST_CASE("Stream operators preserve binary data", "[StreamOperators]") {
+    // Every byte value, repeated so the data spans more than one 1024-byte chunk.
+    std::string binary;
+    for (int round = 0; round < 5; ++round) {
+        for (int b = 0; b < 256; ++b) {
+            binary.push_back(static_cast<char>(b));
+        }
+    }
+
+    SECTION("operator<<(std::ostream&, IoSink&) keeps embedded NUL bytes") {
+        const std::string small{'A', '\0', 'B', 'C'};
+        MemorySink sink;
+        sink.open_rw();
+        sink << small;
+
+        std::stringstream out;
+        REQUIRE_NOTHROW(out << sink);
+        REQUIRE(out.str() == small);
+    }
+
+    SECTION("binary round-trip through every operator") {
+        std::stringstream in(binary);
+        MemorySink sink;
+        sink.open_rw();
+        REQUIRE_NOTHROW(in >> sink);
+
+        std::stringstream out;
+        REQUIRE_NOTHROW(out << sink);
+        REQUIRE(out.str() == binary);
+
+        MemorySink sink2;
+        sink2.open_rw();
+        REQUIRE_NOTHROW(sink2 << binary);
+        std::string result;
+        REQUIRE_NOTHROW(sink2 >> result);
+        REQUIRE(result == binary);
+    }
+}
