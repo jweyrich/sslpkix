@@ -13,6 +13,7 @@
 #include <memory> // For std::unique_ptr
 #include <random>
 #include <sstream>
+#include <vector>
 
 using namespace sslpkix;
 
@@ -140,16 +141,36 @@ TEST_CASE_METHOD(KeyTestFixture, "Key RSA operations", "[Key][RSA]") {
 }
 #endif
 
-// #ifndef OPENSSL_NO_DSA
-// TEST_CASE_METHOD(KeyTestFixture, "Key DSA operations", "[Key][DSA]") {
-//     auto keypair = factory::generate_key_dsa(2048, 256);
-//     REQUIRE(keypair != nullptr);
-//
-//     Key key;
-//     REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
-//     REQUIRE(key.algorithm() == KeyType::DSA);
-// }
-// #endif
+#ifndef OPENSSL_NO_DSA
+TEST_CASE_METHOD(KeyTestFixture, "Key DSA operations", "[Key][DSA]") {
+    auto keypair = factory::generate_key_dsa(2048, 256);
+    REQUIRE(keypair != nullptr);
+
+    PrivateKey key;
+    REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
+    REQUIRE(key.algorithm() == KeyType::DSA);
+    REQUIRE(key.has_public_key());
+    REQUIRE(key.has_private_key());
+
+    SECTION("Sign and verify with the generated key") {
+        const unsigned char data[] = "sslpkix DSA test";
+        std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> sctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
+        REQUIRE(sctx != nullptr);
+        REQUIRE(EVP_DigestSignInit_ex(sctx.get(), nullptr, "SHA256", nullptr, nullptr, key.handle(), nullptr) == 1);
+        size_t sig_len = 0;
+        REQUIRE(EVP_DigestSign(sctx.get(), nullptr, &sig_len, data, sizeof(data)) == 1);
+        std::vector<unsigned char> sig(sig_len);
+        REQUIRE(EVP_DigestSign(sctx.get(), sig.data(), &sig_len, data, sizeof(data)) == 1);
+        sig.resize(sig_len);
+
+        auto pubkey = key.pubkey();
+        std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> vctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
+        REQUIRE(vctx != nullptr);
+        REQUIRE(EVP_DigestVerifyInit_ex(vctx.get(), nullptr, "SHA256", nullptr, nullptr, pubkey->handle(), nullptr) == 1);
+        REQUIRE(EVP_DigestVerify(vctx.get(), sig.data(), sig.size(), data, sizeof(data)) == 1);
+    }
+}
+#endif
 
 #ifndef OPENSSL_NO_EC
 TEST_CASE_METHOD(KeyTestFixture, "Key EC operations", "[Key][EC]") {
@@ -178,15 +199,15 @@ TEST_CASE_METHOD(KeyTestFixture, "Key bit_length method", "[Key][bit_length]") {
     }
     #endif
 
-    // #ifndef OPENSSL_NO_DSA
-    // SECTION("DSA key bit length") {
-    //     auto keypair = factory::generate_key_dsa(2048, 256);
-    //     REQUIRE(keypair != nullptr);
-    //
-    //     REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
-    //     REQUIRE(key.bit_length() == 512);
-    // }
-    // #endif
+    #ifndef OPENSSL_NO_DSA
+    SECTION("DSA key bit length") {
+        auto keypair = factory::generate_key_dsa(2048, 256);
+        REQUIRE(keypair != nullptr);
+
+        REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
+        REQUIRE(key.bit_length() == 2048);
+    }
+    #endif
 
     #ifndef OPENSSL_NO_EC
     SECTION("EC key bit length") {

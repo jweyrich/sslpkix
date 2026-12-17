@@ -15,6 +15,11 @@ namespace factory {
 
     // Move to a KeyGenerator class?
     EVP_PKEY* generate_key_ex(const char* key_type, const OSSL_PARAM* params = nullptr);
+
+    // Generate a key for algorithms whose key manager needs domain parameters first (e.g. DSA).
+    // `paramgen_params` configure the parameter generation step. The key is then generated from the
+    // resulting domain parameters.
+    EVP_PKEY* generate_key_with_paramgen(const char* key_type, const OSSL_PARAM* paramgen_params = nullptr);
 }
 
 namespace traits {
@@ -109,7 +114,9 @@ namespace traits {
                 OSSL_PARAM_int(OSSL_PKEY_PARAM_FFC_QBITS, &qbits),
                 OSSL_PARAM_END
             };
-            return factory::generate_key_ex("DSA", params);
+            // The DSA key manager cannot generate p, q and g during keygen, so generate the
+            // domain parameters first.
+            return factory::generate_key_with_paramgen("DSA", params);
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
