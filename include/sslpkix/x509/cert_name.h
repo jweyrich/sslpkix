@@ -2,7 +2,6 @@
 
 #include "sslpkix/bio_wrapper.h"
 #include "sslpkix/exception.h"
-#include "sslpkix/resource_ownership.h"
 #include <iostream>
 #include <string>
 #include <memory> // For std::unique_ptr and std::move
@@ -28,10 +27,8 @@ public:
 
     // Custom deleter for OpenSSL X509_NAME
     struct Deleter {
-		bool should_delete = true;
-
 		void operator()(X509_NAME* ptr) const noexcept {
-			if (ptr && should_delete) {
+			if (ptr) {
 				X509_NAME_free(ptr);
 			}
 		}
@@ -40,7 +37,12 @@ public:
     using handle_ptr = std::unique_ptr<X509_NAME, Deleter>;
 
 private:
-    handle_ptr handle_{nullptr, Deleter{true}};
+    handle_ptr handle_;
+
+    /**
+     * @brief Takes ownership of `handle`, which must not be null.
+     */
+    explicit CertificateName(handle_ptr handle) noexcept : handle_(std::move(handle)) {}
 
     /**
      * @brief Returns the handle, for methods that cannot work without one.
@@ -98,13 +100,23 @@ public:
     }
 
     /**
-     * @brief This constructor initializes a CertificateName object using an existing X509_NAME handle.
-     * It optionally transfers ownership of the handle, managing its lifecycle with a custom deleter based on the specified ResourceOwnership.
+     * @brief Returns a copy of an existing X509_NAME. An X509_NAME has no reference count,
+     * so it cannot be shared: the result owns its own copy, and the caller keeps ownership
+     * of `name`.
      *
-     * @param external_handle The existing X509_NAME handle to wrap. If you pass a null handle, it will create an empty CertificateName.
-     * @param ownership The ownership semantics for the handle. If set to `ResourceOwnership::Transfer`, the CertificateName will take ownership of the handle and free it when destroyed.
+     * @throws `error::cert_name::InvalidArgumentError` if `name` is null.
+     * @throws `error::cert_name::BadAllocError` if the copy fails.
      */
-    explicit CertificateName(X509_NAME* external_handle, const ResourceOwnership ownership) noexcept : handle_(external_handle, Deleter{should_own_resource(ownership)}) {}
+    static CertificateName copy_of(const X509_NAME* name) {
+        if (!name) {
+            throw error::cert_name::InvalidArgumentError("Certificate name handle cannot be null");
+        }
+        auto* duplicated = X509_NAME_dup(name);
+        if (!duplicated) {
+            throw error::cert_name::BadAllocError("Failed to duplicate certificate name");
+        }
+        return CertificateName(handle_ptr(duplicated));
+    }
 
     // Copy constructor - deep copy
     CertificateName(const CertificateName& other) {

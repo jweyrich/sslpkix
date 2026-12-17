@@ -154,68 +154,42 @@ public:
     }
 
     /**
-     * @brief Set the pubkey object
+     * @brief Sets the request's public key. Only the public part of `key` is used:
+     * `X509_REQ_set_pubkey` encodes it into the request, so `key` does not need to outlive it.
      *
-     * @param key The public key to set for the certificate request.
      * @throws error::cert_req::LogicError if the certificate request handle is null.
-     * @throws error::cert_req::InvalidArgumentError if the provided key is invalid.
+     * @throws error::cert_req::InvalidArgumentError if `key` was moved from.
      * @throws error::cert_req::RuntimeError if setting the public key fails.
-     *
-     * @note
-     * This method sets the public key for the certificate.
-     * It does not duplicate the key or increment its reference count.
-     * It is the caller's responsibility to ensure the key remains valid.
      */
-    void set_pubkey(Key& key) {
+    void set_pubkey(const PublicKey& key) {
         auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");
         }
 
-        // IMPORTANT: This does not duplicate the key or increment its reference count!
-        // It is the caller's responsibility to ensure the key remains valid.
-        int ret = X509_REQ_set_pubkey(req, key.handle());
-        if (ret == 0) {
+        if (X509_REQ_set_pubkey(req, key.handle()) == 0) {
             throw error::cert_req::RuntimeError("Failed to set public key");
         }
     }
 
-    // Get public key
-    const Key pubkey() const {
-        // NOTE: On success, X509_REQ_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_REQ_get_pubkey(checked());
-        if (!pubkey) {
-            throw error::cert_req::RuntimeError("Failed to get public key");
-        }
-
-        return Key{pubkey, ResourceOwnership::Transfer};
+    /**
+     * @brief Returns the request's public key.
+     *
+     * @throws error::cert_req::LogicError if the certificate request handle is null.
+     * @throws error::cert_req::RuntimeError if the request has no public key, or it cannot be decoded.
+     */
+    PublicKey pubkey() const {
+        return detail::decode_spki(X509_REQ_get_X509_PUBKEY(checked()));
     }
 
-    Key pubkey() {
-        // NOTE: On success, X509_REQ_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_REQ_get_pubkey(checked());
-        if (!pubkey) {
-            throw error::cert_req::RuntimeError("Failed to get public key");
-        }
-
-        return Key{pubkey, ResourceOwnership::Transfer};
-    }
-
-    // Sign the certificate request. Can be used with a private key or a public key
-    void sign(Key& key, Digest::type_e digest = Digest::TYPE_SHA256) {
+    // Sign the certificate request with the private key that matches its public key.
+    void sign(const PrivateKey& key, Digest::type_e digest = Digest::TYPE_SHA256) {
         auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");
         }
         if (!key.can_sign()) {
             throw error::cert_req::InvalidArgumentError("Key cannot sign");
-        }
-
-        const auto has_pub = key.has_public_key();
-        const auto has_priv = key.has_private_key();
-        const bool is_missing_pub_or_priv = !(has_pub || has_priv);
-        if (is_missing_pub_or_priv) {
-            throw error::cert_req::RuntimeError("Key is missing public or private part");
         }
 
         // Ed25519 and Ed448 keys take no digest; `digest` is ignored for them.
@@ -248,35 +222,17 @@ public:
         }
     }
 
-    // Get subject
-    const CertificateName subject() const {
+    // Returns a copy of the subject name
+    CertificateName subject() const {
         auto subject = X509_REQ_get_subject_name(checked());
         if (!subject) {
             throw error::cert_req::RuntimeError("Failed to get subject name");
         }
-        // Create a proper copy instead of wrapping external handle
-        auto* duplicated = X509_NAME_dup(subject);
-        if (!duplicated) {
-            throw error::cert_req::RuntimeError("Failed to duplicate subject name");
-        }
-        return CertificateName{duplicated, ResourceOwnership::Transfer};
-    }
-
-    CertificateName subject() {
-        auto subject = X509_REQ_get_subject_name(checked());
-        if (!subject) {
-            throw error::cert_req::RuntimeError("Failed to get subject name");
-        }
-        // Create a proper copy instead of wrapping external handle
-        auto* duplicated = X509_NAME_dup(subject);
-        if (!duplicated) {
-            throw error::cert_req::RuntimeError("Failed to duplicate subject name");
-        }
-        return CertificateName{duplicated, ResourceOwnership::Transfer};
+        return CertificateName::copy_of(subject);
     }
 
     // Verify signature
-    bool verify_signature(Key& key) const {
+    bool verify_signature(const PublicKey& key) const {
         auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");
@@ -285,10 +241,10 @@ public:
     }
 
     /**
-     * @brief Checks if the provided key matches the private key in the certificate request.
-     * @note It compares the public key in the certificate request with the public key in the provided key.
+     * @brief Checks whether `key` is the private key for the request's public key.
+     * @note It compares the public key in the certificate request with the public part of `key`.
      */
-    bool matches_private_key(const Key& key) const {
+    bool matches_private_key(const PrivateKey& key) const {
         auto* req = checked();
         if (!key.has_handle()) {
             throw error::cert_req::InvalidArgumentError("Invalid key");

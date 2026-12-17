@@ -11,15 +11,16 @@
 
 namespace sslpkix {
 
-namespace factory {
+namespace detail {
 
-    // Move to a KeyGenerator class?
-    EVP_PKEY* generate_key_ex(const char* key_type, const OSSL_PARAM* params = nullptr);
+    // Generate a key of the named type. Use PrivateKey::generate_* instead: these return a bare handle.
+    // Throws `error::key::InvalidArgumentError` if `key_type` is null, and `error::key::RuntimeError` on failure.
+    handle_ptr generate_key_ex(const char* key_type, const OSSL_PARAM* params = nullptr);
 
     // Generate a key for algorithms whose key manager needs domain parameters first (e.g. DSA).
     // `paramgen_params` configure the parameter generation step. The key is then generated from the
     // resulting domain parameters.
-    EVP_PKEY* generate_key_with_paramgen(const char* key_type, const OSSL_PARAM* paramgen_params = nullptr);
+    handle_ptr generate_key_with_paramgen(const char* key_type, const OSSL_PARAM* paramgen_params = nullptr);
 }
 
 namespace traits {
@@ -55,13 +56,13 @@ namespace traits {
 
     #ifndef OPENSSL_NO_RSA
     struct RSA {
-        static inline EVP_PKEY* generate_key(int bits) {
+        static inline detail::handle_ptr generate_key(int bits) {
             const OSSL_PARAM params[] = {
                 OSSL_PARAM_int(OSSL_PKEY_PARAM_RSA_BITS, &bits),
                 OSSL_PARAM_END
             };
 
-            return factory::generate_key_ex("RSA", params);
+            return detail::generate_key_ex("RSA", params);
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
@@ -108,7 +109,7 @@ namespace traits {
 
     #ifndef OPENSSL_NO_DSA
     struct DSA {
-        static inline EVP_PKEY* generate_key(int pbits, int qbits) {
+        static inline detail::handle_ptr generate_key(int pbits, int qbits) {
             OSSL_PARAM params[] = {
                 OSSL_PARAM_int(OSSL_PKEY_PARAM_FFC_PBITS, &pbits),
                 OSSL_PARAM_int(OSSL_PKEY_PARAM_FFC_QBITS, &qbits),
@@ -116,7 +117,7 @@ namespace traits {
             };
             // The DSA key manager cannot generate p, q and g during keygen, so generate the
             // domain parameters first.
-            return factory::generate_key_with_paramgen("DSA", params);
+            return detail::generate_key_with_paramgen("DSA", params);
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
@@ -187,13 +188,13 @@ namespace traits {
             MODP_8192 = NID_modp_8192,
         };
 
-        static inline EVP_PKEY* generate_key(KeyGroup group) {
+        static inline detail::handle_ptr generate_key(KeyGroup group) {
             const char* group_name = OBJ_nid2sn(static_cast<int>(group));
             OSSL_PARAM params[] = {
                 OSSL_PARAM_utf8_string(OSSL_PKEY_PARAM_GROUP_NAME, const_cast<char*>(group_name), 0),
                 OSSL_PARAM_END
             };
-            return factory::generate_key_ex("DH", params);
+            return detail::generate_key_ex("DH", params);
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
@@ -253,13 +254,13 @@ namespace traits {
             BRAINPOOL_P512_R1 = NID_brainpoolP512r1,
         };
 
-        static inline EVP_PKEY* generate_key(KeyGroup group) {
+        static inline detail::handle_ptr generate_key(KeyGroup group) {
             const char* group_name = OBJ_nid2sn(static_cast<int>(group));
             OSSL_PARAM params[] = {
                 OSSL_PARAM_utf8_string(OSSL_PKEY_PARAM_GROUP_NAME, const_cast<char*>(group_name), 0),
                 OSSL_PARAM_END
             };
-            return factory::generate_key_ex("EC", params);
+            return detail::generate_key_ex("EC", params);
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
@@ -313,9 +314,9 @@ namespace traits {
             ED448 = NID_ED448,
         };
 
-        static inline EVP_PKEY* generate_key(KeyGroup type) {
+        static inline detail::handle_ptr generate_key(KeyGroup type) {
             const char* key_type_name = OBJ_nid2sn(static_cast<int>(type));
-            return factory::generate_key_ex(key_type_name);
+            return detail::generate_key_ex(key_type_name);
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
@@ -351,8 +352,8 @@ namespace traits {
     };
 
     struct X25519 {
-        static inline EVP_PKEY* generate_key() {
-            return factory::generate_key_ex("X25519");
+        static inline detail::handle_ptr generate_key() {
+            return detail::generate_key_ex("X25519");
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
@@ -374,8 +375,8 @@ namespace traits {
     };
 
     struct X448 {
-        static inline EVP_PKEY* generate_key() {
-            return factory::generate_key_ex("X448");
+        static inline detail::handle_ptr generate_key() {
+            return detail::generate_key_ex("X448");
         }
 
         static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {

@@ -2,6 +2,8 @@
 
 #include "sslpkix/sslpkix.h"
 
+#include <optional>
+
 using namespace sslpkix;
 
 namespace {
@@ -18,7 +20,7 @@ const bool g_openssl_initialised = OPENSSL_init_crypto(OPENSSL_INIT_LOAD_CRYPTO_
 // storage are destroyed after the atexit handlers registered later, so these
 // are freed after anything that initialize() registers with atexit. If
 // initialize() tears OpenSSL down at exit, freeing them crashes the process.
-PrivateKey g_early_key;
+std::optional<PrivateKey> g_early_key;
 Certificate g_early_cert;
 
 } // namespace
@@ -28,7 +30,7 @@ TEST_CASE("initialize can be called more than once", "[sslpkix][initialize]") {
     REQUIRE_NOTHROW(initialize());
 
     // OpenSSL is still usable after the repeated calls.
-    PrivateKey key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+    auto key = PrivateKey::generate_rsa(512);
     REQUIRE(key.has_handle());
 }
 
@@ -36,8 +38,8 @@ TEST_CASE("Objects created before initialize are destroyed safely at exit", "[ss
     // The real check happens at process exit, when the key and certificate
     // generated here are freed by the destructors of the static objects.
     REQUIRE(g_openssl_initialised);
-    g_early_key = PrivateKey(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+    g_early_key = PrivateKey::generate_rsa(512);
     g_early_cert.set_version(Certificate::Version::v3);
-    g_early_cert.set_pubkey(g_early_key);
-    REQUIRE_NOTHROW(g_early_cert.sign(g_early_key));
+    g_early_cert.set_pubkey(*g_early_key);
+    REQUIRE_NOTHROW(g_early_cert.sign(*g_early_key));
 }

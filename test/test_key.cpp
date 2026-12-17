@@ -2,7 +2,6 @@
 #include <catch2/matchers/catch_matchers_string.hpp>
 
 #include "sslpkix/x509/key.h"
-#include "sslpkix/x509/key_factory.h"
 
 #include <openssl/pem.h>
 #include <openssl/evp.h>
@@ -10,236 +9,281 @@
 #include <openssl/err.h>
 #include <filesystem>
 #include <fstream>
+#include <functional>
 #include <memory> // For std::unique_ptr
+#include <optional>
 #include <random>
-#include <sstream>
+#include <string>
+#include <type_traits>
 #include <vector>
 
 using namespace sslpkix;
 
-struct KeyTestFixture {
-    KeyTestFixture() = default;
-    ~KeyTestFixture() = default;
+namespace {
 
-    KeyTestFixture(const KeyTestFixture&) = delete;
-    KeyTestFixture& operator=(const KeyTestFixture&) = delete;
-    KeyTestFixture(KeyTestFixture&&) = delete;
-    KeyTestFixture& operator=(KeyTestFixture&&) = delete;
-
-    // Helper to create test PEM data
-    std::string create_test_private_key_pem() {
-        auto keypair = factory::generate_key_rsa(512);
-        PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-
-        MemorySink memory_sink;
-        REQUIRE_NOTHROW(memory_sink.open_rw());
-        private_key.save(memory_sink);
-        return memory_sink.read_all();
-    }
-};
-
-// Test Key class basic functionality
-TEST_CASE_METHOD(KeyTestFixture, "Key default constructor", "[Key][constructor]") {
-    Key key;
-    REQUIRE(key.has_handle());
-    REQUIRE(key.handle() != nullptr);
-    REQUIRE(key.algorithm() == KeyType::UNKNOWN);
+// Returns the PEM encoding of a new 512-bit RSA private key.
+std::string create_test_private_key_pem() {
+    auto private_key = PrivateKey::generate_rsa(512);
+    MemorySink sink;
+    REQUIRE_NOTHROW(sink.open_rw());
+    REQUIRE_NOTHROW(private_key.save_private(sink));
+    return sink.read_all();
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "Key create method", "[Key][create]") {
-    Key key;
-    REQUIRE(key.has_handle());
-    REQUIRE(key.handle() != nullptr);
-    REQUIRE(key.algorithm() == KeyType::UNKNOWN); // Key is not generated yet
+std::string print_to_string(const std::function<int(BIO*)>& print) {
+    MemorySink sink;
+    REQUIRE_NOTHROW(sink.open_rw());
+    REQUIRE(print(sink.handle()) == 1);
+    return sink.read_all();
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "Key move constructor", "[Key][move]") {
-    Key original;
-    EVP_PKEY* original_handle = original.handle();
+} // namespace
 
-    Key moved(std::move(original));
-    REQUIRE(moved.has_handle());
-    REQUIRE(moved.handle() == original_handle);
-    // Original should be invalid after move (shared_ptr was moved)
-    REQUIRE_FALSE(original.has_handle());
-    REQUIRE(original.handle() == nullptr);
+TEST_CASE("Keys have no empty state other than moved-from", "[Key][constructor]") {
+    STATIC_REQUIRE_FALSE(std::is_default_constructible_v<PublicKey>);
+    STATIC_REQUIRE_FALSE(std::is_default_constructible_v<PrivateKey>);
+    STATIC_REQUIRE_FALSE(std::is_constructible_v<PublicKey, EVP_PKEY*>);
+    STATIC_REQUIRE_FALSE(std::is_constructible_v<PrivateKey, EVP_PKEY*>);
+    // A private key can be used as a public key, but not the other way around.
+    STATIC_REQUIRE(std::is_convertible_v<PrivateKey, PublicKey>);
+    STATIC_REQUIRE_FALSE(std::is_convertible_v<PublicKey, PrivateKey>);
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "Key assignment operators", "[Key][assignment]") {
-    Key key1, key2;
-
-    key2 = std::move(key1); // Move assignment
-    REQUIRE(key1.handle() == nullptr);
-    REQUIRE_FALSE(key1.has_handle());
-    REQUIRE(key2.handle() != nullptr);
-    REQUIRE(key2.has_handle());
-    REQUIRE(key2 != key1);
-}
-
-TEST_CASE_METHOD(KeyTestFixture, "Key assignment", "[Key][assignment]") {
-    auto keypair = factory::generate_key_rsa(512);
-    REQUIRE(keypair != nullptr);
-
-    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-    Key new_key;
-
-    REQUIRE_NOTHROW(new_key.assign(keypair, ResourceOwnership::Default)); // Already owned by private_key above
-    REQUIRE(new_key.algorithm() == KeyType::RSA);
-    REQUIRE(new_key == private_key);
-    REQUIRE(new_key.has_public_key());
-    REQUIRE(new_key.has_private_key());
-}
-
-#ifndef OPENSSL_NO_RSA
-TEST_CASE_METHOD(KeyTestFixture, "Key RSA operations", "[Key][RSA]") {
-    auto keypair = factory::generate_key_rsa(512);
-    REQUIRE(keypair != nullptr);
-
-    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-    auto pubkey_only = private_key.pubkey();
-    Key *public_key = pubkey_only.get();
-
-    SECTION("Assign RSA keypair") {
-        Key new_key;
-        REQUIRE_NOTHROW(new_key.assign(keypair, ResourceOwnership::Default)); // Already owned by private_key above
-        REQUIRE(new_key.algorithm() == KeyType::RSA);
-        REQUIRE(new_key == *public_key);
-        REQUIRE(new_key == private_key);
-        REQUIRE(new_key.has_public_key());
-        REQUIRE(new_key.has_private_key());
-    }
-
-    SECTION("Copy RSA keypair") {
-        Key new_key;
-        REQUIRE_NOTHROW(new_key.copy(keypair));
-        REQUIRE(new_key.algorithm() == KeyType::RSA);
-        REQUIRE(new_key == *public_key);
-        REQUIRE(new_key == private_key);
-        REQUIRE(new_key.has_public_key());
-        REQUIRE(new_key.has_private_key());
-    }
-
-    SECTION("Assign RSA public key") {
-        Key new_key;
-        REQUIRE_NOTHROW(new_key.assign(public_key->handle(), ResourceOwnership::Default)); // Already owned by pubkey_only above
-        REQUIRE(new_key.algorithm() == KeyType::RSA);
-        REQUIRE(new_key == *public_key);
-        REQUIRE(new_key == private_key);
-        REQUIRE(new_key.has_public_key());
-        REQUIRE_FALSE(new_key.has_private_key());
-    }
-
-    SECTION("Copy RSA public key") {
-        Key new_key;
-        REQUIRE_NOTHROW(new_key.copy(public_key->handle()));
-        REQUIRE(new_key.algorithm() == KeyType::RSA);
-        REQUIRE(new_key == *public_key);
-        REQUIRE(new_key == private_key);
-        REQUIRE(new_key.has_public_key());
-        REQUIRE_FALSE(new_key.has_private_key());
-    }
-}
-#endif
-
-#ifndef OPENSSL_NO_DSA
-TEST_CASE_METHOD(KeyTestFixture, "Key DSA operations", "[Key][DSA]") {
-    auto keypair = factory::generate_key_dsa(2048, 256);
-    REQUIRE(keypair != nullptr);
-
-    PrivateKey key;
-    REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
-    REQUIRE(key.algorithm() == KeyType::DSA);
-    REQUIRE(key.has_public_key());
-    REQUIRE(key.has_private_key());
-
-    SECTION("Sign and verify with the generated key") {
-        const unsigned char data[] = "sslpkix DSA test";
-        std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> sctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
-        REQUIRE(sctx != nullptr);
-        REQUIRE(EVP_DigestSignInit_ex(sctx.get(), nullptr, "SHA256", nullptr, nullptr, key.handle(), nullptr) == 1);
-        size_t sig_len = 0;
-        REQUIRE(EVP_DigestSign(sctx.get(), nullptr, &sig_len, data, sizeof(data)) == 1);
-        std::vector<unsigned char> sig(sig_len);
-        REQUIRE(EVP_DigestSign(sctx.get(), sig.data(), &sig_len, data, sizeof(data)) == 1);
-        sig.resize(sig_len);
-
-        auto pubkey = key.pubkey();
-        std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> vctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
-        REQUIRE(vctx != nullptr);
-        REQUIRE(EVP_DigestVerifyInit_ex(vctx.get(), nullptr, "SHA256", nullptr, nullptr, pubkey->handle(), nullptr) == 1);
-        REQUIRE(EVP_DigestVerify(vctx.get(), sig.data(), sig.size(), data, sizeof(data)) == 1);
-    }
-}
-#endif
-
-#ifndef OPENSSL_NO_EC
-TEST_CASE_METHOD(KeyTestFixture, "Key EC operations", "[Key][EC]") {
-    auto keypair = factory::generate_key_ec(traits::EC::KeyGroup::P256);
-    REQUIRE(keypair != nullptr);
-
-    Key key;
-    REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
-    REQUIRE(key.algorithm() == KeyType::EC);
-}
-#endif
-
-TEST_CASE_METHOD(KeyTestFixture, "Key bit_length method", "[Key][bit_length]") {
-    Key key;
-
-    SECTION("Invalid key bit length") {
-        REQUIRE(key.bit_length() == 0); // EVP_PKEY_bits returns 0 for null key
-    }
-
+TEST_CASE("PrivateKey generators", "[PrivateKey][generate]") {
     #ifndef OPENSSL_NO_RSA
-    SECTION("RSA key bit length") {
-        auto keypair = factory::generate_key_rsa(512);
-        REQUIRE(keypair != nullptr);
-        REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
+    SECTION("RSA") {
+        auto key = PrivateKey::generate_rsa(512);
+        REQUIRE(key.algorithm() == KeyType::RSA);
         REQUIRE(key.bit_length() == 512);
+        REQUIRE(detail::has_private_key(key.handle()));
     }
 
-    SECTION("RSA key generated with the default size is 2048 bits") {
-        auto keypair = factory::generate_key_rsa();
-        REQUIRE(keypair != nullptr);
-        REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
-        REQUIRE(key.bit_length() == 2048);
+    SECTION("RSA defaults to 2048 bits") {
+        REQUIRE(PrivateKey::generate_rsa().bit_length() == 2048);
     }
     #endif
 
     #ifndef OPENSSL_NO_DSA
-    SECTION("DSA key bit length") {
-        auto keypair = factory::generate_key_dsa(2048, 256);
-        REQUIRE(keypair != nullptr);
-
-        REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
+    SECTION("DSA") {
+        auto key = PrivateKey::generate_dsa(2048, 256);
+        REQUIRE(key.algorithm() == KeyType::DSA);
         REQUIRE(key.bit_length() == 2048);
+        REQUIRE(detail::has_private_key(key.handle()));
+    }
+    #endif
+
+    #ifndef OPENSSL_NO_DH
+    SECTION("DH") {
+        auto key = PrivateKey::generate_dh(traits::DH::KeyGroup::FFDHE_2048);
+        REQUIRE(key.algorithm() == KeyType::DH);
+        REQUIRE(detail::has_private_key(key.handle()));
     }
     #endif
 
     #ifndef OPENSSL_NO_EC
-    SECTION("EC key bit length") {
-        auto keypair = factory::generate_key_ec(traits::EC::KeyGroup::P256);
-        REQUIRE(keypair != nullptr);
-        REQUIRE_NOTHROW(key.assign(keypair, ResourceOwnership::Transfer));
+    SECTION("EC") {
+        auto key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
+        REQUIRE(key.algorithm() == KeyType::EC);
         REQUIRE(key.bit_length() == 256);
+        REQUIRE(detail::has_private_key(key.handle()));
     }
     #endif
+
+    SECTION("ED25519 and ED448") {
+        REQUIRE(PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519).algorithm() == KeyType::ED25519);
+        REQUIRE(PrivateKey::generate_ed(traits::ED::KeyGroup::ED448).algorithm() == KeyType::ED448);
+    }
+
+    SECTION("X25519 and X448") {
+        REQUIRE(PrivateKey::generate_x25519().algorithm() == KeyType::X25519);
+        REQUIRE(PrivateKey::generate_x448().algorithm() == KeyType::X448);
+    }
+
+    SECTION("Generic generate<traits::T>") {
+        REQUIRE(PrivateKey::generate<traits::X25519>().algorithm() == KeyType::X25519);
+    }
+
+    SECTION("generate_key_ex rejects a null key type") {
+        REQUIRE_THROWS_AS(detail::generate_key_ex(nullptr), error::key::InvalidArgumentError);
+    }
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "Key comparison operators", "[Key][comparison]") {
-    Key key1, key2, key3;
+TEST_CASE("Copies share one EVP_PKEY", "[Key][copy]") {
+    auto key = PrivateKey::generate_ec();
 
-    SECTION("Default keys comparison") {
-        // Empty keys cannot be compared by OpenSSL, so they are reported as different
-        REQUIRE_NOTHROW(key1 == key2);
-        REQUIRE_FALSE(key1 == key2);
-        REQUIRE(key1 != key2);
+    SECTION("Copy construction") {
+        PrivateKey copy(key);
+        REQUIRE(copy.handle() == key.handle());
+        REQUIRE(copy == key);
+    }
+
+    SECTION("Copy assignment") {
+        auto other = PrivateKey::generate_ec();
+        other = key;
+        REQUIRE(other.handle() == key.handle());
+    }
+
+    SECTION("Self copy assignment") {
+        EVP_PKEY* handle = key.handle();
+        auto& self = key;
+        key = self;
+        REQUIRE(key.handle() == handle);
+    }
+
+    SECTION("A PublicKey copied from a PrivateKey shares its EVP_PKEY") {
+        PublicKey public_view = key;
+        REQUIRE(public_view.handle() == key.handle());
+    }
+
+    SECTION("A copy outlives the original") {
+        std::optional<PrivateKey> original = PrivateKey::generate_rsa(512);
+        PublicKey copy = *original;
+        original.reset();
+        REQUIRE(copy.bit_length() == 512);
+    }
+
+    SECTION("Copying a moved-from key gives a moved-from key") {
+        PrivateKey moved_to(std::move(key));
+        PrivateKey copy(key);
+        REQUIRE_FALSE(copy.has_handle());
+    }
+}
+
+TEST_CASE("Moves leave the source empty", "[Key][move]") {
+    auto key = PrivateKey::generate_ec();
+    EVP_PKEY* handle = key.handle();
+
+    SECTION("Move construction") {
+        PrivateKey moved(std::move(key));
+        REQUIRE(moved.handle() == handle);
+        REQUIRE_FALSE(key.has_handle());
+        REQUIRE(key.handle() == nullptr);
+    }
+
+    SECTION("Move assignment") {
+        auto other = PrivateKey::generate_ec();
+        other = std::move(key);
+        REQUIRE(other.handle() == handle);
+        REQUIRE_FALSE(key.has_handle());
+        REQUIRE(other != key);
+    }
+
+    SECTION("Self move assignment keeps the key") {
+        auto& self = key;
+        key = std::move(self);
+        REQUIRE(key.handle() == handle);
+    }
+}
+
+TEST_CASE("wrap borrows a handle by incrementing its reference count", "[Key][wrap]") {
+    SECTION("PublicKey::wrap") {
+        auto source = PrivateKey::generate_rsa(512).public_key();
+        EVP_PKEY* raw = source.handle();
+        REQUIRE(EVP_PKEY_up_ref(raw) == 1);
+
+        auto key = PublicKey::wrap(raw);
+        REQUIRE(key.handle() == raw);
+        // Drop our references. The wrapped key holds its own, so it stays valid.
+        EVP_PKEY_free(raw);
+        { auto drop = std::move(source); }
+        REQUIRE(key.bit_length() == 512);
+    }
+
+    SECTION("PrivateKey::wrap") {
+        auto source = PrivateKey::generate_ec();
+        EVP_PKEY* raw = source.handle();
+        auto key = PrivateKey::wrap(raw);
+        REQUIRE(key.handle() == raw);
+        { auto drop = std::move(source); }
+        REQUIRE(key.algorithm() == KeyType::EC);
+    }
+
+    SECTION("wrap rejects null") {
+        REQUIRE_THROWS_AS(PublicKey::wrap(nullptr), error::key::InvalidArgumentError);
+        REQUIRE_THROWS_AS(PrivateKey::wrap(nullptr), error::key::InvalidArgumentError);
+    }
+
+    SECTION("wrap rejects an EVP_PKEY with no key material") {
+        detail::handle_ptr empty(EVP_PKEY_new());
+        REQUIRE(empty);
+        REQUIRE_THROWS_AS(PublicKey::wrap(empty.get()), error::key::InvalidArgumentError);
+        REQUIRE_THROWS_AS(PrivateKey::wrap(empty.get()), error::key::InvalidArgumentError);
+    }
+
+    SECTION("PrivateKey::wrap rejects a key with no private part") {
+        auto public_only = PrivateKey::generate_ec().public_key();
+        REQUIRE_THROWS_AS(PrivateKey::wrap(public_only.handle()), error::key::InvalidArgumentError);
+        REQUIRE_NOTHROW(PublicKey::wrap(public_only.handle()));
+    }
+}
+
+TEST_CASE("PrivateKey::public_key holds only the public part", "[PrivateKey][public_key]") {
+    std::optional<PrivateKey> key;
+
+    #ifndef OPENSSL_NO_RSA
+    SECTION("RSA") { key = PrivateKey::generate_rsa(512); }
+    #endif
+    #ifndef OPENSSL_NO_DSA
+    SECTION("DSA") { key = PrivateKey::generate_dsa(2048, 256); }
+    #endif
+    #ifndef OPENSSL_NO_DH
+    SECTION("DH") { key = PrivateKey::generate_dh(); }
+    #endif
+    #ifndef OPENSSL_NO_EC
+    SECTION("EC") { key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256); }
+    #endif
+    SECTION("ED25519") { key = PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519); }
+    SECTION("ED448") { key = PrivateKey::generate_ed(traits::ED::KeyGroup::ED448); }
+    SECTION("X25519") { key = PrivateKey::generate_x25519(); }
+    SECTION("X448") { key = PrivateKey::generate_x448(); }
+
+    REQUIRE(key.has_value());
+    PublicKey public_key = key->public_key();
+    REQUIRE(public_key.handle() != key->handle());
+    REQUIRE(public_key == *key);
+    REQUIRE(public_key.algorithm() == key->algorithm());
+    REQUIRE(detail::has_public_key(public_key.handle()));
+    REQUIRE_FALSE(detail::has_private_key(public_key.handle()));
+}
+
+#ifndef OPENSSL_NO_DSA
+TEST_CASE("A DSA key signs, and its public key verifies", "[PrivateKey][DSA]") {
+    auto key = PrivateKey::generate_dsa(2048, 256);
+
+    const unsigned char data[] = "sslpkix DSA test";
+    std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> sctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
+    REQUIRE(sctx != nullptr);
+    REQUIRE(EVP_DigestSignInit_ex(sctx.get(), nullptr, "SHA256", nullptr, nullptr, key.handle(), nullptr) == 1);
+    size_t sig_len = 0;
+    REQUIRE(EVP_DigestSign(sctx.get(), nullptr, &sig_len, data, sizeof(data)) == 1);
+    std::vector<unsigned char> sig(sig_len);
+    REQUIRE(EVP_DigestSign(sctx.get(), sig.data(), &sig_len, data, sizeof(data)) == 1);
+    sig.resize(sig_len);
+
+    auto pubkey = key.public_key();
+    std::unique_ptr<EVP_MD_CTX, decltype(&EVP_MD_CTX_free)> vctx(EVP_MD_CTX_new(), EVP_MD_CTX_free);
+    REQUIRE(vctx != nullptr);
+    REQUIRE(EVP_DigestVerifyInit_ex(vctx.get(), nullptr, "SHA256", nullptr, nullptr, pubkey.handle(), nullptr) == 1);
+    REQUIRE(EVP_DigestVerify(vctx.get(), sig.data(), sig.size(), data, sizeof(data)) == 1);
+}
+#endif
+
+TEST_CASE("Key comparison", "[Key][comparison]") {
+    auto rsa_key = PrivateKey::generate_rsa(512);
+
+    SECTION("A key equals its public key and its copies") {
+        REQUIRE(rsa_key == rsa_key.public_key());
+        REQUIRE(rsa_key.public_key() == rsa_key);
+        REQUIRE(PublicKey(rsa_key) == rsa_key);
+    }
+
+    SECTION("Different keys of the same type are different") {
+        REQUIRE(rsa_key != PrivateKey::generate_rsa(512));
     }
 
     #ifndef OPENSSL_NO_EC
     SECTION("Keys of different types compare as different") {
-        Key rsa_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
-        Key ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        auto ec_key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         REQUIRE_NOTHROW(rsa_key == ec_key);
         REQUIRE_FALSE(rsa_key == ec_key);
         REQUIRE(rsa_key != ec_key);
@@ -247,246 +291,143 @@ TEST_CASE_METHOD(KeyTestFixture, "Key comparison operators", "[Key][comparison]"
     }
 
     SECTION("Comparing keys of different types leaves no OpenSSL error queued") {
-        Key rsa_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
-        Key ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        auto ec_key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         ERR_clear_error();
         REQUIRE_FALSE(rsa_key == ec_key);
         REQUIRE(ERR_peek_error() == 0);
     }
     #endif
 
-    SECTION("Different keys comparison") {
-        // Copying a key should result in an equal key
-        // So comparing the copied key with the original should not throw an error
-        Key copied_key1(key1.handle(), ResourceOwnership::Default); // Already owned by key1 above
-        REQUIRE(copied_key1 == key1);
-        REQUIRE_FALSE(copied_key1 != key1);
-
-        Key copied_key2(key2.handle(), ResourceOwnership::Default); // Already owned by key2 above
-        REQUIRE(copied_key2 == key2);
-        REQUIRE_FALSE(copied_key2 != key2);
-
-        // Moving a key invalidates the original key
-        // So comparing the new key with the original should return false
-        Key new_key3(std::move(key1));
-        REQUIRE(new_key3 != key1);
-        REQUIRE_FALSE(new_key3 == key1);
-        // While the new key is valid, the original key is invalid
-        REQUIRE(new_key3.has_handle());
-        REQUIRE_FALSE(key1.has_handle());
-        // The new key should have a handle, the original key should not
-        REQUIRE(new_key3.handle() != nullptr);
-        REQUIRE(key1.handle() == nullptr);
+    SECTION("A moved-from key equals only another moved-from key") {
+        auto a = PrivateKey::generate_ec();
+        auto b = PrivateKey::generate_ec();
+        PrivateKey a2(std::move(a));
+        PrivateKey b2(std::move(b));
+        REQUIRE(a == b);
+        REQUIRE(a != a2);
+        REQUIRE(a2 != a);
     }
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "Key external handle operations", "[Key][external]") {
-    Key key;
+TEST_CASE("Saving a key", "[Key][save]") {
+    auto key = PrivateKey::generate_rsa(512);
 
-    SECTION("Assign a null external handle") {
-        EVP_PKEY* external_key = nullptr;
-
-        Key new_key(external_key, ResourceOwnership::Transfer);
-        REQUIRE(new_key.handle() == nullptr);
-        REQUIRE(new_key.handle() == external_key);
+    SECTION("save writes only the public part, also for a PrivateKey") {
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_NOTHROW(key.save(sink));
+        const std::string pem = sink.read_all();
+        REQUIRE_THAT(pem, Catch::Matchers::StartsWith("-----BEGIN PUBLIC KEY-----"));
+        REQUIRE(PublicKey::from_memory(pem) == key);
     }
 
-    SECTION("Assign a valid external handle") {
-        EVP_PKEY* external_key = EVP_PKEY_new();
-        REQUIRE(external_key != nullptr);
+    SECTION("save_private writes the private part") {
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_NOTHROW(key.save_private(sink));
+        const std::string pem = sink.read_all();
+        REQUIRE_THAT(pem, Catch::Matchers::StartsWith("-----BEGIN PRIVATE KEY-----"));
+        REQUIRE(PrivateKey::from_memory(pem) == key);
+    }
 
-        Key new_key(external_key, ResourceOwnership::Transfer);
-        REQUIRE(new_key.handle() != nullptr);
-        REQUIRE(new_key.handle() == external_key);
+    SECTION("Saving a moved-from key throws") {
+        PrivateKey other(std::move(key));
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_THROWS_AS(key.save(sink), error::key::LogicError);
+        REQUIRE_THROWS_AS(key.save_private(sink), error::key::LogicError);
     }
 }
 
-// Test PrivateKey class
-TEST_CASE_METHOD(KeyTestFixture, "PrivateKey default constructor", "[PrivateKey][constructor]") {
-    PrivateKey private_key;
-    REQUIRE(private_key.has_handle());
-    REQUIRE(private_key.handle() != nullptr);
+TEST_CASE("PublicKey::from_der", "[PublicKey][load]") {
+    auto key = PrivateKey::generate_ec();
+
+    unsigned char* der = nullptr;
+    const int length = i2d_PUBKEY(key.handle(), &der);
+    REQUIRE(length > 0);
+    std::unique_ptr<unsigned char, void (*)(unsigned char*)> der_guard(der, [](unsigned char* ptr) { OPENSSL_free(ptr); });
+
+    auto decoded = PublicKey::from_der(der, length);
+    REQUIRE(decoded == key);
+    REQUIRE_FALSE(detail::has_private_key(decoded.handle()));
+
+    REQUIRE_THROWS_AS(PublicKey::from_der(nullptr, length), error::key::InvalidArgumentError);
+    REQUIRE_THROWS_AS(PublicKey::from_der(der, 0), error::key::InvalidArgumentError);
+    const unsigned char garbage[] = { 0x30, 0x03, 0x02, 0x01, 0x00 };
+    REQUIRE_THROWS_AS(PublicKey::from_der(garbage, sizeof(garbage)), error::key::RuntimeError);
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "PrivateKey load from PEM", "[PrivateKey][load]") {
-    std::string pem_data = create_test_private_key_pem();
-    REQUIRE_FALSE(pem_data.empty());
+TEST_CASE("Printing a key", "[Key][print]") {
+    auto key = PrivateKey::generate_rsa(512);
 
-    PrivateKey private_key;
-    MemorySink sink;
+    const std::string public_text = print_to_string([&](BIO* bio) { return key.print_ex(bio); });
+    const std::string private_text = print_to_string([&](BIO* bio) { return key.print_private_ex(bio); });
 
-    REQUIRE_NOTHROW(sink.open_ro(pem_data.c_str(), pem_data.length()));
-    REQUIRE_NOTHROW(private_key.load(sink));
-    REQUIRE(private_key.algorithm() == KeyType::RSA);
+    // print_ex prints only the public part, also for a PrivateKey.
+    REQUIRE_THAT(public_text, Catch::Matchers::ContainsSubstring("Public-Key"));
+    REQUIRE_THAT(public_text, !Catch::Matchers::ContainsSubstring("privateExponent"));
+    REQUIRE_THAT(private_text, Catch::Matchers::ContainsSubstring("privateExponent"));
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "PrivateKey save to PEM", "[PrivateKey][save]") {
-    // First create and load a private key
-    std::string pem_data = create_test_private_key_pem();
-    REQUIRE_FALSE(pem_data.empty());
-
-    PrivateKey private_key;
-    MemorySink load_sink;
-
-    REQUIRE_NOTHROW(load_sink.open_ro(pem_data.c_str(), pem_data.length()));
-    REQUIRE_NOTHROW(private_key.load(load_sink));
-    REQUIRE(private_key.algorithm() == KeyType::RSA);
-
-    // Now save it
+TEST_CASE("PublicKey loading", "[PublicKey][load]") {
+    auto private_key = PrivateKey::generate_rsa(512);
     MemorySink save_sink;
     REQUIRE_NOTHROW(save_sink.open_rw());
     REQUIRE_NOTHROW(private_key.save(save_sink));
+    const std::string pem = save_sink.read_all();
 
-    // Test that the saved key is the same as the loaded key
-    REQUIRE(save_sink.read_all() == pem_data);
-}
-
-#ifndef OPENSSL_NO_RSA
-TEST_CASE_METHOD(KeyTestFixture, "PrivateKey constructor for external handle", "[PrivateKey][contructor_for_external_handle]") {
-    auto keypair = factory::generate_key_rsa(512);
-    REQUIRE(keypair != nullptr);
-
-    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-    REQUIRE(private_key.handle() != nullptr);
-    REQUIRE(private_key.has_handle());
-    REQUIRE(private_key.algorithm() == KeyType::RSA);
-}
-#endif
-
-// Test factory functions
-TEST_CASE_METHOD(KeyTestFixture, "Factory make_key", "[factory][make_key]") {
-    auto key = factory::make_key();
-    REQUIRE(key != nullptr);
-    REQUIRE(key->has_handle());
-}
-
-TEST_CASE_METHOD(KeyTestFixture, "Factory make_private_key", "[factory][make_private_key]") {
-    auto private_key = factory::make_private_key();
-    REQUIRE(private_key != nullptr);
-    REQUIRE(private_key->has_handle());
-}
-
-// Test error conditions
-TEST_CASE_METHOD(KeyTestFixture, "Key error conditions", "[Key][error]") {
-    Key key;
-
-    SECTION("Operations on default constructed key") {
-        REQUIRE(key.has_handle());
-        REQUIRE(key.algorithm() == KeyType::UNKNOWN);
-    }
-
-    SECTION("Assign null key") {
-        REQUIRE_THROWS_AS(key.assign(nullptr, ResourceOwnership::Transfer), error::key::InvalidArgumentError);
-    }
-
-    SECTION("Copy null key") {
-        REQUIRE_THROWS_AS(key.copy(nullptr), error::key::InvalidArgumentError);
-    }
-}
-
-TEST_CASE_METHOD(KeyTestFixture, "PrivateKey error conditions", "[PrivateKey][error]") {
-    PrivateKey private_key;
-
-    SECTION("Save default constructed key") {
-        std::string empty_pem;
+    SECTION("from_pem") {
         MemorySink sink;
-        // This should throw a std::logic_error because the buffer is empty
-        REQUIRE_THROWS_AS(sink.open_ro(empty_pem.c_str(), empty_pem.length()), std::invalid_argument);
-        REQUIRE_THROWS_AS(private_key.save(sink), std::runtime_error);
+        REQUIRE_NOTHROW(sink.open_ro(pem.c_str(), static_cast<int>(pem.length())));
+        auto key = PublicKey::from_pem(sink);
+        REQUIRE(key.algorithm() == KeyType::RSA);
+        REQUIRE(key == private_key);
+        REQUIRE_FALSE(detail::has_private_key(key.handle()));
     }
 
-    SECTION("Load invalid PEM") {
-        std::string invalid_pem = "invalid pem data";
-        MemorySink sink;
-        REQUIRE_NOTHROW(sink.open_ro(invalid_pem.c_str(), invalid_pem.length()));
-        REQUIRE_THROWS_AS(private_key.load(sink), error::key::RuntimeError);
-    }
-}
-
-TEST_CASE_METHOD(KeyTestFixture, "Key pubkey", "[Key][pubkey]") {
-    auto keypair = sslpkix::factory::generate_key_rsa(512);
-    auto private_key = std::make_unique<sslpkix::PrivateKey>(keypair, ResourceOwnership::Transfer);
-    // Create a public key from the private key
-    auto public_key = std::make_unique<sslpkix::Key>(private_key->handle(), ResourceOwnership::Default); // Already owned by private_key above
-    // Extract the public key from the private key
-    auto extracted_public_key = private_key->pubkey();
-
-    // Print the public keys to memory sinks
-    MemorySink sink1, sink2;
-    sink1.open_rw();
-    sink2.open_rw();
-
-    // Print the public keys to the memory sinks
-    public_key->print_ex(sink1.handle());
-    extracted_public_key->print_ex(sink2.handle());
-
-    // Compare the printed public keys
-    REQUIRE(sink1.read_all() == sink2.read_all());
-}
-
-TEST_CASE_METHOD(KeyTestFixture, "Key save and load public key", "[Key][save][load]") {
-    auto keypair = factory::generate_key_rsa(512);
-    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-    auto public_key = private_key.pubkey();
-    REQUIRE(public_key != nullptr);
-
-    SECTION("Round-trip through a memory sink") {
-        MemorySink save_sink;
-        REQUIRE_NOTHROW(save_sink.open_rw());
-        REQUIRE_NOTHROW(public_key->save(save_sink));
-
-        const std::string pem = save_sink.read_all();
-        REQUIRE_THAT(pem, Catch::Matchers::StartsWith("-----BEGIN PUBLIC KEY-----"));
-
-        MemorySink load_sink;
-        REQUIRE_NOTHROW(load_sink.open_ro(pem.c_str(), static_cast<int>(pem.length())));
-        Key loaded;
-        REQUIRE_NOTHROW(loaded.load(load_sink, nullptr));
-        REQUIRE(loaded.algorithm() == KeyType::RSA);
-        REQUIRE(loaded == *public_key);
-        REQUIRE(loaded == private_key);
+    SECTION("from_memory") {
+        REQUIRE(PublicKey::from_memory(pem) == private_key);
     }
 
-    SECTION("Load invalid PEM throws and keeps the existing key") {
-        const std::string invalid_pem = "invalid pem data";
-        MemorySink sink;
-        REQUIRE_NOTHROW(sink.open_ro(invalid_pem.c_str(), static_cast<int>(invalid_pem.length())));
-        REQUIRE_THROWS_AS(public_key->load(sink, nullptr), error::key::RuntimeError);
-        REQUIRE(*public_key == private_key);
+    SECTION("from_file") {
+        namespace fs = std::filesystem;
+        const fs::path path = fs::temp_directory_path()
+            / ("sslpkix_test_pubkey_" + std::to_string(std::random_device{}()) + ".pem");
+        {
+            std::ofstream out(path, std::ios::binary);
+            REQUIRE(out.good());
+            out << pem;
+        }
+        std::optional<PublicKey> key;
+        REQUIRE_NOTHROW(key = PublicKey::from_file(path.string()));
+        fs::remove(path);
+        REQUIRE(*key == private_key);
     }
 
-    SECTION("Save a key with a null handle throws") {
-        Key null_key(nullptr, ResourceOwnership::Default);
-        MemorySink sink;
-        REQUIRE_NOTHROW(sink.open_rw());
-        REQUIRE_THROWS_AS(null_key.save(sink), error::key::LogicError);
+    SECTION("Invalid PEM throws") {
+        REQUIRE_THROWS_AS(PublicKey::from_memory("invalid pem data"), error::key::RuntimeError);
     }
 
-    SECTION("Save an empty key throws") {
-        Key empty_key;
-        MemorySink sink;
-        REQUIRE_NOTHROW(sink.open_rw());
-        REQUIRE_THROWS_AS(empty_key.save(sink), error::key::RuntimeError);
+    SECTION("Empty input throws") {
+        REQUIRE_THROWS_AS(PublicKey::from_memory(""), error::iosink::InvalidArgumentError);
     }
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "PrivateKey from_memory", "[PrivateKey][from_memory]") {
+TEST_CASE("PrivateKey from_memory", "[PrivateKey][from_memory]") {
     SECTION("Loads a valid PEM") {
         const std::string pem = create_test_private_key_pem();
         auto key = PrivateKey::from_memory(pem);
-        REQUIRE(key != nullptr);
-        REQUIRE(key->algorithm() == KeyType::RSA);
-        REQUIRE(detail::has_private_key(key->handle()));
+        REQUIRE(key.algorithm() == KeyType::RSA);
+        REQUIRE(detail::has_private_key(key.handle()));
 
         MemorySink sink;
         REQUIRE_NOTHROW(sink.open_rw());
-        REQUIRE_NOTHROW(key->save(sink));
+        REQUIRE_NOTHROW(key.save_private(sink));
         REQUIRE(sink.read_all() == pem);
     }
 
     SECTION("Loads an encrypted PEM with its password") {
-        auto keypair = factory::generate_key_rsa(512);
-        PrivateKey original(keypair, ResourceOwnership::Transfer);
+        auto original = PrivateKey::generate_rsa(512);
 
         char password[] = "secret";
         MemorySink sink;
@@ -496,8 +437,14 @@ TEST_CASE_METHOD(KeyTestFixture, "PrivateKey from_memory", "[PrivateKey][from_me
         const std::string encrypted_pem = sink.read_all();
 
         auto key = PrivateKey::from_memory(encrypted_pem, password);
-        REQUIRE(key != nullptr);
-        REQUIRE(*key == original);
+        REQUIRE(key == original);
+    }
+
+    SECTION("Throws on a public key PEM") {
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_NOTHROW(PrivateKey::generate_ec().save(sink));
+        REQUIRE_THROWS_AS(PrivateKey::from_memory(sink.read_all()), error::key::RuntimeError);
     }
 
     SECTION("Throws on invalid PEM") {
@@ -509,7 +456,7 @@ TEST_CASE_METHOD(KeyTestFixture, "PrivateKey from_memory", "[PrivateKey][from_me
     }
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "PrivateKey from_file", "[PrivateKey][from_file]") {
+TEST_CASE("PrivateKey from_file", "[PrivateKey][from_file]") {
     namespace fs = std::filesystem;
 
     SECTION("Loads a valid PEM file") {
@@ -522,16 +469,15 @@ TEST_CASE_METHOD(KeyTestFixture, "PrivateKey from_file", "[PrivateKey][from_file
             out << pem;
         }
 
-        std::unique_ptr<PrivateKey> key;
+        std::optional<PrivateKey> key;
         REQUIRE_NOTHROW(key = PrivateKey::from_file(path.string()));
         fs::remove(path);
 
-        REQUIRE(key != nullptr);
         REQUIRE(key->algorithm() == KeyType::RSA);
 
         MemorySink sink;
         REQUIRE_NOTHROW(sink.open_rw());
-        REQUIRE_NOTHROW(key->save(sink));
+        REQUIRE_NOTHROW(key->save_private(sink));
         REQUIRE(sink.read_all() == pem);
     }
 
@@ -584,25 +530,8 @@ TEST_CASE("dispatch_key_traits", "[traits][dispatch]") {
     }
 }
 
-TEST_CASE_METHOD(KeyTestFixture, "Key pubkey for non-RSA key types", "[Key][pubkey]") {
-    EVP_PKEY* keypair = nullptr;
-
-    SECTION("EC") { keypair = factory::generate_key_ec(traits::EC::KeyGroup::P256); }
-    SECTION("ED25519") { keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519); }
-    SECTION("ED448") { keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED448); }
-    SECTION("X25519") { keypair = factory::generate_key<traits::X25519>(); }
-    SECTION("X448") { keypair = factory::generate_key<traits::X448>(); }
-
-    REQUIRE(keypair != nullptr);
-    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-
-    auto extracted_public_key = private_key.pubkey();
-    REQUIRE(extracted_public_key != nullptr);
-    REQUIRE(EVP_PKEY_eq(private_key.handle(), extracted_public_key->handle()) == 1);
-}
-
-TEST_CASE("Key accessors throw on a null handle", "[Key][null]") {
-    auto require_accessors_throw = [](const Key& key) {
+TEST_CASE("Key accessors throw on a moved-from key", "[Key][null]") {
+    auto require_accessors_throw = [](const PublicKey& key) {
         REQUIRE_THROWS_AS(key.bit_length(), std::logic_error);
         REQUIRE_THROWS_AS(key.type_name(), std::logic_error);
         REQUIRE_THROWS_AS(key.base_type(), std::logic_error);
@@ -612,28 +541,25 @@ TEST_CASE("Key accessors throw on a null handle", "[Key][null]") {
         REQUIRE_THROWS_AS(key.print_ex(bio.get()), std::logic_error);
         REQUIRE_THROWS_AS(key.print(), std::logic_error);
 
-        // Queries that are defined for a null handle keep their answers.
+        // Queries that are defined for a moved-from key keep their answers.
         REQUIRE_FALSE(key.has_handle());
-        REQUIRE_FALSE(key.has_public_key());
-        REQUIRE_FALSE(key.has_private_key());
+        REQUIRE(key.handle() == nullptr);
         REQUIRE(key.algorithm() == KeyType::UNKNOWN);
     };
 
-    SECTION("Moved-from Key") {
-        Key key;
-        Key other(std::move(key));
-        require_accessors_throw(key);
-    }
-
-    SECTION("Key constructed from a null handle") {
-        Key key(nullptr, ResourceOwnership::Default);
+    SECTION("Moved-from PublicKey") {
+        PublicKey key = PrivateKey::generate_ec().public_key();
+        PublicKey other(std::move(key));
         require_accessors_throw(key);
     }
 
     SECTION("Moved-from PrivateKey") {
-        PrivateKey key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+        auto key = PrivateKey::generate_rsa(512);
         PrivateKey other(std::move(key));
         require_accessors_throw(key);
+        REQUIRE_THROWS_AS(key.public_key(), std::logic_error);
+        auto bio = BioWrapper(BIO_new(BIO_s_mem()));
+        REQUIRE_THROWS_AS(key.print_private_ex(bio.get()), std::logic_error);
         REQUIRE(other.bit_length() == 512);
     }
 }

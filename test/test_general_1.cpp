@@ -12,7 +12,7 @@ struct TestObjects {
 	std::unique_ptr<sslpkix::CertificateName> issuer;
 
 	std::unique_ptr<sslpkix::PrivateKey> private_key;
-	std::unique_ptr<sslpkix::Key> public_key;
+	std::unique_ptr<sslpkix::PublicKey> public_key;
 	std::unique_ptr<sslpkix::Certificate> cert;
 };
 
@@ -28,9 +28,8 @@ protected:
 	TestObjects make_test_objects(bool is_self_signed = false) {
 		auto issuer = create_issuer();
 		auto subject = is_self_signed ? create_issuer() : create_subject();
-		auto keypair = sslpkix::factory::generate_key_rsa(512);
-		auto private_key = std::make_unique<sslpkix::PrivateKey>(keypair, sslpkix::ResourceOwnership::Transfer);
-		auto public_key = private_key->pubkey();
+		auto private_key = std::make_unique<sslpkix::PrivateKey>(sslpkix::PrivateKey::generate_rsa(512));
+		auto public_key = std::make_unique<sslpkix::PublicKey>(private_key->public_key());
 		auto cert = create_certificate(*subject, *issuer, *public_key);
 		sign_certificate(*cert, *private_key);
 
@@ -72,7 +71,7 @@ protected:
 	std::unique_ptr<sslpkix::Certificate> create_certificate(
 		const sslpkix::CertificateName& subject,
 		const sslpkix::CertificateName& issuer,
-		const sslpkix::Key& public_key
+		const sslpkix::PublicKey& public_key
 	) {
 		auto cert = std::make_unique<sslpkix::Certificate>();
 
@@ -98,7 +97,7 @@ TEST_CASE_METHOD(TestFixture, "Certificate creation", "[certificate][creation]")
 
 	REQUIRE(test.cert->is_signed());
 	REQUIRE(test.cert->has_required_fields());
-	REQUIRE(test.cert->matches_private_key(*test.public_key));
+	REQUIRE(test.cert->matches_private_key(*test.private_key));
 	REQUIRE(test.cert->verify_signature(*test.public_key));
 	REQUIRE(test.cert->subject() == *test.subject);
 	REQUIRE(test.cert->issuer() == *test.issuer);

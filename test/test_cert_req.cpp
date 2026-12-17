@@ -6,15 +6,26 @@
 #include "sslpkix/x509/cert_req.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
-#include "sslpkix/x509/key_factory.h"
 
 #include <openssl/evp.h>
 #include <openssl/pem.h>
 #include <openssl/x509.h>
 #include <sstream>
 #include <memory> // For std::unique_ptr
+#include <optional>
 
 using namespace sslpkix;
+
+namespace {
+
+// Whether `T::sign` and `T::matches_private_key` accept a `K`. Only a PrivateKey should do.
+template <typename T, typename K>
+concept signs_with = requires(T& object, const K& key) { object.sign(key); };
+
+template <typename T, typename K>
+concept matches_with = requires(const T& object, const K& key) { object.matches_private_key(key); };
+
+} // namespace
 
 struct CertificateRequestTestFixture {
     CertificateRequestTestFixture() = default;
@@ -24,8 +35,8 @@ struct CertificateRequestTestFixture {
     CertificateRequestTestFixture(CertificateRequestTestFixture&&) = delete;
     CertificateRequestTestFixture& operator=(CertificateRequestTestFixture&&) = delete;
 
-    EVP_PKEY* create_keypair(int bits = 512) {
-        return factory::generate_key_rsa(bits);
+    PrivateKey create_keypair(int bits = 512) {
+        return PrivateKey::generate_rsa(bits);
     }
 
     CertificateName create_certificate_name() {
@@ -71,9 +82,8 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Copy Operati
     CertificateRequest original;
     CertificateName subject = create_certificate_name();
 
-    EVP_PKEY* keypair = create_keypair();
-    std::unique_ptr<PrivateKey> private_key = std::make_unique<PrivateKey>(keypair, ResourceOwnership::Transfer);
-    std::unique_ptr<Key> public_key = private_key->pubkey();
+    auto private_key = std::make_unique<PrivateKey>(create_keypair());
+    auto public_key = std::make_unique<PublicKey>(private_key->public_key());
 
     REQUIRE(original.set_version(CertificateRequest::Version::v1));
     REQUIRE_NOTHROW(original.set_subject(subject));
@@ -149,20 +159,26 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Public Key O
     CertificateRequest req;
 
     // Test data members
-    EVP_PKEY* keypair = create_keypair();
-    std::unique_ptr<PrivateKey> private_key = std::make_unique<PrivateKey>(keypair, ResourceOwnership::Transfer);
-    std::unique_ptr<Key> public_key = private_key->pubkey();
+    auto private_key = std::make_unique<PrivateKey>(create_keypair());
+    auto public_key = std::make_unique<PublicKey>(private_key->public_key());
 
     SECTION("Set and get public key") {
         REQUIRE_NOTHROW(req.set_pubkey(*public_key));
         REQUIRE_NOTHROW(req.pubkey());
 
-        const Key dup_pubkey = req.pubkey();
-        REQUIRE(dup_pubkey.handle() != nullptr);
+        const PublicKey retrieved = req.pubkey();
+        REQUIRE(retrieved.handle() != nullptr);
+        REQUIRE(retrieved == *public_key);
+    }
 
-        Key mutable_pubkey = req.pubkey();
-        REQUIRE(mutable_pubkey.handle() != nullptr);
-        REQUIRE(mutable_pubkey.handle() == dup_pubkey.handle());
+    SECTION("The returned key has no private part, even when a PrivateKey was set") {
+        REQUIRE_NOTHROW(req.set_pubkey(*private_key));
+        // X509_REQ_set_pubkey keeps a reference to the key pair it was given.
+        REQUIRE(detail::has_private_key(X509_REQ_get0_pubkey(req.handle())));
+
+        PublicKey retrieved = req.pubkey();
+        REQUIRE(retrieved == *private_key);
+        REQUIRE_FALSE(detail::has_private_key(retrieved.handle()));
     }
 }
 
@@ -188,9 +204,8 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Signing Oper
     CertificateRequest req;
     CertificateName subject = create_certificate_name();
 
-    EVP_PKEY* keypair = create_keypair();
-    std::unique_ptr<PrivateKey> private_key = std::make_unique<PrivateKey>(keypair, ResourceOwnership::Transfer);
-    std::unique_ptr<Key> public_key = private_key->pubkey();
+    auto private_key = std::make_unique<PrivateKey>(create_keypair());
+    auto public_key = std::make_unique<PublicKey>(private_key->public_key());
 
     REQUIRE(req.set_version(CertificateRequest::Version::v1));
     REQUIRE_NOTHROW(req.set_pubkey(*public_key));
@@ -217,40 +232,40 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Signing Oper
 
     SECTION("Check private key correspondence") {
         REQUIRE_NOTHROW(req.sign(*private_key));
-        REQUIRE(req.matches_private_key(*public_key));
+        REQUIRE(req.matches_private_key(*private_key));
     }
 }
 
 TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest signs with non-RSA keys", "[certificate_request][signing]") {
-    EVP_PKEY* keypair = nullptr;
+    std::optional<PrivateKey> generated;
     // Ed25519 and Ed448 hash internally, so the requested digest must be ignored for them.
     Digest::type_e digest = Digest::TYPE_SHA1;
     int expected_sig_nid = NID_undef;
 
     SECTION("ED25519") {
-        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519);
+        generated = PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519);
         expected_sig_nid = NID_ED25519;
     }
     SECTION("ED448") {
-        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED448);
+        generated = PrivateKey::generate_ed(traits::ED::KeyGroup::ED448);
         expected_sig_nid = NID_ED448;
     }
     SECTION("ED25519 ignores an explicit digest") {
-        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519);
+        generated = PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519);
         digest = Digest::TYPE_SHA512;
         expected_sig_nid = NID_ED25519;
     }
     #ifndef OPENSSL_NO_EC
     SECTION("EC still uses the requested digest") {
-        keypair = factory::generate_key_ec(traits::EC::KeyGroup::P256);
+        generated = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         digest = Digest::TYPE_SHA256;
         expected_sig_nid = NID_ecdsa_with_SHA256;
     }
     #endif
 
-    REQUIRE(keypair != nullptr);
-    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-    std::unique_ptr<Key> public_key = private_key.pubkey();
+    REQUIRE(generated.has_value());
+    const PrivateKey& private_key = *generated;
+    auto public_key = std::make_unique<PublicKey>(private_key.public_key());
 
     CertificateRequest req;
     CertificateName subject = create_certificate_name();
@@ -291,9 +306,8 @@ TEST_CASE("CertificateRequest Extensions", "[certificate_request][extensions]") 
 }
 
 TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Verification Operations", "[certificate_request][verification]") {
-    EVP_PKEY* keypair = create_keypair();
-    std::unique_ptr<PrivateKey> private_key = std::make_unique<PrivateKey>(keypair, ResourceOwnership::Transfer);
-    std::unique_ptr<Key> public_key = private_key->pubkey();
+    auto private_key = std::make_unique<PrivateKey>(create_keypair());
+    auto public_key = std::make_unique<PublicKey>(private_key->public_key());
 
     CertificateName subject = create_certificate_name();
     CertificateRequest req;
@@ -307,12 +321,19 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Verification
     }
 
     SECTION("Check private key with correct key") {
-        REQUIRE(req.matches_private_key(*public_key));
+        REQUIRE(req.matches_private_key(*private_key));
+    }
+
+    SECTION("Signing and matching require a PrivateKey") {
+        static_assert(signs_with<CertificateRequest, PrivateKey>);
+        static_assert(!signs_with<CertificateRequest, PublicKey>);
+        static_assert(matches_with<CertificateRequest, PrivateKey>);
+        static_assert(!matches_with<CertificateRequest, PublicKey>);
     }
 
     #ifndef OPENSSL_NO_EC
     SECTION("Key of a different type does not match request") {
-        PrivateKey ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        auto ec_key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         REQUIRE_NOTHROW(req.matches_private_key(ec_key));
         REQUIRE_FALSE(req.matches_private_key(ec_key));
     }
@@ -329,9 +350,8 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest IO Operation
     CertificateRequest req;
     CertificateName subject = create_certificate_name();
 
-    EVP_PKEY* keypair = create_keypair();
-    std::unique_ptr<PrivateKey> private_key = std::make_unique<PrivateKey>(keypair, ResourceOwnership::Transfer);
-    std::unique_ptr<Key> public_key = private_key->pubkey();
+    auto private_key = std::make_unique<PrivateKey>(create_keypair());
+    auto public_key = std::make_unique<PublicKey>(private_key->public_key());
 
     REQUIRE_NOTHROW(req.set_version(CertificateRequest::Version::v1));
     REQUIRE_NOTHROW(req.set_pubkey(*public_key));
@@ -401,9 +421,8 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Complete Wor
         CertificateRequest req;
         CertificateName subject = create_certificate_name();
 
-        EVP_PKEY* keypair = create_keypair();
-        std::unique_ptr<PrivateKey> private_key = std::make_unique<PrivateKey>(keypair, ResourceOwnership::Transfer);
-        std::unique_ptr<Key> public_key = private_key->pubkey();
+        auto private_key = std::make_unique<PrivateKey>(create_keypair());
+        auto public_key = std::make_unique<PublicKey>(private_key->public_key());
 
         // Step 1: Set version
         REQUIRE_NOTHROW(req.set_version(CertificateRequest::Version::v1));
@@ -434,9 +453,8 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Error Handli
         CertificateRequest req{nullptr};
         CertificateName subject = create_certificate_name();
 
-        EVP_PKEY* keypair = create_keypair();
-        std::unique_ptr<PrivateKey> private_key = std::make_unique<PrivateKey>(keypair, ResourceOwnership::Transfer);
-        std::unique_ptr<Key> public_key = private_key->pubkey();
+        auto private_key = std::make_unique<PrivateKey>(create_keypair());
+        auto public_key = std::make_unique<PublicKey>(private_key->public_key());
 
         REQUIRE_FALSE(req);
         REQUIRE(req.handle() == nullptr);
@@ -462,7 +480,7 @@ TEST_CASE("CertificateRequest accessors throw on a null handle", "[certificate_r
         REQUIRE_THROWS_AS(req.print(), std::logic_error);
 
         // Setters and other operations already threw; keep them covered.
-        Key key;
+        auto key = PrivateKey::generate_ec();
         CertificateName name;
         REQUIRE_THROWS_AS(req.set_version(CertificateRequest::Version::v1), std::logic_error);
         REQUIRE_THROWS_AS(req.set_pubkey(key), std::logic_error);

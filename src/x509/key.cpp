@@ -1,5 +1,4 @@
 #include "sslpkix/x509/key.h"
-#include "sslpkix/x509/key_factory.h"
 #include "sslpkix/x509/key_traits.h"
 #include <unordered_map>
 #include <string_view>
@@ -9,8 +8,6 @@ namespace sslpkix {
 using param_builder_ptr = std::unique_ptr<OSSL_PARAM_BLD, decltype(&OSSL_PARAM_BLD_free)>;
 using ossl_param_ptr = std::unique_ptr<OSSL_PARAM, decltype(&OSSL_PARAM_free)>;
 using evp_pkey_ctx_ptr = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>;
-
-int Key::static_key_counter = 0;
 
 namespace traits {
 
@@ -60,13 +57,10 @@ ossl_param_ptr extract_pubkey_parameters(const char *key_type_name, EVP_PKEY* pk
 
 } // namespace traits
 
-// TODO(jweyrich): Move to a KeyExtractor class that supports specialized extraction of public keys
-std::unique_ptr<Key> Key::pubkey() const {
-    if (!_handle) {
-        return nullptr;
-    }
+PublicKey PrivateKey::public_key() const {
+    EVP_PKEY* pkey = checked();
 
-    const char* key_type_name = EVP_PKEY_get0_type_name(_handle.get());
+    const char* key_type_name = EVP_PKEY_get0_type_name(pkey);
     if (!key_type_name) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_get0_type_name");
     }
@@ -77,10 +71,7 @@ std::unique_ptr<Key> Key::pubkey() const {
         throw error::key::RuntimeError("Failed on OSSL_PARAM_BLD_new");
     }
 
-    auto params = traits::extract_pubkey_parameters(key_type_name, _handle.get(), params_builder.get());
-    if (!params) {
-        throw error::key::RuntimeError("Failed to extract public key parameters for key type: " + std::string(key_type_name));
-    }
+    auto params = traits::extract_pubkey_parameters(key_type_name, pkey, params_builder.get());
 
     evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
     if (!ctx) {
@@ -92,20 +83,18 @@ std::unique_ptr<Key> Key::pubkey() const {
     }
 
     EVP_PKEY* new_pub_key = nullptr;
-
     if (EVP_PKEY_fromdata(ctx.get(), &new_pub_key, EVP_PKEY_PUBLIC_KEY, params.get()) != 1) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_fromdata");
     }
 
-    return std::make_unique<Key>(new_pub_key, ResourceOwnership::Transfer);
+    return PublicKey(detail::handle_ptr(new_pub_key));
 }
 
-namespace factory {
+namespace detail {
 
-    // Move to a KeyGenerator class?
-    EVP_PKEY* generate_key_ex(const char* key_type_name, const OSSL_PARAM* params) {
+    handle_ptr generate_key_ex(const char* key_type_name, const OSSL_PARAM* params) {
         if (!key_type_name) {
-            return nullptr;
+            throw error::key::InvalidArgumentError("key_type_name must not be null");
         }
 
         EVP_PKEY* pkey = nullptr;
@@ -131,10 +120,10 @@ namespace factory {
             throw error::key::RuntimeError("Failed on EVP_PKEY_generate");
         }
 
-        return pkey;
+        return handle_ptr(pkey);
     }
 
-    EVP_PKEY* generate_key_with_paramgen(const char* key_type_name, const OSSL_PARAM* paramgen_params) {
+    handle_ptr generate_key_with_paramgen(const char* key_type_name, const OSSL_PARAM* paramgen_params) {
         if (!key_type_name) {
             throw error::key::InvalidArgumentError("key_type_name must not be null");
         }
@@ -174,9 +163,9 @@ namespace factory {
             throw error::key::RuntimeError("Failed on EVP_PKEY_generate (keygen)");
         }
 
-        return pkey;
+        return handle_ptr(pkey);
     }
 
-} // namespace factory
+} // namespace detail
 
 } // namespace sslpkix

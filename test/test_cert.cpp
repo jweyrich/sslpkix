@@ -7,7 +7,6 @@
 #include "sslpkix/x509/cert_store.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
-#include "sslpkix/x509/key_factory.h"
 
 #include <openssl/bn.h>
 #include <openssl/core_names.h>
@@ -17,10 +16,22 @@
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
 #include <memory> // For std::unique_ptr
+#include <optional>
 #include <stdexcept>
 #include <vector>
 
 using namespace sslpkix;
+
+namespace {
+
+// Whether `T::sign` and `T::matches_private_key` accept a `K`. Only a PrivateKey should do.
+template <typename T, typename K>
+concept signs_with = requires(T& object, const K& key) { object.sign(key); };
+
+template <typename T, typename K>
+concept matches_with = requires(const T& object, const K& key) { object.matches_private_key(key); };
+
+} // namespace
 
 namespace {
 
@@ -66,16 +77,15 @@ public:
 
 protected:
     std::unique_ptr<PrivateKey> test_private_key;
-    std::unique_ptr<Key> test_public_key;
+    std::unique_ptr<PublicKey> test_public_key;
     std::unique_ptr<CertificateName> test_subject;
     std::unique_ptr<CertificateName> test_issuer;
 
 private:
 
     void createTestKeyPair() {
-        EVP_PKEY* private_pkey = factory::generate_key_rsa(512);
-        test_private_key = std::make_unique<PrivateKey>(private_pkey, ResourceOwnership::Transfer);
-        test_public_key = test_private_key->pubkey();
+        test_private_key = std::make_unique<PrivateKey>(PrivateKey::generate_rsa(512));
+        test_public_key = std::make_unique<PublicKey>(test_private_key->public_key());
     }
 
     void createTestCertificateName() {
@@ -108,16 +118,23 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Construction", "[certifica
         REQUIRE(static_cast<bool>(cert));
     }
 
-    SECTION("Constructor with X509 handle") {
+    SECTION("wrap shares the X509 and leaves the caller's reference intact") {
         X509* x509 = X509_new();
         REQUIRE(x509 != nullptr);
 
-        Certificate cert(x509, ResourceOwnership::Transfer);
-        REQUIRE(cert.handle() == x509);
+        {
+            Certificate cert = Certificate::wrap(x509);
+            REQUIRE(cert.handle() == x509);
+            REQUIRE_NOTHROW(cert.set_serial(42));
+        }
+
+        // The certificate dropped only its own reference, and the change is visible through ours.
+        REQUIRE(ASN1_INTEGER_get(X509_get0_serialNumber(x509)) == 42);
+        X509_free(x509);
     }
 
-    SECTION("Constructor with null handle throws") {
-        REQUIRE_THROWS_AS(Certificate(nullptr, ResourceOwnership::Transfer), std::invalid_argument);
+    SECTION("wrap with a null handle throws") {
+        REQUIRE_THROWS_AS(Certificate::wrap(nullptr), std::invalid_argument);
     }
 }
 
@@ -488,10 +505,31 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Public Key", "[certificate
         REQUIRE(retrieved_key.algorithm() == test_public_key->algorithm());
     }
 
-    SECTION("Set public key with invalid key throws") {
+    SECTION("Set public key with a moved-from key throws") {
         Certificate cert;
-        Key invalid_key; // Default constructed but doesn't containg a generated key
-        REQUIRE_THROWS_AS(cert.set_pubkey(invalid_key), std::runtime_error);
+        PublicKey key = *test_public_key;
+        PublicKey other(std::move(key));
+        REQUIRE_THROWS_AS(cert.set_pubkey(key), std::invalid_argument);
+    }
+
+    SECTION("The returned key has no private part, even when a PrivateKey was set") {
+        Certificate cert;
+        cert.set_pubkey(*test_private_key);
+
+        // X509_set_pubkey keeps a reference to the key pair it was given, so X509_get0_pubkey
+        // returns the private part too. pubkey() must not.
+        REQUIRE(detail::has_private_key(X509_get0_pubkey(cert.handle())));
+
+        PublicKey retrieved_key = cert.pubkey();
+        REQUIRE(retrieved_key == *test_private_key);
+        REQUIRE_FALSE(detail::has_private_key(retrieved_key.handle()));
+    }
+
+    SECTION("Getting the public key of a certificate without one leaves no OpenSSL error queued") {
+        Certificate cert;
+        ERR_clear_error();
+        REQUIRE_THROWS_AS(cert.pubkey(), std::runtime_error);
+        REQUIRE(ERR_peek_error() == 0);
     }
 
     SECTION("Get public key from certificate without key") {
@@ -590,15 +628,15 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Extensions From Issuer", "
     ca.sign(*test_private_key);
 
     // Leaf: its own key, issued by the CA.
-    PrivateKey leaf_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
-    auto leaf_pubkey = leaf_key.pubkey();
+    auto leaf_key = PrivateKey::generate_rsa(512);
+    auto leaf_pubkey = leaf_key.public_key();
 
     Certificate leaf;
     leaf.set_version(Certificate::Version::v3);
     leaf.set_serial(2);
     leaf.set_valid_since(0);
     leaf.set_valid_until(365);
-    leaf.set_pubkey(*leaf_pubkey);
+    leaf.set_pubkey(leaf_pubkey);
     leaf.set_subject(*test_subject);
     leaf.set_issuer(*test_issuer);
     leaf.add_extension(NID_basic_constraints, "critical,CA:FALSE");
@@ -636,13 +674,13 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][v
     auto make_cert = [&](long serial, const PrivateKey& key, const CertificateName& subject,
                          const CertificateName& issuer_name, const PrivateKey& signer_key,
                          const char* basic_constraints) {
-        auto pubkey = key.pubkey();
+        auto pubkey = key.public_key();
         Certificate cert;
         cert.set_version(Certificate::Version::v3);
         cert.set_serial(serial);
         cert.set_valid_since(0);
         cert.set_valid_until(365);
-        cert.set_pubkey(*pubkey);
+        cert.set_pubkey(pubkey);
         cert.set_subject(subject);
         cert.set_issuer(issuer_name);
         cert.add_extension(NID_basic_constraints, basic_constraints);
@@ -653,8 +691,8 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][v
     CertificateName intermediate_name;
     intermediate_name.add_entry("CN", "Test Intermediate CA");
 
-    PrivateKey intermediate_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
-    PrivateKey leaf_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+    auto intermediate_key = PrivateKey::generate_rsa(512);
+    auto leaf_key = PrivateKey::generate_rsa(512);
 
     Certificate root = make_cert(1, *test_private_key, *test_issuer, *test_issuer,
                                  *test_private_key, "critical,CA:TRUE");
@@ -739,7 +777,7 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][v
 
 TEST_CASE_METHOD(CertificateTestFixture, "CertificateStore keeps OpenSSL's verification rules", "[certificate][store]") {
     // Issue a certificate for `subject`, signed by `issuer_key`.
-    auto issue = [](const Key& pubkey, const CertificateName& subject, const CertificateName& issuer,
+    auto issue = [](const PublicKey& pubkey, const CertificateName& subject, const CertificateName& issuer,
                     PrivateKey& issuer_key, int64_t serial, const char* basic_constraints,
                     int valid_since, int valid_until) {
         Certificate cert;
@@ -769,8 +807,8 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateStore keeps OpenSSL's verif
     Certificate root = issue(*test_public_key, *test_issuer, *test_issuer, *test_private_key,
                              1, "critical,CA:TRUE", -30, 365);
 
-    PrivateKey leaf_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
-    auto leaf_pubkey = leaf_key.pubkey();
+    auto leaf_key = PrivateKey::generate_rsa(512);
+    auto leaf_pubkey = leaf_key.public_key();
 
     CertificateStore store;
     REQUIRE(store.add_trusted_cert(root));
@@ -780,26 +818,26 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateStore keeps OpenSSL's verif
     }
 
     SECTION("A valid leaf verifies") {
-        Certificate leaf = issue(*leaf_pubkey, *test_subject, *test_issuer, *test_private_key,
+        Certificate leaf = issue(leaf_pubkey, *test_subject, *test_issuer, *test_private_key,
                                  2, "critical,CA:FALSE", 0, 365);
         REQUIRE(verify_error(store, leaf, nullptr) == X509_V_OK);
     }
 
     SECTION("An expired leaf fails") {
-        Certificate leaf = issue(*leaf_pubkey, *test_subject, *test_issuer, *test_private_key,
+        Certificate leaf = issue(leaf_pubkey, *test_subject, *test_issuer, *test_private_key,
                                  2, "critical,CA:FALSE", -30, -1);
         REQUIRE(verify_error(store, leaf, nullptr) == X509_V_ERR_CERT_HAS_EXPIRED);
     }
 
     SECTION("A leaf issued by a non-CA certificate fails") {
-        PrivateKey mid_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
-        auto mid_pubkey = mid_key.pubkey();
+        auto mid_key = PrivateKey::generate_rsa(512);
+        auto mid_pubkey = mid_key.public_key();
         CertificateName mid_name;
         mid_name.set_common_name("not-a-ca.example.com");
 
-        Certificate mid = issue(*mid_pubkey, mid_name, *test_issuer, *test_private_key,
+        Certificate mid = issue(mid_pubkey, mid_name, *test_issuer, *test_private_key,
                                 3, "critical,CA:FALSE", 0, 365);
-        Certificate leaf = issue(*leaf_pubkey, *test_subject, mid_name, mid_key,
+        Certificate leaf = issue(leaf_pubkey, *test_subject, mid_name, mid_key,
                                  4, "critical,CA:FALSE", 0, 365);
 
         auto free_stack = [](STACK_OF(X509)* sk) { sk_X509_free(sk); };
@@ -837,11 +875,9 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][s
         cert.set_issuer(*test_issuer);
         cert.set_pubkey(*test_public_key);
 
-        PrivateKey invalid_key; // Not properly initialized
-        REQUIRE_FALSE(invalid_key.has_public_key());
-        REQUIRE_FALSE(invalid_key.has_private_key());
-        REQUIRE_FALSE(invalid_key.can_sign());
-        REQUIRE_THROWS_AS(cert.sign(invalid_key), std::invalid_argument);
+        PrivateKey moved_from = *test_private_key;
+        PrivateKey other(std::move(moved_from));
+        REQUIRE_THROWS_AS(cert.sign(moved_from), std::invalid_argument);
     }
 
     SECTION("Sign with the default digest uses SHA-256") {
@@ -868,8 +904,6 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][s
         cert.set_subject(*test_subject);
         cert.set_issuer(*test_issuer);
 
-        REQUIRE(test_private_key->has_public_key());
-        REQUIRE(test_private_key->has_private_key());
         REQUIRE(test_private_key->can_sign());
         REQUIRE_NOTHROW(cert.sign(*test_private_key, Digest::TYPE_SHA1));
         REQUIRE_NOTHROW(cert.sign(*test_private_key, Digest::TYPE_SHA256));
@@ -877,47 +911,47 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][s
 }
 
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate signs with non-RSA keys", "[certificate][signing]") {
-    EVP_PKEY* keypair = nullptr;
+    std::optional<PrivateKey> generated;
     // Ed25519 and Ed448 hash internally, so the requested digest must be ignored for them.
     Digest::type_e digest = Digest::TYPE_SHA1;
     int expected_sig_nid = NID_undef;
 
     SECTION("ED25519") {
-        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519);
+        generated = PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519);
         expected_sig_nid = NID_ED25519;
     }
     SECTION("ED448") {
-        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED448);
+        generated = PrivateKey::generate_ed(traits::ED::KeyGroup::ED448);
         expected_sig_nid = NID_ED448;
     }
     SECTION("ED25519 ignores an explicit digest") {
-        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519);
+        generated = PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519);
         digest = Digest::TYPE_SHA512;
         expected_sig_nid = NID_ED25519;
     }
     #ifndef OPENSSL_NO_EC
     SECTION("EC still uses the requested digest") {
-        keypair = factory::generate_key_ec(traits::EC::KeyGroup::P256);
+        generated = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         digest = Digest::TYPE_SHA256;
         expected_sig_nid = NID_ecdsa_with_SHA256;
     }
     #endif
 
-    REQUIRE(keypair != nullptr);
-    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
-    std::unique_ptr<Key> public_key = private_key.pubkey();
+    REQUIRE(generated.has_value());
+    const PrivateKey& private_key = *generated;
+    PublicKey public_key = private_key.public_key();
 
     Certificate cert;
     cert.set_version(Certificate::Version::v3);
     cert.set_serial(12345);
     cert.set_valid_since(0);
     cert.set_valid_until(365);
-    cert.set_pubkey(*public_key);
+    cert.set_pubkey(public_key);
     cert.set_subject(*test_subject);
     cert.set_issuer(*test_subject);
 
     REQUIRE_NOTHROW(cert.sign(private_key, digest));
-    REQUIRE(cert.verify_signature(*public_key));
+    REQUIRE(cert.verify_signature(public_key));
     REQUIRE(X509_get_signature_nid(cert.handle()) == expected_sig_nid);
 }
 
@@ -942,7 +976,14 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Verification", "[certifica
         Certificate cert;
         cert.set_pubkey(*test_public_key);
 
-        REQUIRE(cert.matches_private_key(*test_public_key));
+        REQUIRE(cert.matches_private_key(*test_private_key));
+    }
+
+    SECTION("Signing and matching require a PrivateKey") {
+        static_assert(signs_with<Certificate, PrivateKey>);
+        static_assert(!signs_with<Certificate, PublicKey>);
+        static_assert(matches_with<Certificate, PrivateKey>);
+        static_assert(!matches_with<Certificate, PublicKey>);
     }
 
     #ifndef OPENSSL_NO_EC
@@ -950,7 +991,7 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Verification", "[certifica
         Certificate cert;
         cert.set_pubkey(*test_public_key);
 
-        PrivateKey ec_key(factory::generate_key_ec(traits::EC::KeyGroup::P256), ResourceOwnership::Transfer);
+        auto ec_key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         REQUIRE_NOTHROW(cert.matches_private_key(ec_key));
         REQUIRE_FALSE(cert.matches_private_key(ec_key));
     }
@@ -968,7 +1009,7 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Verification", "[certifica
         cert.sign(*test_private_key);
 
         // Create a different key for verification
-        Key different_key;
+        auto different_key = PrivateKey::generate_rsa(512).public_key();
         REQUIRE_FALSE(cert.verify_signature(different_key));
     }
 }
@@ -1057,7 +1098,7 @@ TEST_CASE_METHOD(CertificateTestFixture, "Complete Certificate Creation", "[cert
         REQUIRE(cert.version() == Certificate::Version::v3);
         REQUIRE(cert.serial() == 1);
         REQUIRE(cert.verify_signature(*test_public_key));
-        REQUIRE(cert.matches_private_key(*test_public_key));
+        REQUIRE(cert.matches_private_key(*test_private_key));
 
         auto subject = cert.subject();
         REQUIRE(subject.common_name() == "test.example.com");
@@ -1161,7 +1202,7 @@ TEST_CASE("Certificate accessors throw on a moved-from certificate", "[certifica
     REQUIRE_THROWS_AS(cert.print(), std::logic_error);
 
     // Setters and other operations already threw; keep them covered.
-    Key key;
+    auto key = PrivateKey::generate_ec();
     CertificateName name;
     REQUIRE_THROWS_AS(cert.set_version(Certificate::Version::v3), std::logic_error);
     REQUIRE_THROWS_AS(cert.set_valid_since(0), std::logic_error);
