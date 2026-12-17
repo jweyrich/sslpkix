@@ -3,10 +3,17 @@ project(libsslpkix VERSION 1.0.1 LANGUAGES C CXX)
 
 # Platform detection is handled by CMAKE_SYSTEM_NAME automatically
 
-# Set default build type to Debug if not specified
-if(NOT CMAKE_BUILD_TYPE)
-    set(CMAKE_BUILD_TYPE Debug)
+# Default to an optimised build with debug info, so that a plain configure
+# followed by an install does not ship an unoptimised library.
+if(NOT CMAKE_BUILD_TYPE AND NOT CMAKE_CONFIGURATION_TYPES)
+    set(CMAKE_BUILD_TYPE RelWithDebInfo CACHE STRING "Build type" FORCE)
+    set_property(CACHE CMAKE_BUILD_TYPE PROPERTY STRINGS
+        Debug Release RelWithDebInfo MinSizeRel)
 endif()
+
+# AddressSanitizer is opt-in. A library built with it needs the sanitizer
+# runtime at load time, so it must never be the default.
+option(SSLPKIX_ENABLE_ASAN "Build the library and tests with AddressSanitizer" OFF)
 
 # Standard installation directories
 include(GNUInstallDirs)
@@ -80,8 +87,8 @@ set(CMAKE_CXX_STANDARD 20)
 # Build type specific compile options - cross-platform
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
     # GCC and Clang flags
-    set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g3 -DDEBUG -fsanitize=address -fno-omit-frame-pointer")
-    set(CMAKE_C_FLAGS_DEBUG "-O0 -g3 -DDEBUG -fsanitize=address -fno-omit-frame-pointer")
+    set(CMAKE_CXX_FLAGS_DEBUG "-O0 -g3 -DDEBUG")
+    set(CMAKE_C_FLAGS_DEBUG "-O0 -g3 -DDEBUG")
     set(CMAKE_CXX_FLAGS_RELEASE "-O3 -DNDEBUG")
     set(CMAKE_C_FLAGS_RELEASE "-O3 -DNDEBUG")
     set(CMAKE_CXX_FLAGS_RELWITHDEBINFO "-O2 -g -DNDEBUG")
@@ -102,6 +109,15 @@ endif()
 
 # Common compile options - compiler-specific
 set(COMMON_COMPILE_OPTIONS)
+set(COMMON_LINK_OPTIONS)
+
+if(SSLPKIX_ENABLE_ASAN)
+    if(NOT CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        message(FATAL_ERROR "SSLPKIX_ENABLE_ASAN requires GCC or Clang")
+    endif()
+    list(APPEND COMMON_COMPILE_OPTIONS -fsanitize=address -fno-omit-frame-pointer)
+    list(APPEND COMMON_LINK_OPTIONS -fsanitize=address)
+endif()
 
 # GCC and Clang compatible options (includes MinGW)
 if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
@@ -198,8 +214,9 @@ target_compile_definitions(${LIBNAME}
         SSLPKIX_LIBRARY
 )
 
-# Compile options
+# Compile and link options
 target_compile_options(${LIBNAME} PRIVATE ${COMMON_COMPILE_OPTIONS})
+target_link_options(${LIBNAME} PRIVATE ${COMMON_LINK_OPTIONS})
 
 # Link libraries
 target_link_libraries(${LIBNAME}
@@ -213,22 +230,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
     set_target_properties(${LIBNAME} PROPERTIES
         LINK_FLAGS "-Wl,-soname,${LIBNAME}.so.${PROJECT_VERSION_MAJOR}"
     )
-    # Add AddressSanitizer linker flags for debug builds
-    if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        set_target_properties(${LIBNAME} PROPERTIES
-            LINK_FLAGS "${CMAKE_LINK_FLAGS} -fsanitize=address"
-        )
-    endif()
 elseif(APPLE)
     set_target_properties(${LIBNAME} PROPERTIES
         LINK_FLAGS "-headerpad_max_install_names -flat_namespace"
     )
-    # Add AddressSanitizer linker flags for debug builds on macOS
-    if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        set_target_properties(${LIBNAME} PROPERTIES
-            LINK_FLAGS "${CMAKE_LINK_FLAGS} -fsanitize=address"
-        )
-    endif()
 elseif(WIN32)
     if(MINGW)
         # MinGW-specific linker flags
@@ -256,20 +261,14 @@ if(TEST_SOURCES)
             ${OPENSSL_INCLUDE_DIR}
     )
 
-    # Test compile options - compiler-specific
+    # Test compile and link options - compiler-specific
     target_compile_options(${TESTNAME} PRIVATE ${COMMON_COMPILE_OPTIONS})
+    target_link_options(${TESTNAME} PRIVATE ${COMMON_LINK_OPTIONS})
 
     # Add -rdynamic only for GCC/Clang on Unix-like systems (excluding macOS)
     if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND UNIX AND NOT APPLE AND NOT WIN32)
         target_compile_options(${TESTNAME} PRIVATE -rdynamic)
         target_link_libraries(${TESTNAME} PRIVATE ${CMAKE_DL_LIBS})
-    endif()
-
-    # Add AddressSanitizer linker flags for debug builds
-    if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
-        set_target_properties(${TESTNAME} PROPERTIES
-            LINK_FLAGS "${CMAKE_LINK_FLAGS} -fsanitize=address"
-        )
     endif()
 
     # Test compile definitions
@@ -437,7 +436,7 @@ if(TEST_SOURCES)
     endif()
 
     # Custom target to run tests (matching original Makefile behavior)
-    if(CMAKE_BUILD_TYPE STREQUAL "Debug" AND UNIX AND NOT APPLE AND NOT WIN32)
+    if(SSLPKIX_ENABLE_ASAN AND UNIX AND NOT APPLE AND NOT WIN32)
         # Configure LeakSanitizer on Unix-like systems (excluding macOS)
         add_custom_target(test-run
             COMMAND ${CMAKE_COMMAND} -E env "ASAN_OPTIONS=detect_leaks=1:fast_unwind_on_malloc=0:verbosity=2:malloc_context_size=30"
@@ -471,6 +470,7 @@ if(MINGW)
 endif()
 message(STATUS "  Version: ${PROJECT_VERSION}")
 message(STATUS "  Build type: ${CMAKE_BUILD_TYPE}")
+message(STATUS "  AddressSanitizer: ${SSLPKIX_ENABLE_ASAN}")
 message(STATUS "  Install prefix: ${CMAKE_INSTALL_PREFIX}")
 message(STATUS "  OpenSSL found: ${OPENSSL_FOUND}")
 if(OPENSSL_FOUND)
