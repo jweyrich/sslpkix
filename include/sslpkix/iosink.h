@@ -7,6 +7,7 @@
 #include <memory> // For std::unique_ptr
 #include <functional>
 #include <openssl/bio.h>
+#include <openssl/err.h> // For ERR_clear_error
 
 namespace sslpkix {
 
@@ -78,6 +79,7 @@ public:
     FileSink() = default;
 
     virtual void open(const std::string& filename, const std::string& mode) {
+        ERR_clear_error();
         BIO* bio = BIO_new_file(filename.c_str(), mode.c_str());
         if (!bio) {
             throw error::iosink::RuntimeError("Failed to open file: " + filename);
@@ -96,6 +98,8 @@ public:
         if (!is_open()) {
             throw error::iosink::RuntimeError("Cannot read from closed file: " + source());
         }
+
+        ERR_clear_error();
 
         BIO* bio = handle();
         std::string result;
@@ -132,6 +136,7 @@ public:
             throw error::iosink::LogicError("Cannot seek on closed file: " + source());
         }
 
+        ERR_clear_error();
         int ret = BIO_seek(handle(), offset);
         if (ret == -1) {
             throw error::iosink::RuntimeError("Failed to seek to file offset " + std::to_string(offset) + " on " + source());
@@ -143,6 +148,7 @@ public:
             throw error::iosink::LogicError("Cannot tell on closed file: " + source());
         }
 
+        ERR_clear_error();
         int ret = BIO_tell(handle());
         if (ret == -1) {
             throw error::iosink::RuntimeError("Failed to tell on file: " + source());
@@ -175,6 +181,7 @@ public:
             }
         }
 
+        ERR_clear_error();
         // BIO_new_mem_buf expects non-const void*, but it's used read-only
         BIO* bio = BIO_new_mem_buf(buffer, actual_size);
         if (!bio) {
@@ -187,6 +194,7 @@ public:
     }
 
     virtual void open_rw() {
+        ERR_clear_error();
         BIO* bio = BIO_new(BIO_s_mem());
         if (!bio) {
             throw error::iosink::BadAllocError("Failed to create read-write memory BIO on " + source());

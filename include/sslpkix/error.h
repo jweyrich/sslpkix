@@ -6,7 +6,11 @@ namespace sslpkix {
 
 namespace error {
 
-std::string get_error_string(void) noexcept;
+/**
+ * @brief Removes every error from the calling thread's OpenSSL error queue and returns them as text.
+ * @throws `std::bad_alloc` if the text cannot be allocated.
+ */
+std::string get_error_string(void);
 void print_errors(FILE* file) noexcept;
 
 } // namespace error

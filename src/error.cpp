@@ -6,7 +6,7 @@ namespace sslpkix {
 
 namespace error {
 
-std::string get_error_string(void) noexcept {
+std::string get_error_string(void) {
     std::string result;
     unsigned long err;
     char buf[256];

@@ -15,6 +15,7 @@
 #include <openssl/pem.h>
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
+#include <cstring>
 #include <filesystem>
 #include <memory> // For std::unique_ptr
 #include <optional>
@@ -532,6 +533,25 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Public Key", "[certificate
         REQUIRE(ERR_peek_error() == 0);
     }
 
+    SECTION("An undecodable public key keeps the decoder's errors as the reason") {
+        // A SubjectPublicKeyInfo whose algorithm no decoder supports: it encodes, but does not decode.
+        Certificate cert;
+        auto* bits = static_cast<unsigned char*>(OPENSSL_malloc(4));
+        REQUIRE(bits != nullptr);
+        std::memset(bits, 1, 4);
+        REQUIRE(X509_PUBKEY_set0_param(X509_get_X509_PUBKEY(cert.handle()), OBJ_nid2obj(NID_commonName),
+                                       V_ASN1_UNDEF, nullptr, bits, 4) == 1);
+
+        std::string reason;
+        try {
+            cert.pubkey();
+        } catch (const error::cert::RuntimeError& e) {
+            reason = e.reason();
+        }
+        REQUIRE_FALSE(reason.empty());
+        REQUIRE(ERR_peek_error() == 0);
+    }
+
     SECTION("Get public key from certificate without key") {
         Certificate cert;
         // A new certificate doesn't have a public key set
@@ -765,6 +785,19 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][v
         CertificateVerifier verifier;
         REQUIRE(verifier.store().add_trusted_cert(root));
         REQUIRE_THROWS_AS(verifier.verify(root, 0, 9999), std::invalid_argument);
+    }
+
+    SECTION("An unknown purpose keeps OpenSSL's error as the reason") {
+        CertificateVerifier verifier;
+        REQUIRE(verifier.store().add_trusted_cert(root));
+        std::string reason;
+        try {
+            verifier.verify(root, 0, 9999);
+        } catch (const error::cert_verifier::InvalidArgumentError& e) {
+            reason = e.reason();
+        }
+        REQUIRE_FALSE(reason.empty());
+        REQUIRE(ERR_peek_error() == 0);
     }
 
     SECTION("Throws for a certificate with a null handle") {

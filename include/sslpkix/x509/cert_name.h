@@ -8,6 +8,7 @@
 #include <cstring> // For std::memcpy
 #include <openssl/x509.h> // For X509_NAME
 #include <openssl/bio.h> // For BIO
+#include <openssl/err.h> // For ERR_clear_error
 
 namespace sslpkix {
 
@@ -92,6 +93,7 @@ private:
 public:
     // Constructors
     CertificateName() {
+        ERR_clear_error();
         auto* new_handle = X509_NAME_new();
         if (!new_handle) {
             throw error::cert_name::BadAllocError("Failed to create new certificate name");
@@ -111,6 +113,7 @@ public:
         if (!name) {
             throw error::cert_name::InvalidArgumentError("Certificate name handle cannot be null");
         }
+        ERR_clear_error();
         auto* duplicated = X509_NAME_dup(name);
         if (!duplicated) {
             throw error::cert_name::BadAllocError("Failed to duplicate certificate name");
@@ -120,6 +123,7 @@ public:
 
     // Copy constructor - deep copy
     CertificateName(const CertificateName& other) {
+        ERR_clear_error();
         if (other.handle_) {
             auto* duplicated = X509_NAME_dup(other.handle_.get());
             if (!duplicated) {
@@ -183,6 +187,7 @@ public:
             throw error::cert_name::InvalidArgumentError("Empty string is not allowed for certificate name entry (nid=" + std::to_string(nid) + ")");
         }
 
+        ERR_clear_error();
         const int result = X509_NAME_add_entry_by_NID(
             name,
             nid,
@@ -203,6 +208,7 @@ public:
      *         because the value is not valid UTF-8 or does not fit the field's string type.
      */
     void add_entry_by_txt(const std::string& field, const std::string& value) {
+        ERR_clear_error();
         const int result = X509_NAME_add_entry_by_txt(
             checked(),
             field.c_str(),
@@ -264,6 +270,7 @@ public:
      * @throws `error::cert_name::RuntimeError` if the value cannot be converted to UTF-8.
      */
     std::string get_entry_value(int nid) const {
+        ERR_clear_error();
         unsigned char* utf8 = nullptr;
         const int length = entry_value_to_utf8(nid, &utf8);
         if (length == entry_not_found) {
@@ -326,6 +333,7 @@ public:
         }
 
         // With a null buffer, OpenSSL allocates one large enough for the whole name.
+        ERR_clear_error();
         char* result = X509_NAME_oneline(handle_.get(), nullptr, 0);
         if (!result) {
             throw error::cert_name::RuntimeError("Failed to format certificate name");
@@ -392,6 +400,7 @@ public:
             return false;
         }
         // Both valid - compare
+        ERR_clear_error();
         int result = X509_NAME_cmp(lhs.handle_.get(), rhs.handle_.get());
 
 #if OPENSSL_VERSION_NUMBER < 0x30100000L
@@ -451,6 +460,7 @@ public:
         if (!lhs.handle_) return true;
         if (!rhs.handle_) return false;
 
+        ERR_clear_error();
         int result = X509_NAME_cmp(lhs.handle_.get(), rhs.handle_.get());
 
 #if OPENSSL_VERSION_NUMBER < 0x30100000L
