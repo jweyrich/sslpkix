@@ -478,6 +478,47 @@ TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName hash functionality
 		REQUIRE(name_map.size() == 2);
 		REQUIRE(name_map[name2] == "first"); // Same content as name1
 	}
+
+	SECTION("Names that compare equal have equal hashes") {
+		// X509_NAME_cmp compares the canonical encoding, which folds case and
+		// collapses whitespace, so these names are equal.
+		CertificateName lower;
+		CertificateName upper;
+		CertificateName spaced;
+		REQUIRE_NOTHROW(lower.set_common_name("example"));
+		REQUIRE_NOTHROW(upper.set_common_name("Example"));
+		REQUIRE_NOTHROW(spaced.set_common_name("  example "));
+		REQUIRE(lower == upper);
+		REQUIRE(lower == spaced);
+
+		CertificateNameHash hasher;
+		REQUIRE(hasher(lower) == hasher(upper));
+		REQUIRE(hasher(lower) == hasher(spaced));
+		REQUIRE(std::hash<CertificateName>{}(lower) == std::hash<CertificateName>{}(upper));
+
+		std::unordered_set<CertificateName> name_set{upper};
+		REQUIRE(name_set.count(lower) == 1);
+		REQUIRE(name_set.count(spaced) == 1);
+		name_set.insert(lower);
+		name_set.insert(spaced);
+		REQUIRE(name_set.size() == 1);
+	}
+
+	SECTION("Hash of a null-handle name") {
+		CertificateName null_name(nullptr, ResourceOwnership::Transfer);
+		REQUIRE(CertificateNameHash{}(null_name) == 0);
+	}
+}
+
+TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName to_string does not truncate", "[CertificateName][string]") {
+	CertificateName name;
+	const std::string long_value(60, 'a');
+	for (int i = 0; i < 12; ++i) {
+		REQUIRE_NOTHROW(name.set_organizational_unit(long_value + std::to_string(i)));
+	}
+	const std::string str = name.to_string();
+	REQUIRE(str.size() > 512);
+	REQUIRE(str.find(long_value + "11") != std::string::npos);
 }
 
 TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName error handling", "[CertificateName][errors]") {
