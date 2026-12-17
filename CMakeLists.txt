@@ -263,8 +263,12 @@ if(TEST_SOURCES)
         target_link_libraries(${TESTNAME} PRIVATE ${CMAKE_DL_LIBS})
     endif()
 
-    # Test compile definitions
-    target_compile_definitions(${TESTNAME} PRIVATE DEBUG)
+    # Test compile definitions. SSLPKIX_TEST_DATA_DIR locates the fixtures in
+    # test/data, whatever directory the tests run from.
+    target_compile_definitions(${TESTNAME} PRIVATE
+        DEBUG
+        SSLPKIX_TEST_DATA_DIR="${CMAKE_CURRENT_SOURCE_DIR}/${TEST_DIR}/data"
+    )
 
     # Link test with library and Catch2. The library target provides the
     # include paths and OpenSSL::Crypto.

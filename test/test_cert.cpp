@@ -15,9 +15,11 @@
 #include <openssl/pem.h>
 #include <openssl/ssl.h>
 #include <openssl/x509.h>
+#include <filesystem>
 #include <memory> // For std::unique_ptr
 #include <optional>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using namespace sslpkix;
@@ -1133,6 +1135,83 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Save", "[certificate][save
         expected.open_rw();
         REQUIRE(PEM_write_bio_X509(expected.handle(), cert.handle()) == 1);
         REQUIRE(saved == expected.read_all());
+    }
+}
+
+TEST_CASE_METHOD(CertificateTestFixture, "Certificate Load", "[certificate][load]") {
+    Certificate cert;
+    cert.set_version(Certificate::Version::v3);
+    set_128bit_serial(cert);
+    cert.set_valid_since(0);
+    cert.set_valid_until(365);
+    cert.set_subject(*test_subject);
+    cert.set_issuer(*test_issuer);
+    cert.set_pubkey(*test_public_key);
+    cert.sign(*test_private_key);
+
+    SECTION("A saved certificate loads back unchanged") {
+        MemorySink sink;
+        sink.open_rw();
+        cert.save(sink);
+
+        Certificate loaded;
+        REQUIRE_NOTHROW(loaded.load(sink));
+        REQUIRE(to_der(loaded) == to_der(cert));
+        REQUIRE(loaded.serial_hex() == cert.serial_hex());
+        REQUIRE(loaded.subject() == *test_subject);
+        REQUIRE(loaded.issuer() == *test_issuer);
+        REQUIRE(loaded.verify_signature(*test_public_key));
+    }
+
+    SECTION("load replaces the certificate it is called on") {
+        MemorySink sink;
+        sink.open_rw();
+        cert.save(sink);
+
+        Certificate loaded;
+        loaded.set_serial(42);
+        loaded.load(sink);
+        REQUIRE(loaded.serial_hex() == cert.serial_hex());
+    }
+
+    SECTION("A saved certificate loads back from a file") {
+        const std::string path =
+            (std::filesystem::temp_directory_path() / "sslpkix_test_cert_load.pem").string();
+        {
+            FileSink out;
+            out.open(path, "w");
+            cert.save(out);
+        }
+
+        FileSink in;
+        in.open(path, "r");
+        Certificate loaded;
+        REQUIRE_NOTHROW(loaded.load(in));
+        in.close();
+        std::filesystem::remove(path);
+
+        REQUIRE(to_der(loaded) == to_der(cert));
+    }
+
+    SECTION("Loading from a closed sink throws") {
+        MemorySink sink;
+        Certificate loaded;
+        REQUIRE_THROWS_AS(loaded.load(sink), error::cert::InvalidArgumentError);
+    }
+
+    SECTION("Loading data that is not a PEM certificate throws") {
+        const std::string garbage = "-----BEGIN CERTIFICATE-----\nnot base64\n-----END CERTIFICATE-----\n";
+        MemorySink sink;
+        sink.open_ro(garbage.c_str());
+        Certificate loaded;
+        REQUIRE_THROWS_AS(loaded.load(sink), error::cert::RuntimeError);
+    }
+
+    SECTION("Loading an empty sink throws") {
+        MemorySink sink;
+        sink.open_rw();
+        Certificate loaded;
+        REQUIRE_THROWS_AS(loaded.load(sink), error::cert::RuntimeError);
     }
 }
 

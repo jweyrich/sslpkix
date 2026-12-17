@@ -2,6 +2,9 @@
 
 #include "sslpkix/sslpkix.h"
 
+#include <openssl/obj_mac.h>
+#include <openssl/x509.h>
+
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -28,7 +31,8 @@ protected:
 	TestObjects make_test_objects(bool is_self_signed = false) {
 		auto issuer = create_issuer();
 		auto subject = is_self_signed ? create_issuer() : create_subject();
-		auto private_key = std::make_unique<sslpkix::PrivateKey>(sslpkix::PrivateKey::generate_rsa(512));
+		// Use the library defaults, as an application would: a 2048-bit key, signed with SHA-256.
+		auto private_key = std::make_unique<sslpkix::PrivateKey>(sslpkix::PrivateKey::generate_rsa());
 		auto public_key = std::make_unique<sslpkix::PublicKey>(private_key->public_key());
 		auto cert = create_certificate(*subject, *issuer, *public_key);
 		sign_certificate(*cert, *private_key);
@@ -101,6 +105,10 @@ TEST_CASE_METHOD(TestFixture, "Certificate creation", "[certificate][creation]")
 	REQUIRE(test.cert->verify_signature(*test.public_key));
 	REQUIRE(test.cert->subject() == *test.subject);
 	REQUIRE(test.cert->issuer() == *test.issuer);
+
+	// The library defaults give a 2048-bit key and a SHA-256 signature.
+	REQUIRE(test.private_key->bit_length() == 2048);
+	REQUIRE(X509_get_signature_nid(test.cert->handle()) == NID_sha256WithRSAEncryption);
 
 	// Test copy constructor
 	sslpkix::Certificate certCopy1(*test.cert);
