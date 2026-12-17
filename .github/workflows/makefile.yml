@@ -150,6 +150,16 @@ jobs:
       working-directory: ${{ github.workspace }}/build
       run: cmake --install . --config ${{ env.BUILD_TYPE }}
 
+    - name: Build and run a consumer against the install tree
+      if: runner.os != 'Windows' || matrix.compiler == 'mingw'
+      working-directory: ${{ github.workspace }}
+      run: |
+        cmake -S ci/consumer -B build-consumer \
+          -DCMAKE_BUILD_TYPE=${{ env.BUILD_TYPE }} \
+          -DCMAKE_PREFIX_PATH=${{ github.workspace }}/install
+        cmake --build build-consumer --config ${{ env.BUILD_TYPE }}
+        ./build-consumer/consumer
+
     - name: Create package name
       id: package
       run: |

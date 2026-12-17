@@ -204,8 +204,6 @@ target_include_directories(${LIBNAME}
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
-    PRIVATE
-        ${OPENSSL_INCLUDE_DIR}
 )
 
 # Compile definitions
@@ -218,10 +216,11 @@ target_compile_definitions(${LIBNAME}
 target_compile_options(${LIBNAME} PRIVATE ${COMMON_COMPILE_OPTIONS})
 target_link_options(${LIBNAME} PRIVATE ${COMMON_LINK_OPTIONS})
 
-# Link libraries
+# Link libraries. OpenSSL is PUBLIC because the public headers include
+# <openssl/*.h> and call libcrypto inline, so every consumer needs its include
+# path and must link libcrypto itself. Nothing uses libssl.
 target_link_libraries(${LIBNAME}
-    PRIVATE
-        OpenSSL::SSL
+    PUBLIC
         OpenSSL::Crypto
 )
 
@@ -254,13 +253,6 @@ endif()
 if(TEST_SOURCES)
     add_executable(${TESTNAME} ${TEST_SOURCES})
 
-    # Test include directories - using Catch2 target instead of manual paths
-    target_include_directories(${TESTNAME}
-        PRIVATE
-            ${CMAKE_CURRENT_SOURCE_DIR}/include
-            ${OPENSSL_INCLUDE_DIR}
-    )
-
     # Test compile and link options - compiler-specific
     target_compile_options(${TESTNAME} PRIVATE ${COMMON_COMPILE_OPTIONS})
     target_link_options(${TESTNAME} PRIVATE ${COMMON_LINK_OPTIONS})
@@ -274,13 +266,12 @@ if(TEST_SOURCES)
     # Test compile definitions
     target_compile_definitions(${TESTNAME} PRIVATE DEBUG)
 
-    # Link test with library and Catch2
+    # Link test with library and Catch2. The library target provides the
+    # include paths and OpenSSL::Crypto.
     target_link_libraries(${TESTNAME}
         PRIVATE
             ${LIBNAME}
             Catch2::Catch2WithMain  # Catch2 v3 provides main automatically
-            OpenSSL::SSL
-            OpenSSL::Crypto
     )
 
     # Add dependency to ensure library is built first
@@ -346,65 +337,38 @@ if(EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/include)
     )
 endif()
 
-# Create and install package config (optional)
+# Create and install the package config
 include(CMakePackageConfigHelpers)
 
-# Only create package config if template exists
-if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/cmake/${LIBNAME}Config.cmake.in")
-    configure_package_config_file(
-        "${CMAKE_CURRENT_SOURCE_DIR}/cmake/${LIBNAME}Config.cmake.in"
-        "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}Config.cmake"
-        INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
-        NO_SET_AND_CHECK_MACRO
-        NO_CHECK_REQUIRED_COMPONENTS_MACRO
-    )
+# Recorded in the package config, so that consumers find the same OpenSSL.
+get_filename_component(SSLPKIX_OPENSSL_ROOT "${OPENSSL_INCLUDE_DIR}" DIRECTORY)
+string(REGEX MATCH "^[0-9]+" SSLPKIX_OPENSSL_VERSION_MAJOR "${OPENSSL_VERSION}")
 
-    write_basic_package_version_file(
-        "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}ConfigVersion.cmake"
-        VERSION ${PROJECT_VERSION}
-        COMPATIBILITY SameMajorVersion
-    )
+configure_package_config_file(
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/${LIBNAME}Config.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}Config.cmake"
+    INSTALL_DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
+    NO_SET_AND_CHECK_MACRO
+    NO_CHECK_REQUIRED_COMPONENTS_MACRO
+)
 
-    install(FILES
-        "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}Config.cmake"
-        "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}ConfigVersion.cmake"
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
-    )
+write_basic_package_version_file(
+    "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}ConfigVersion.cmake"
+    VERSION ${PROJECT_VERSION}
+    COMPATIBILITY SameMajorVersion
+)
 
-    install(EXPORT ${LIBNAME}Targets
-        FILE ${LIBNAME}Targets.cmake
-        NAMESPACE ${LIBNAME}::
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
-    )
-else()
-    # Create a simple package config file
-    write_basic_package_version_file(
-        "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}ConfigVersion.cmake"
-        VERSION ${PROJECT_VERSION}
-        COMPATIBILITY SameMajorVersion
-    )
+install(FILES
+    "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}Config.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}ConfigVersion.cmake"
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
+)
 
-    # Generate a basic config file
-    file(WRITE "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}Config.cmake"
-"# ${LIBNAME} package config
-include(CMakeFindDependencyMacro)
-find_dependency(OpenSSL REQUIRED)
-
-include(\"\${CMAKE_CURRENT_LIST_DIR}/${LIBNAME}Targets.cmake\")
-")
-
-    install(FILES
-        "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}Config.cmake"
-        "${CMAKE_CURRENT_BINARY_DIR}/${LIBNAME}ConfigVersion.cmake"
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
-    )
-
-    install(EXPORT ${LIBNAME}Targets
-        FILE ${LIBNAME}Targets.cmake
-        NAMESPACE ${LIBNAME}::
-        DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
-    )
-endif()
+install(EXPORT ${LIBNAME}Targets
+    FILE ${LIBNAME}Targets.cmake
+    NAMESPACE ${LIBNAME}::
+    DESTINATION ${CMAKE_INSTALL_LIBDIR}/cmake/${LIBNAME}
+)
 
 # Custom targets for compatibility with original Makefile
 
