@@ -1,4 +1,5 @@
 #include "sslpkix/sslpkix.h"
+#include <cstdint>
 #include <iostream>
 #include <mutex>
 #include <openssl/err.h>

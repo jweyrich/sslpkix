@@ -543,12 +543,15 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Public Key", "[certificate
                                        V_ASN1_UNDEF, nullptr, bits, 4) == 1);
 
         std::string reason;
+        std::size_t error_count = 0;
         try {
             cert.pubkey();
         } catch (const error::cert::RuntimeError& e) {
             reason = e.reason();
+            error_count = e.errors().size();
         }
         REQUIRE_FALSE(reason.empty());
+        REQUIRE(error_count > 0);
         REQUIRE(ERR_peek_error() == 0);
     }
 
@@ -791,12 +794,15 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][v
         CertificateVerifier verifier;
         REQUIRE(verifier.store().add_trusted_cert(root));
         std::string reason;
+        std::size_t error_count = 0;
         try {
             verifier.verify(root, 0, 9999);
         } catch (const error::cert_verifier::InvalidArgumentError& e) {
             reason = e.reason();
+            error_count = e.errors().size();
         }
         REQUIRE_FALSE(reason.empty());
+        REQUIRE(error_count > 0);
         REQUIRE(ERR_peek_error() == 0);
     }
 
