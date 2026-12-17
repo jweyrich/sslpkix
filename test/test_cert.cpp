@@ -696,12 +696,17 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][v
     }
 
     SECTION("Applies the verification flags") {
+        // Check a leaf, not the root: OpenSSL 3.5 and later skip the revocation
+        // check for a self-signed trust anchor.
+        Certificate root_issued = make_cert(5, leaf_key, *test_subject, *test_issuer,
+                                            *test_private_key, "critical,CA:FALSE");
+
         CertificateVerifier verifier;
         REQUIRE(verifier.store().add_trusted_cert(root));
-        REQUIRE(verifier.verify(root));
+        REQUIRE(verifier.verify(root_issued));
 
         // No CRL is available, so CRL checking must fail.
-        REQUIRE_FALSE(verifier.verify(root, X509_V_FLAG_CRL_CHECK));
+        REQUIRE_FALSE(verifier.verify(root_issued, X509_V_FLAG_CRL_CHECK));
         REQUIRE(verifier.last_error() == X509_V_ERR_UNABLE_TO_GET_CRL);
     }
 
