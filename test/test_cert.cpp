@@ -631,6 +631,112 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Extensions From Issuer", "
     }
 }
 
+TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][verifier]") {
+    // Build a certificate for `key`, signed by `signer_key` and issued by `issuer` (or self-issued).
+    auto make_cert = [&](long serial, const PrivateKey& key, const CertificateName& subject,
+                         const CertificateName& issuer_name, const PrivateKey& signer_key,
+                         const char* basic_constraints) {
+        auto pubkey = key.pubkey();
+        Certificate cert;
+        cert.set_version(Certificate::Version::v3);
+        cert.set_serial(serial);
+        cert.set_valid_since(0);
+        cert.set_valid_until(365);
+        cert.set_pubkey(*pubkey);
+        cert.set_subject(subject);
+        cert.set_issuer(issuer_name);
+        cert.add_extension(NID_basic_constraints, basic_constraints);
+        cert.sign(signer_key);
+        return cert;
+    };
+
+    CertificateName intermediate_name;
+    intermediate_name.add_entry("CN", "Test Intermediate CA");
+
+    PrivateKey intermediate_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+    PrivateKey leaf_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+
+    Certificate root = make_cert(1, *test_private_key, *test_issuer, *test_issuer,
+                                 *test_private_key, "critical,CA:TRUE");
+    Certificate intermediate = make_cert(2, intermediate_key, intermediate_name, *test_issuer,
+                                         *test_private_key, "critical,CA:TRUE");
+    Certificate leaf = make_cert(3, leaf_key, *test_subject, intermediate_name,
+                                 intermediate_key, "critical,CA:FALSE");
+
+    SECTION("Returns false for an untrusted certificate") {
+        CertificateVerifier verifier;
+        REQUIRE_FALSE(verifier.verify(root));
+        REQUIRE(verifier.last_error() == X509_V_ERR_DEPTH_ZERO_SELF_SIGNED_CERT);
+    }
+
+    SECTION("Returns true and clears the error for a trusted certificate") {
+        CertificateVerifier verifier;
+        REQUIRE(verifier.store().add_trusted_cert(root));
+        REQUIRE(verifier.verify(root));
+        REQUIRE(verifier.last_error() == X509_V_OK);
+    }
+
+    SECTION("Verifies a leaf through an untrusted intermediate") {
+        CertificateVerifier verifier;
+        REQUIRE(verifier.store().add_trusted_cert(root));
+
+        // Without the intermediate, the chain cannot be built.
+        REQUIRE_FALSE(verifier.verify(leaf));
+        REQUIRE(verifier.last_error() == X509_V_ERR_UNABLE_TO_GET_ISSUER_CERT_LOCALLY);
+
+        STACK_OF(X509)* untrusted = sk_X509_new_null();
+        REQUIRE(untrusted != nullptr);
+        REQUIRE(sk_X509_push(untrusted, intermediate.handle()) > 0);
+        const bool verified = verifier.verify(leaf, 0, -1, untrusted);
+        const int error = verifier.last_error();
+        sk_X509_free(untrusted); // The stack does not own the certificate.
+
+        REQUIRE(verified);
+        REQUIRE(error == X509_V_OK);
+    }
+
+    SECTION("Applies the verification flags") {
+        // Check a leaf, not the root: OpenSSL 3.5 and later skip the revocation
+        // check for a self-signed trust anchor.
+        Certificate root_issued = make_cert(5, leaf_key, *test_subject, *test_issuer,
+                                            *test_private_key, "critical,CA:FALSE");
+
+        CertificateVerifier verifier;
+        REQUIRE(verifier.store().add_trusted_cert(root));
+        REQUIRE(verifier.verify(root_issued));
+
+        // No CRL is available, so CRL checking must fail.
+        REQUIRE_FALSE(verifier.verify(root_issued, X509_V_FLAG_CRL_CHECK));
+        REQUIRE(verifier.last_error() == X509_V_ERR_UNABLE_TO_GET_CRL);
+    }
+
+    SECTION("Applies the purpose") {
+        Certificate client_only = make_cert(4, leaf_key, *test_subject, *test_issuer,
+                                            *test_private_key, "critical,CA:FALSE");
+        client_only.add_extension(NID_ext_key_usage, "clientAuth");
+        client_only.sign(*test_private_key);
+
+        CertificateVerifier verifier;
+        REQUIRE(verifier.store().add_trusted_cert(root));
+        REQUIRE(verifier.verify(client_only, 0, X509_PURPOSE_SSL_CLIENT));
+        REQUIRE_FALSE(verifier.verify(client_only, 0, X509_PURPOSE_SSL_SERVER));
+        REQUIRE(verifier.last_error() == X509_V_ERR_INVALID_PURPOSE);
+    }
+
+    SECTION("Throws for an unknown purpose") {
+        CertificateVerifier verifier;
+        REQUIRE(verifier.store().add_trusted_cert(root));
+        REQUIRE_THROWS_AS(verifier.verify(root, 0, 9999), std::invalid_argument);
+    }
+
+    SECTION("Throws for a certificate with a null handle") {
+        Certificate moved_from;
+        Certificate other(std::move(moved_from)); // leaves `moved_from` with a null handle
+        CertificateVerifier verifier;
+        REQUIRE_THROWS_AS(verifier.verify(moved_from), std::invalid_argument);
+    }
+}
+
 // Signing Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][signing]") {
 
