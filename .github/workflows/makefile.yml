@@ -148,6 +148,36 @@ jobs:
       working-directory: ${{ github.workspace }}/build
       run: cmake --build . --config ${{ env.BUILD_TYPE }} --parallel
 
+    # A clean ASan run prints nothing, so show that the sanitizer is in the
+    # binaries and that it reports errors on this runner.
+    - name: Check that AddressSanitizer is active
+      if: matrix.sanitizer == 'asan'
+      working-directory: ${{ github.workspace }}/build
+      run: |
+        echo "::group::ASan runtime linked into the library and the tests"
+        ldd libsslpkix.so | grep libasan
+        ldd build/run_tests | grep libasan
+        echo "::endgroup::"
+
+        echo "::group::ASan starts with the test binary"
+        ASAN_OPTIONS=verbosity=1 ./build/run_tests --list-tests > asan-start.log 2>&1
+        grep AddressSanitizer asan-start.log
+        echo "::endgroup::"
+
+        echo "::group::ASan and LeakSanitizer report errors"
+        printf '#include <stdlib.h>\nint main(void) { char* volatile p = malloc(8); p[8] = 1; free(p); return 0; }\n' > overflow.c
+        printf '#include <stdlib.h>\nvoid* volatile p;\nint main(void) { p = malloc(32); p = 0; return 0; }\n' > leak.c
+        for canary in overflow leak; do
+          "$CC" -g -fsanitize=address -fno-omit-frame-pointer "$canary.c" -o "$canary"
+          if ASAN_OPTIONS=detect_leaks=1 "./$canary" > "$canary.log" 2>&1; then
+            echo "::error::The $canary canary was not detected"
+            cat "$canary.log"
+            exit 1
+          fi
+          grep -E "ERROR: (AddressSanitizer|LeakSanitizer)" "$canary.log"
+        done
+        echo "::endgroup::"
+
     - name: Run tests
       working-directory: ${{ github.workspace }}/build
       env:
