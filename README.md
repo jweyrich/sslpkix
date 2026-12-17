@@ -11,10 +11,14 @@ OpenSSL 3.0.0 or newer.
 Configure and build everything (library + tests):
 
 ```bash
-# Configure it (will automatically download Catch2)
+# Configure it (will automatically download Catch2).
+# The default build type is RelWithDebInfo.
 cmake -B build -S .
 # Alternatively, configure it for debugging
 cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug
+# Or for debugging with AddressSanitizer (GCC or Clang only).
+# Do not install this build: the library then needs the ASan runtime.
+cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DSSLPKIX_ENABLE_ASAN=ON
 
 # Build library and tests
 cmake --build build
