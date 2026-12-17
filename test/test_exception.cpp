@@ -11,6 +11,7 @@
 #include <string>
 #include <type_traits>
 #include <utility>
+#include <vector>
 
 using namespace sslpkix;
 
@@ -146,6 +147,76 @@ TEST_CASE("Exceptions and the OpenSSL error queue", "[exception]") {
         const std::string cert_reason = reason_of([&] { cert.load(cert_sink); });
         REQUIRE_FALSE(cert_reason.empty());
         REQUIRE(cert_reason.find(unrelated) == std::string::npos);
+    }
+
+    ERR_clear_error();
+}
+
+TEST_CASE("Exceptions keep the detail of each OpenSSL error", "[exception]") {
+    ERR_clear_error();
+
+    SECTION("errors() keeps each error's code, origin and detail") {
+        ERR_raise_data(ERR_LIB_USER, 42, "unrelated error");
+        const unsigned long code = ERR_peek_last_error();
+        const exception::RuntimeError e("Failed");
+
+        REQUIRE(e.errors().size() == 1);
+        const auto& error = e.errors().front();
+        REQUIRE(error.code == code);
+        REQUIRE(ERR_GET_LIB(error.code) == ERR_LIB_USER);
+        REQUIRE(ERR_GET_REASON(error.code) == 42);
+        REQUIRE(error.data == "unrelated error");
+        REQUIRE(error.line > 0);
+        REQUIRE(error.file.find("test_exception.cpp") != std::string::npos);
+
+        char text[256];
+        ERR_error_string_n(code, text, sizeof(text));
+        REQUIRE(error.text == std::string(text) + ":unrelated error");
+        REQUIRE(e.reason() == error.text);
+
+        const exception::RuntimeError copy = e;
+        REQUIRE(copy.errors().size() == 1);
+        REQUIRE(copy.errors().front().code == code);
+    }
+
+    SECTION("The reason joins several errors with \"; \", oldest first") {
+        ERR_raise_data(ERR_LIB_USER, 1, "first");
+        ERR_raise_data(ERR_LIB_USER, 2, "second");
+        const exception::RuntimeError e("Failed");
+
+        REQUIRE(e.errors().size() == 2);
+        REQUIRE(e.reason() == e.errors()[0].text + "; " + e.errors()[1].text);
+        REQUIRE(e.reason().back() != '\n');
+        REQUIRE(std::string(e.what()) == "Failed. Reason: " + e.reason());
+    }
+
+    SECTION("BadAllocError keeps the errors too") {
+        ERR_raise_data(ERR_LIB_USER, 42, "unrelated error");
+        const exception::BadAllocError e("Failed");
+        REQUIRE(e.errors().size() == 1);
+        REQUIRE(e.errors().front().data == "unrelated error");
+        REQUIRE(std::string(e.what()) == "Failed. Reason: " + e.reason());
+    }
+
+    SECTION("A reason given as text has no errors") {
+        const exception::RuntimeError e("Failed", "bad key");
+        REQUIRE(e.errors().empty());
+        REQUIRE(e.reason() == "bad key");
+    }
+
+    SECTION("A library exception names the value OpenSSL rejected") {
+        Certificate cert;
+        std::string reason;
+        std::vector<error::OpenSSLError> errors;
+        try {
+            cert.add_extension(NID_basic_constraints, "bogus:1");
+        } catch (const exception::RuntimeError& e) {
+            reason = e.reason();
+            errors = e.errors();
+        }
+        REQUIRE(reason.find("name=bogus, value=1") != std::string::npos);
+        REQUIRE_FALSE(errors.empty());
+        REQUIRE(ERR_GET_LIB(errors.back().code) == ERR_LIB_X509V3);
     }
 
     ERR_clear_error();

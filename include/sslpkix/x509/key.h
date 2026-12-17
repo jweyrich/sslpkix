@@ -521,7 +521,7 @@ inline PublicKey decode_spki(const X509_PUBKEY* spki) {
     try {
         return PublicKey::from_der(der, length);
     } catch (const exception::RuntimeError& e) {
-        throw error::key::RuntimeError("Failed to get public key", e.reason());
+        throw error::key::RuntimeError("Failed to get public key", e.errors());
     }
 }
 
