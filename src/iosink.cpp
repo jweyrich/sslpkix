@@ -1,33 +1,41 @@
 #include "sslpkix/iosink.h"
 
+#include <algorithm>
+#include <limits>
+
 namespace sslpkix {
 
-IoSink& operator<<(IoSink& sink, const std::string& str) {
-	const size_t total_size = str.length();
-	const char *buf = str.data();
-	const char *current = buf;
-	size_t written_size = 0;
-	int ret = 0;
+namespace {
 
-	do {
-		ret = BIO_write(sink.handle(), current, total_size - written_size);
-		if (ret > 0) {
-			current += ret;
-			written_size += static_cast<size_t>(ret);
-		}
-	} while (ret > 0 && written_size < total_size);
+// Writes all `size` bytes to the BIO, retrying on short writes.
+// BIO_write takes an int length, so larger buffers are written in int-sized pieces.
+// A zero-length write is a no-op: BIO_write returns 0 for it, which would look like a failure.
+void bio_write_all(BIO* bio, const char* data, size_t size) {
+	constexpr size_t max_chunk = static_cast<size_t>(std::numeric_limits<int>::max());
 
-	if (ret == 0 || ret == -1)
-		throw error::iosink::IosBaseFailure("BIO_write failed");
-	else if (ret == -2)
-		throw error::iosink::IosBaseFailure("BIO_write is not implemented for this BIO");
-
-	ret = BIO_flush(sink.handle());
-	// BIO_flush returns 1 on success, 0 on failure, -1 on EOF
-	if (ret != 1) {
-		throw error::iosink::IosBaseFailure("BIO_flush failed");
+	while (size > 0) {
+		const int len = static_cast<int>(std::min(size, max_chunk));
+		const int ret = BIO_write(bio, data, len);
+		if (ret == -2)
+			throw error::iosink::IosBaseFailure("BIO_write is not implemented for this BIO");
+		if (ret <= 0)
+			throw error::iosink::IosBaseFailure("BIO_write failed");
+		data += ret;
+		size -= static_cast<size_t>(ret);
 	}
+}
 
+void bio_flush(BIO* bio) {
+	// BIO_flush returns 1 on success, 0 on failure, -1 on EOF
+	if (BIO_flush(bio) != 1)
+		throw error::iosink::IosBaseFailure("BIO_flush failed");
+}
+
+} // namespace
+
+IoSink& operator<<(IoSink& sink, const std::string& str) {
+	bio_write_all(sink.handle(), str.data(), str.size());
+	bio_flush(sink.handle());
 	return sink;
 }
 
@@ -61,10 +69,10 @@ std::ostream& operator<<(std::ostream& stream, IoSink& sink) {
 	int ret = 0;
 
 	do {
-		ret = BIO_read(sink.handle(), buf, sizeof(buf)-1);
+		ret = BIO_read(sink.handle(), buf, sizeof(buf));
 		if (ret > 0) {
-			buf[ret] = '\0';
-			stream << buf;
+			// write() rather than operator<<, so embedded NUL bytes are kept.
+			stream.write(buf, ret);
 		}
 	} while (ret > 0);
 
@@ -78,24 +86,15 @@ std::ostream& operator<<(std::ostream& stream, IoSink& sink) {
 
 std::istream& operator>>(std::istream& stream, IoSink& sink) {
 	char buf[1024];
-	int ret = 0;
 
-	while (!stream.eof()) {
-		stream.read(buf, sizeof(buf));
-		ret = BIO_write(sink.handle(), buf, stream.gcount());
-		// BIO_write must succeed writing the exact amount of bytes we pass to it.
-		if (ret == 0 || ret == -1)
-			throw error::iosink::IosBaseFailure("BIO_write failed");
-		else if (ret == -2)
-			throw error::iosink::IosBaseFailure("BIO_write is not implemented for this BIO");
+	// The last read() may return fewer bytes than requested, or none at all
+	// when the input size is a multiple of the buffer size. Check gcount()
+	// so a partial chunk is written and an empty one is skipped.
+	while (stream.read(buf, sizeof(buf)) || stream.gcount() > 0) {
+		bio_write_all(sink.handle(), buf, static_cast<size_t>(stream.gcount()));
 	}
 
-	ret = BIO_flush(sink.handle());
-	// BIO_flush returns 1 on success, 0 on failure, -1 on EOF
-	if (ret != 1) {
-		throw error::iosink::IosBaseFailure("BIO_flush failed");
-	}
-
+	bio_flush(sink.handle());
 	return stream;
 }
 
