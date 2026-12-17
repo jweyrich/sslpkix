@@ -186,12 +186,27 @@ class CertificateVerifier {
 public:
     CertificateVerifier() : _store(), _store_ctx(_store) {}
 
-    // Explicitly delete copy operations (non-copyable)
-    // More info: http://www.openssl.org/docs/apps/verify.html#VERIFY_OPERATION
+    /**
+     * Verify `cert` against the trusted certificates in `store()`.
+     *
+     * @param cert      The certificate to verify.
+     * @param flags     `X509_V_FLAG_*` values, added to the store's flags for this call.
+     * @param purpose   An `X509_PURPOSE_*` value, or a negative value to check no purpose.
+     * @param untrusted Intermediate certificates used to build the chain, but not trusted
+     *                  as anchors. The caller keeps ownership, and may pass `nullptr`.
+     * @return `true` if the certificate verifies, `false` if it does not. `last_error()`
+     *         then gives the `X509_V_ERR_*` reason.
+     * @throws error::cert_verifier::InvalidArgumentError if `cert` has no handle or
+     *         `purpose` is unknown.
+     * @throws error::cert_verifier::RuntimeError if verification could not be carried out.
+     *
+     * More info: https://docs.openssl.org/master/man1/openssl-verification-options/
+     */
     bool verify(
         Certificate& cert,
-        [[maybe_unused]] unsigned long flags = 0,
-        int purpose = -1)
+        unsigned long flags = 0,
+        int purpose = -1,
+        STACK_OF(X509)* untrusted = nullptr)
     {
         const auto& store = _store_ctx.store();
         const auto ctx = _store_ctx.handle();
@@ -199,26 +214,47 @@ public:
         if (!store.has_handle() || !ctx) {
             throw error::cert_verifier::InvalidArgumentError("Invalid store or context");
         }
+        if (!cert.has_handle()) {
+            throw error::cert_verifier::InvalidArgumentError("Certificate has no handle");
+        }
 
-        int ret = X509_STORE_CTX_init(ctx, store.handle(), nullptr, nullptr);
-        if (!ret) {
+        // Reset the state left by a previous call before reusing the context.
+        X509_STORE_CTX_cleanup(ctx);
+        _last_error = X509_V_OK;
+
+        if (X509_STORE_CTX_init(ctx, store.handle(), cert.handle(), untrusted) != 1) {
             throw error::cert_verifier::RuntimeError(ctx, "Failed to initialize certificate store context");
         }
 
-        if (purpose >= 0) {
-            X509_STORE_CTX_set_purpose(ctx, purpose);
+        if (flags != 0) {
+            X509_VERIFY_PARAM_set_flags(X509_STORE_CTX_get0_param(ctx), flags);
         }
 
-        // Set the certificate to be checked
-        X509_STORE_CTX_set_cert(ctx, cert.handle());
+        if (purpose >= 0 && X509_STORE_CTX_set_purpose(ctx, purpose) != 1) {
+            throw error::cert_verifier::InvalidArgumentError("Unknown certificate purpose");
+        }
 
-        // Check the certificate
-        ret = X509_verify_cert(ctx);
-        if (ret != 1) {
-            throw error::cert_verifier::RuntimeError(ctx, "Certificate verification failed");
+        const int ret = X509_verify_cert(ctx);
+        _last_error = X509_STORE_CTX_get_error(ctx);
+        if (ret < 0) {
+            throw error::cert_verifier::RuntimeError(ctx, "Certificate verification could not be performed");
         }
 
         return ret == 1;
+    }
+
+    /**
+     * The `X509_V_ERR_*` code of the last `verify()` call, or `X509_V_OK` if it succeeded.
+     */
+    int last_error() const noexcept {
+        return _last_error;
+    }
+
+    /**
+     * A human-readable description of `last_error()`.
+     */
+    const char* last_error_string() const noexcept {
+        return X509_verify_cert_error_string(_last_error);
     }
 
     const CertificateStore& store() const noexcept {
@@ -239,6 +275,7 @@ public:
 private:
     CertificateStore _store;
     CertificateStoreContext _store_ctx;
+    int _last_error = X509_V_OK;
 };
 
 } // namespace sslpkix
