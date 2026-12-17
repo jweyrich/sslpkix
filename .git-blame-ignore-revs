@@ -1,0 +1,5 @@
+# Commits that only reformat code. Use with:
+#   git config blame.ignoreRevsFile .git-blame-ignore-revs
+
+# Add a .clang-format and format the tree with it
+51a7855ce74b95a7c1fbc5e2adefab57440f064c

@@ -8,13 +8,12 @@ on:
     branches: [ master, develop ]
   workflow_dispatch:
 
-env:
-  BUILD_TYPE: Release
-
 jobs:
   build-and-test:
-    name: ${{ matrix.os }} - ${{ matrix.compiler }}
+    name: ${{ matrix.os }} - ${{ matrix.compiler }}${{ matrix.sanitizer && format(' - {0}', matrix.sanitizer) || '' }}
     runs-on: ${{ matrix.os }}
+    env:
+      BUILD_TYPE: ${{ matrix.build_type || 'Release' }}
 
     strategy:
       fail-fast: false
@@ -31,6 +30,14 @@ jobs:
             cc: clang
             cxx: clang++
             cmake_args: ""
+          # Sanitizer build: tests only, nothing is installed or packaged
+          - os: ubuntu-22.04
+            compiler: gcc
+            cc: gcc
+            cxx: g++
+            build_type: Debug
+            sanitizer: asan
+            cmake_args: "-DSSLPKIX_ENABLE_ASAN=ON"
 
           # macOS builds
           - os: macos-15  # Apple Silicon
@@ -143,15 +150,20 @@ jobs:
 
     - name: Run tests
       working-directory: ${{ github.workspace }}/build
+      env:
+        # LeakSanitizer is on by default on Linux, but say so explicitly.
+        ASAN_OPTIONS: ${{ matrix.sanitizer == 'asan' && 'detect_leaks=1:abort_on_error=1' || '' }}
       run: ctest --output-on-failure --build-config ${{ env.BUILD_TYPE }} --parallel
-      continue-on-error: false
 
+    # A library built with a sanitizer needs its runtime at load time, so
+    # sanitizer builds are never installed, packaged or released.
     - name: Install
+      if: ${{ !matrix.sanitizer }}
       working-directory: ${{ github.workspace }}/build
       run: cmake --install . --config ${{ env.BUILD_TYPE }}
 
     - name: Build and run a consumer against the install tree
-      if: runner.os != 'Windows' || matrix.compiler == 'mingw'
+      if: ${{ !matrix.sanitizer && (runner.os != 'Windows' || matrix.compiler == 'mingw') }}
       working-directory: ${{ github.workspace }}
       run: |
         cmake -S ci/consumer -B build-consumer \
@@ -161,6 +173,7 @@ jobs:
         ./build-consumer/consumer
 
     - name: Create package name
+      if: ${{ !matrix.sanitizer }}
       id: package
       run: |
         # Determine version/ref for package naming
@@ -189,19 +202,20 @@ jobs:
       shell: bash
 
     - name: Package artifacts (Unix)
-      if: runner.os != 'Windows'
+      if: ${{ !matrix.sanitizer && runner.os != 'Windows' }}
       working-directory: ${{ github.workspace }}
       run: |
         tar -czf ${{ steps.package.outputs.name }}.${{ steps.package.outputs.extension }} \
           -C install .
 
     - name: Package artifacts (Windows)
-      if: runner.os == 'Windows'
+      if: ${{ !matrix.sanitizer && runner.os == 'Windows' }}
       working-directory: ${{ github.workspace }}
       run: |
         Compress-Archive -Path install/* -DestinationPath ${{ steps.package.outputs.name }}.${{ steps.package.outputs.extension }}
 
     - name: Upload build artifacts
+      if: ${{ !matrix.sanitizer }}
       uses: actions/upload-artifact@v4
       with:
         name: ${{ steps.package.outputs.name }}
@@ -209,7 +223,7 @@ jobs:
         retention-days: 30
 
     - name: Upload to release (on tag)
-      if: startsWith(github.ref, 'refs/tags/')
+      if: ${{ !matrix.sanitizer && startsWith(github.ref, 'refs/tags/') }}
       uses: softprops/action-gh-release@v1
       with:
         files: ${{ github.workspace }}/${{ steps.package.outputs.name }}.${{ steps.package.outputs.extension }}
@@ -220,7 +234,7 @@ jobs:
 
   code-quality:
     name: Code Quality Checks
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
 
     steps:
     - name: Checkout code
@@ -229,53 +243,57 @@ jobs:
     - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y \
-          clang-format \
-          cppcheck \
-          libssl-dev
+        sudo apt-get install -y cppcheck
+        # Pinned so that a runner image update cannot change the verdict.
+        # Keep in step with the version named in .clang-format.
+        pipx install clang-format==18.1.8
+        clang-format --version
+        cppcheck --version
 
     - name: Check code formatting
       run: |
-        find src include test -name "*.c" -o -name "*.cpp" -o -name "*.h" -o -name "*.hpp" | \
-        xargs clang-format --dry-run --Werror
-      continue-on-error: true
+        git ls-files -z -- '*.c' '*.cpp' '*.h' '*.hpp' | \
+          xargs -0 clang-format --dry-run --Werror
 
     - name: Run static analysis
       run: |
-        cppcheck --enable=all --inconclusive --std=c99 --std=c++11 \
-          --suppress=missingIncludeSystem \
-          --suppress=unusedFunction \
-          src/ include/ test/ || true
-      continue-on-error: true
+        cppcheck --std=c++20 --language=c++ \
+          --enable=warning,performance,portability \
+          -I include \
+          --suppressions-list=ci/cppcheck-suppressions.txt \
+          --inline-suppr \
+          --error-exitcode=1 \
+          src/ include/ test/ ci/
 
   documentation:
     name: Generate Documentation
     runs-on: ubuntu-22.04
-    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/')
+    # Builds on every run, so a broken Doxyfile shows up in pull requests.
+    # Deploys only from master.
+    permissions:
+      contents: write
 
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
 
-    - name: Install Doxygen
+    - name: Install dependencies
       run: |
         sudo apt-get update
-        sudo apt-get install -y doxygen graphviz
+        sudo apt-get install -y doxygen graphviz libssl-dev
 
     - name: Generate documentation
       run: |
-        if [ -f Doxyfile ]; then
-          doxygen Doxyfile
-        else
-          echo "No Doxyfile found, skipping documentation generation"
-        fi
+        cmake -S . -B build
+        cmake --build build --target docs
+        test -f build/docs/html/index.html
 
     - name: Deploy to GitHub Pages
-      if: github.ref == 'refs/heads/main' && hashFiles('docs/html/index.html') != ''
-      uses: peaceiris/actions-gh-pages@v3
+      if: github.event_name == 'push' && github.ref == 'refs/heads/master'
+      uses: peaceiris/actions-gh-pages@v4
       with:
         github_token: ${{ secrets.GITHUB_TOKEN }}
-        publish_dir: ./docs/html
+        publish_dir: ./build/docs/html
 
   security-scan:
     name: Security Scan
@@ -301,17 +319,17 @@ jobs:
   notify:
     name: Notify Build Status
     runs-on: ubuntu-22.04
-    needs: [build-and-test, code-quality]
+    needs: [build-and-test, code-quality, documentation]
     if: always()
 
     steps:
     - name: Notify success
-      if: needs.build-and-test.result == 'success'
+      if: ${{ !contains(needs.*.result, 'failure') && !contains(needs.*.result, 'cancelled') }}
       run: |
-        echo "✅ Build and tests passed successfully!"
+        echo "✅ Build, tests and quality checks passed successfully!"
 
     - name: Notify failure
-      if: needs.build-and-test.result == 'failure'
+      if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
       run: |
-        echo "❌ Build or tests failed!"
+        echo "❌ Build, tests or quality checks failed!"
         exit 1
