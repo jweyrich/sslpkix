@@ -57,10 +57,10 @@ public:
             throw error::cert_store::BadAllocError("Failed to create certificate store");
         }
 
-        // The callback is only needed for more descriptive error messages, etc
-        #if 0
-        X509_STORE_set_verify_cb_func(new_handle.get(), verify_callback);
-        #endif
+        // No verify callback is installed, so OpenSSL's default rules decide
+        // every verification error. The callback that was once copied from
+        // the `openssl verify` app accepted expired certificates and non-CA
+        // issuers.
 
         _handle = std::move(new_handle);
     }

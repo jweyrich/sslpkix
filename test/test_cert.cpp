@@ -737,6 +737,79 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateVerifier", "[certificate][v
     }
 }
 
+TEST_CASE_METHOD(CertificateTestFixture, "CertificateStore keeps OpenSSL's verification rules", "[certificate][store]") {
+    // Issue a certificate for `subject`, signed by `issuer_key`.
+    auto issue = [](const Key& pubkey, const CertificateName& subject, const CertificateName& issuer,
+                    PrivateKey& issuer_key, int64_t serial, const char* basic_constraints,
+                    int valid_since, int valid_until) {
+        Certificate cert;
+        cert.set_version(Certificate::Version::v3);
+        cert.set_serial(serial);
+        cert.set_valid_since(valid_since);
+        cert.set_valid_until(valid_until);
+        cert.set_pubkey(pubkey);
+        cert.set_subject(subject);
+        cert.set_issuer(issuer);
+        cert.add_extension(NID_basic_constraints, basic_constraints);
+        cert.sign(issuer_key);
+        return cert;
+    };
+
+    // Run X509_verify_cert against the store and return the error it reports.
+    auto verify_error = [](CertificateStore& store, Certificate& leaf, STACK_OF(X509)* untrusted) {
+        std::unique_ptr<X509_STORE_CTX, decltype(&X509_STORE_CTX_free)> ctx(X509_STORE_CTX_new(), X509_STORE_CTX_free);
+        REQUIRE(ctx != nullptr);
+        REQUIRE(X509_STORE_CTX_init(ctx.get(), store.handle(), leaf.handle(), untrusted) == 1);
+        const int ret = X509_verify_cert(ctx.get());
+        const int err = X509_STORE_CTX_get_error(ctx.get());
+        REQUIRE((ret == 1) == (err == X509_V_OK));
+        return err;
+    };
+
+    Certificate root = issue(*test_public_key, *test_issuer, *test_issuer, *test_private_key,
+                             1, "critical,CA:TRUE", -30, 365);
+
+    PrivateKey leaf_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+    auto leaf_pubkey = leaf_key.pubkey();
+
+    CertificateStore store;
+    REQUIRE(store.add_trusted_cert(root));
+
+    SECTION("No verify callback is installed") {
+        REQUIRE(X509_STORE_get_verify_cb(store.handle()) == nullptr);
+    }
+
+    SECTION("A valid leaf verifies") {
+        Certificate leaf = issue(*leaf_pubkey, *test_subject, *test_issuer, *test_private_key,
+                                 2, "critical,CA:FALSE", 0, 365);
+        REQUIRE(verify_error(store, leaf, nullptr) == X509_V_OK);
+    }
+
+    SECTION("An expired leaf fails") {
+        Certificate leaf = issue(*leaf_pubkey, *test_subject, *test_issuer, *test_private_key,
+                                 2, "critical,CA:FALSE", -30, -1);
+        REQUIRE(verify_error(store, leaf, nullptr) == X509_V_ERR_CERT_HAS_EXPIRED);
+    }
+
+    SECTION("A leaf issued by a non-CA certificate fails") {
+        PrivateKey mid_key(factory::generate_key_rsa(512), ResourceOwnership::Transfer);
+        auto mid_pubkey = mid_key.pubkey();
+        CertificateName mid_name;
+        mid_name.set_common_name("not-a-ca.example.com");
+
+        Certificate mid = issue(*mid_pubkey, mid_name, *test_issuer, *test_private_key,
+                                3, "critical,CA:FALSE", 0, 365);
+        Certificate leaf = issue(*leaf_pubkey, *test_subject, mid_name, mid_key,
+                                 4, "critical,CA:FALSE", 0, 365);
+
+        auto free_stack = [](STACK_OF(X509)* sk) { sk_X509_free(sk); };
+        std::unique_ptr<STACK_OF(X509), decltype(free_stack)> untrusted(sk_X509_new_null(), free_stack);
+        REQUIRE(untrusted != nullptr);
+        REQUIRE(sk_X509_push(untrusted.get(), mid.handle()) == 1);
+        REQUIRE(verify_error(store, leaf, untrusted.get()) == X509_V_ERR_INVALID_CA);
+    }
+}
+
 // Signing Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][signing]") {
 
