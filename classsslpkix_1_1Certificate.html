@@ -126,6 +126,7 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:ab0ab8665ab50c6ce940e26086fdeb1e5"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1Certificate.html#ab0ab8665ab50c6ce940e26086fdeb1e5">operator bool</a> () const noexcept</td></tr>
 <tr class="separator:ab0ab8665ab50c6ce940e26086fdeb1e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ae2ee83ddd9d71bb42edff77adaee5f06"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1Certificate.html#ae2ee83ddd9d71bb42edff77adaee5f06">has_required_fields</a> () const noexcept</td></tr>
+<tr class="memdesc:ae2ee83ddd9d71bb42edff77adaee5f06"><td class="mdescLeft">&#160;</td><td class="mdescRight">Checks whether the certificate has every required field: serial, validity, subject and issuer with a CN, public key and signature. Copying a certificate does not depend on it.  <a href="classsslpkix_1_1Certificate.html#ae2ee83ddd9d71bb42edff77adaee5f06">More...</a><br /></td></tr>
 <tr class="separator:ae2ee83ddd9d71bb42edff77adaee5f06"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0e573ae2766341583db17b2219042c7d"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1Certificate.html#a0e573ae2766341583db17b2219042c7d">is_signed</a> () const</td></tr>
 <tr class="separator:a0e573ae2766341583db17b2219042c7d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -316,9 +317,9 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00057">57</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00074">wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00075">wrap()</a>.</p>
 
 </div>
 </div>
@@ -347,7 +348,7 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 
 <p>Copy constructor. Makes a deep copy of the certificate. </p>
-<p>Any certificate can be copied, including one that is incomplete or unsigned. Use <code><a class="el" href="classsslpkix_1_1Certificate.html#ae2ee83ddd9d71bb42edff77adaee5f06">has_required_fields()</a></code> to check whether a certificate is complete.</p>
+<p>Any certificate can be copied, including one that is incomplete or unsigned. Use <code><a class="el" href="classsslpkix_1_1Certificate.html#ae2ee83ddd9d71bb42edff77adaee5f06" title="Checks whether the certificate has every required field: serial, validity, subject and issuer with a ...">has_required_fields()</a></code> to check whether a certificate is complete.</p>
 <p>A signed certificate is copied with <code>X509_dup</code>. <code>X509_dup</code> works by DER-encoding the certificate, which fails for an unsigned one (its signature algorithm is empty), so an unsigned certificate is copied field by field instead. See <code><a class="el" href="classsslpkix_1_1Certificate.html#aae683866ee033cdb11dcb795844b4e58" title="Copies an unsigned certificate field by field.">duplicate_unsigned()</a></code>.</p>
 <dl class="exception"><dt>Exceptions</dt><dd>
   <table class="exception">
@@ -357,9 +358,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00097">97</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00099">99</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>, <a class="el" href="cert_8h_source.html#l00620">duplicate_unsigned()</a>, <a class="el" href="cert_8h_source.html#l00141">has_handle()</a>, and <a class="el" href="cert_8h_source.html#l00220">is_signed()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>, <a class="el" href="cert_8h_source.html#l00634">duplicate_unsigned()</a>, <a class="el" href="cert_8h_source.html#l00144">has_handle()</a>, and <a class="el" href="cert_8h_source.html#l00220">is_signed()</a>.</p>
 
 </div>
 </div>
@@ -440,7 +441,7 @@ Friends</h2></td></tr>
 
 <p>Takes ownership of <code>handle</code>, which must not be null. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00592">592</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00606">606</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
 </div>
 </div>
@@ -481,9 +482,9 @@ Friends</h2></td></tr>
 <p>Add an extension to a self-issued certificate.</p>
 <p>Extensions that read issuer data, such as authorityKeyIdentifier or issuerAltName=issuer:copy, take it from this certificate. Use the overload that takes an issuer for a certificate issued by a CA. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00413">413</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00422">422</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00685">add_extension_from_issuer()</a>, and <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00699">add_extension_from_issuer()</a>, and <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 </div>
 </div>
@@ -529,9 +530,9 @@ Friends</h2></td></tr>
 <p>Add an extension to a certificate issued by <code>issuer</code>.</p>
 <p>Extensions that read issuer data, such as authorityKeyIdentifier or issuerAltName=issuer:copy, take it from <code>issuer</code>. This does not set the issuer name: call <a class="el" href="classsslpkix_1_1Certificate.html#a22dd107912bc42f4344da7c22321c5d3">set_issuer()</a> for that. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00425">425</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00434">434</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00685">add_extension_from_issuer()</a>, <a class="el" href="cert_8h_source.html#l00600">checked()</a>, and <a class="el" href="cert_8h_source.html#l00480">issuer()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00699">add_extension_from_issuer()</a>, <a class="el" href="cert_8h_source.html#l00614">checked()</a>, and <a class="el" href="cert_8h_source.html#l00492">issuer()</a>.</p>
 
 </div>
 </div>
@@ -559,9 +560,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00433">433</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00442">442</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 </div>
 </div>
@@ -611,11 +612,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00685">685</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00699">699</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00480">issuer()</a>, and <a class="el" href="cert_8h_source.html#l00458">subject()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00492">issuer()</a>, and <a class="el" href="cert_8h_source.html#l00469">subject()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00413">add_extension()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00422">add_extension()</a>.</p>
 
 </div>
 </div>
@@ -650,11 +651,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00600">600</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00614">614</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00413">add_extension()</a>, <a class="el" href="cert_8h_source.html#l00243">is_self_signed()</a>, <a class="el" href="cert_8h_source.html#l00220">is_signed()</a>, <a class="el" href="cert_8h_source.html#l00480">issuer()</a>, <a class="el" href="cert_8h_source.html#l00500">matches_private_key()</a>, <a class="el" href="cert_8h_source.html#l00528">print_ex()</a>, <a class="el" href="cert_8h_source.html#l00377">pubkey()</a>, <a class="el" href="cert_8h_source.html#l00554">save()</a>, <a class="el" href="cert_8h_source.html#l00302">serial()</a>, <a class="el" href="cert_8h_source.html#l00316">serial_hex()</a>, <a class="el" href="cert_8h_source.html#l00466">set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00360">set_pubkey()</a>, <a class="el" href="cert_8h_source.html#l00265">set_serial()</a>, <a class="el" href="cert_8h_source.html#l00279">set_serial_bytes()</a>, <a class="el" href="cert_8h_source.html#l00444">set_subject()</a>, <a class="el" href="cert_8h_source.html#l00332">set_valid_since()</a>, <a class="el" href="cert_8h_source.html#l00342">set_valid_until()</a>, <a class="el" href="cert_8h_source.html#l00247">set_version()</a>, <a class="el" href="cert_8h_source.html#l00381">sign()</a>, <a class="el" href="cert_8h_source.html#l00458">subject()</a>, <a class="el" href="cert_8h_source.html#l00488">verify_signature()</a>, and <a class="el" href="cert_8h_source.html#l00260">version()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00422">add_extension()</a>, <a class="el" href="cert_8h_source.html#l00243">is_self_signed()</a>, <a class="el" href="cert_8h_source.html#l00220">is_signed()</a>, <a class="el" href="cert_8h_source.html#l00492">issuer()</a>, <a class="el" href="cert_8h_source.html#l00512">matches_private_key()</a>, <a class="el" href="cert_8h_source.html#l00540">print_ex()</a>, <a class="el" href="cert_8h_source.html#l00385">pubkey()</a>, <a class="el" href="cert_8h_source.html#l00567">save()</a>, <a class="el" href="cert_8h_source.html#l00305">serial()</a>, <a class="el" href="cert_8h_source.html#l00320">serial_hex()</a>, <a class="el" href="cert_8h_source.html#l00477">set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00367">set_pubkey()</a>, <a class="el" href="cert_8h_source.html#l00266">set_serial()</a>, <a class="el" href="cert_8h_source.html#l00281">set_serial_bytes()</a>, <a class="el" href="cert_8h_source.html#l00454">set_subject()</a>, <a class="el" href="cert_8h_source.html#l00337">set_valid_since()</a>, <a class="el" href="cert_8h_source.html#l00348">set_valid_until()</a>, <a class="el" href="cert_8h_source.html#l00247">set_version()</a>, <a class="el" href="cert_8h_source.html#l00389">sign()</a>, <a class="el" href="cert_8h_source.html#l00469">subject()</a>, <a class="el" href="cert_8h_source.html#l00500">verify_signature()</a>, and <a class="el" href="cert_8h_source.html#l00261">version()</a>.</p>
 
 </div>
 </div>
@@ -692,11 +693,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00620">620</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00634">634</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00377">pubkey()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00385">pubkey()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00097">Certificate()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00099">Certificate()</a>.</p>
 
 </div>
 </div>
@@ -723,11 +724,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00131">131</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00134">134</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00110">sslpkix::CertificateStore::add_trusted_cert()</a>, <a class="el" href="cert__store_8h_source.html#l00204">sslpkix::CertificateVerifier::verify()</a>, and <a class="el" href="cert_8h_source.html#l00074">wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00112">sslpkix::CertificateStore::add_trusted_cert()</a>, <a class="el" href="cert__store_8h_source.html#l00207">sslpkix::CertificateVerifier::verify()</a>, and <a class="el" href="cert_8h_source.html#l00075">wrap()</a>.</p>
 
 </div>
 </div>
@@ -754,9 +755,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00136">136</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00139">139</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>.</p>
 
 </div>
 </div>
@@ -783,11 +784,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00141">141</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00144">144</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00097">Certificate()</a>, <a class="el" href="cert_8h_source.html#l00146">operator bool()</a>, and <a class="el" href="cert__store_8h_source.html#l00204">sslpkix::CertificateVerifier::verify()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00099">Certificate()</a>, <a class="el" href="cert_8h_source.html#l00149">operator bool()</a>, and <a class="el" href="cert__store_8h_source.html#l00207">sslpkix::CertificateVerifier::verify()</a>.</p>
 
 </div>
 </div>
@@ -814,9 +815,12 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00150">150</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p>Checks whether the certificate has every required field: serial, validity, subject and issuer with a CN, public key and signature. Copying a certificate does not depend on it. </p>
+<p>This is a query: it leaves the OpenSSL error queue as it was. </p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>, <a class="el" href="cert_8cpp_source.html#l00006">sslpkix::detail::asn1_time_to_time_t()</a>, <a class="el" href="cert_8h_source.html#l00220">is_signed()</a>, <a class="el" href="cert_8h_source.html#l00480">issuer()</a>, <a class="el" href="cert_8h_source.html#l00377">pubkey()</a>, and <a class="el" href="cert_8h_source.html#l00458">subject()</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00159">159</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>, <a class="el" href="cert_8cpp_source.html#l00006">sslpkix::detail::asn1_time_to_time_t()</a>, <a class="el" href="cert_8h_source.html#l00220">is_signed()</a>, <a class="el" href="cert_8h_source.html#l00492">issuer()</a>, <a class="el" href="cert_8h_source.html#l00385">pubkey()</a>, and <a class="el" href="cert_8h_source.html#l00469">subject()</a>.</p>
 
 </div>
 </div>
@@ -854,7 +858,7 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00243">243</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 </div>
 </div>
@@ -889,9 +893,9 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00220">220</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00097">Certificate()</a>, and <a class="el" href="cert_8h_source.html#l00150">has_required_fields()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00099">Certificate()</a>, and <a class="el" href="cert_8h_source.html#l00159">has_required_fields()</a>.</p>
 
 </div>
 </div>
@@ -920,11 +924,11 @@ Friends</h2></td></tr>
 
 <p>Returns a copy of the issuer name. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00480">480</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00492">492</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, and <a class="el" href="cert__name_8h_source.html#l00110">sslpkix::CertificateName::copy_of()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, and <a class="el" href="cert__name_8h_source.html#l00112">sslpkix::CertificateName::copy_of()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00425">add_extension()</a>, <a class="el" href="cert_8h_source.html#l00685">add_extension_from_issuer()</a>, <a class="el" href="cert_8h_source.html#l00150">has_required_fields()</a>, and <a class="el" href="cert_8h_source.html#l00466">set_issuer()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00434">add_extension()</a>, <a class="el" href="cert_8h_source.html#l00699">add_extension_from_issuer()</a>, <a class="el" href="cert_8h_source.html#l00159">has_required_fields()</a>, and <a class="el" href="cert_8h_source.html#l00477">set_issuer()</a>.</p>
 
 </div>
 </div>
@@ -952,9 +956,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00541">541</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00553">553</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00708">_handle</a>, <a class="el" href="iosink_8h_source.html#l00047">sslpkix::IoSink::handle()</a>, <a class="el" href="iosink_8h_source.html#l00055">sslpkix::IoSink::is_open()</a>, and <a class="el" href="iosink_8h_source.html#l00063">sslpkix::IoSink::source()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00723">_handle</a>, <a class="el" href="iosink_8h_source.html#l00048">sslpkix::IoSink::handle()</a>, <a class="el" href="iosink_8h_source.html#l00056">sslpkix::IoSink::is_open()</a>, and <a class="el" href="iosink_8h_source.html#l00064">sslpkix::IoSink::source()</a>.</p>
 
 </div>
 </div>
@@ -985,9 +989,9 @@ Friends</h2></td></tr>
 <p>Checks whether <code>key</code> is the private key for the certificate's public key. </p>
 <dl class="section note"><dt>Note</dt><dd>It compares the public key in the certificate with the public part of <code>key</code>. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00500">500</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00512">512</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="key_8h_source.html#l00158">sslpkix::PublicKey::handle()</a>, and <a class="el" href="key_8h_source.html#l00165">sslpkix::PublicKey::has_handle()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="key_8h_source.html#l00160">sslpkix::PublicKey::handle()</a>, and <a class="el" href="key_8h_source.html#l00167">sslpkix::PublicKey::has_handle()</a>.</p>
 
 </div>
 </div>
@@ -1014,9 +1018,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00146">146</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00149">149</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00141">has_handle()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00144">has_handle()</a>.</p>
 
 </div>
 </div>
@@ -1070,7 +1074,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00116">116</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00119">119</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
 </div>
 </div>
@@ -1104,9 +1108,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00535">535</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00547">547</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00528">print_ex()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00540">print_ex()</a>.</p>
 
 </div>
 </div>
@@ -1156,11 +1160,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00528">528</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00540">540</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00535">print()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00547">print()</a>.</p>
 
 </div>
 </div>
@@ -1196,11 +1200,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00377">377</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00385">385</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, and <a class="el" href="key_8h_source.html#l00503">sslpkix::detail::decode_spki()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, and <a class="el" href="key_8h_source.html#l00508">sslpkix::detail::decode_spki()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00620">duplicate_unsigned()</a>, and <a class="el" href="cert_8h_source.html#l00150">has_required_fields()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00634">duplicate_unsigned()</a>, and <a class="el" href="cert_8h_source.html#l00159">has_required_fields()</a>.</p>
 
 </div>
 </div>
@@ -1228,9 +1232,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00554">554</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00567">567</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="iosink_8h_source.html#l00047">sslpkix::IoSink::handle()</a>, <a class="el" href="iosink_8h_source.html#l00055">sslpkix::IoSink::is_open()</a>, and <a class="el" href="iosink_8h_source.html#l00063">sslpkix::IoSink::source()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="iosink_8h_source.html#l00048">sslpkix::IoSink::handle()</a>, <a class="el" href="iosink_8h_source.html#l00056">sslpkix::IoSink::is_open()</a>, and <a class="el" href="iosink_8h_source.html#l00064">sslpkix::IoSink::source()</a>.</p>
 
 </div>
 </div>
@@ -1258,11 +1262,11 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 <p>Return the serial number. Throws OverflowError if it does not fit in an int64_t, as with the 128-bit serials public CAs issue: use <a class="el" href="classsslpkix_1_1Certificate.html#adf1d0958fbb0fd41fadcf8b8a80c71a5">serial_hex()</a> for those. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00302">302</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00305">305</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00265">set_serial()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00266">set_serial()</a>.</p>
 
 </div>
 </div>
@@ -1290,9 +1294,9 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 <p>Return the serial number of any size as uppercase hexadecimal, with a leading '-' if it is negative, for example "9A3B00112233445566778899AABBCCDD". </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00316">316</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00320">320</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 </div>
 </div>
@@ -1320,9 +1324,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00466">466</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00477">477</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00155">sslpkix::CertificateName::handle()</a>, <a class="el" href="cert__name_8h_source.html#l00163">sslpkix::CertificateName::has_handle()</a>, and <a class="el" href="cert_8h_source.html#l00480">issuer()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00159">sslpkix::CertificateName::handle()</a>, <a class="el" href="cert__name_8h_source.html#l00167">sslpkix::CertificateName::has_handle()</a>, and <a class="el" href="cert_8h_source.html#l00492">issuer()</a>.</p>
 
 </div>
 </div>
@@ -1360,9 +1364,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00360">360</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00367">367</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="key_8h_source.html#l00158">sslpkix::PublicKey::handle()</a>, and <a class="el" href="key_8h_source.html#l00165">sslpkix::PublicKey::has_handle()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="key_8h_source.html#l00160">sslpkix::PublicKey::handle()</a>, and <a class="el" href="key_8h_source.html#l00167">sslpkix::PublicKey::has_handle()</a>.</p>
 
 </div>
 </div>
@@ -1390,9 +1394,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00265">265</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00266">266</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, and <a class="el" href="cert_8h_source.html#l00302">serial()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, and <a class="el" href="cert_8h_source.html#l00305">serial()</a>.</p>
 
 </div>
 </div>
@@ -1421,9 +1425,9 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 <p>Set the serial number from an unsigned big-endian byte string, such as the 64-bit or wider random serials that public CAs must issue. Leading zero bytes are dropped. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00279">279</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00281">281</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 </div>
 </div>
@@ -1451,9 +1455,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00444">444</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00454">454</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00155">sslpkix::CertificateName::handle()</a>, <a class="el" href="cert__name_8h_source.html#l00163">sslpkix::CertificateName::has_handle()</a>, and <a class="el" href="cert_8h_source.html#l00458">subject()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00159">sslpkix::CertificateName::handle()</a>, <a class="el" href="cert__name_8h_source.html#l00167">sslpkix::CertificateName::has_handle()</a>, and <a class="el" href="cert_8h_source.html#l00469">subject()</a>.</p>
 
 </div>
 </div>
@@ -1481,9 +1485,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00332">332</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00337">337</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 </div>
 </div>
@@ -1511,9 +1515,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00342">342</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00348">348</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 </div>
 </div>
@@ -1543,7 +1547,7 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00247">247</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="classsslpkix_1_1Certificate.html#a100f766c004ae136aa76b585e1af497dafedb2d84cafe20862cb4399751a8a7e3">invalid</a>, and <a class="el" href="cert_8h_source.html#l00260">version()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="classsslpkix_1_1Certificate.html#a100f766c004ae136aa76b585e1af497dafedb2d84cafe20862cb4399751a8a7e3">invalid</a>, and <a class="el" href="cert_8h_source.html#l00261">version()</a>.</p>
 
 </div>
 </div>
@@ -1581,9 +1585,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00381">381</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00389">389</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00173">sslpkix::PublicKey::algorithm()</a>, <a class="el" href="key_8h_source.html#l00210">sslpkix::PublicKey::can_sign()</a>, <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="digest_8h_source.html#l00121">sslpkix::Digest::for_signing()</a>, <a class="el" href="key_8h_source.html#l00158">sslpkix::PublicKey::handle()</a>, <a class="el" href="key_8h_source.html#l00165">sslpkix::PublicKey::has_handle()</a>, <a class="el" href="digest_8h_source.html#l00111">sslpkix::Digest::key_accepts_digest()</a>, and <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a696b031073e74bf2cb98e5ef201d4aa3">sslpkix::UNKNOWN</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00175">sslpkix::PublicKey::algorithm()</a>, <a class="el" href="key_8h_source.html#l00212">sslpkix::PublicKey::can_sign()</a>, <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="digest_8h_source.html#l00121">sslpkix::Digest::for_signing()</a>, <a class="el" href="key_8h_source.html#l00160">sslpkix::PublicKey::handle()</a>, <a class="el" href="key_8h_source.html#l00167">sslpkix::PublicKey::has_handle()</a>, <a class="el" href="digest_8h_source.html#l00111">sslpkix::Digest::key_accepts_digest()</a>, and <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a696b031073e74bf2cb98e5ef201d4aa3">sslpkix::UNKNOWN</a>.</p>
 
 </div>
 </div>
@@ -1612,11 +1616,11 @@ Friends</h2></td></tr>
 
 <p>Returns a copy of the subject name. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00458">458</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00469">469</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, and <a class="el" href="cert__name_8h_source.html#l00110">sslpkix::CertificateName::copy_of()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, and <a class="el" href="cert__name_8h_source.html#l00112">sslpkix::CertificateName::copy_of()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00685">add_extension_from_issuer()</a>, <a class="el" href="cert_8h_source.html#l00150">has_required_fields()</a>, and <a class="el" href="cert_8h_source.html#l00444">set_subject()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00699">add_extension_from_issuer()</a>, <a class="el" href="cert_8h_source.html#l00159">has_required_fields()</a>, and <a class="el" href="cert_8h_source.html#l00454">set_subject()</a>.</p>
 
 </div>
 </div>
@@ -1644,9 +1648,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00488">488</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00500">500</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="key_8h_source.html#l00158">sslpkix::PublicKey::handle()</a>, and <a class="el" href="key_8h_source.html#l00165">sslpkix::PublicKey::has_handle()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="key_8h_source.html#l00160">sslpkix::PublicKey::handle()</a>, and <a class="el" href="key_8h_source.html#l00167">sslpkix::PublicKey::has_handle()</a>.</p>
 
 </div>
 </div>
@@ -1673,9 +1677,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00260">260</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00261">261</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00600">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00614">checked()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00247">set_version()</a>.</p>
 
@@ -1714,9 +1718,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00074">74</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00075">75</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert_8h_source.html#l00057">Certificate()</a>, and <a class="el" href="cert_8h_source.html#l00131">handle()</a>.</p>
+<p class="reference">References <a class="el" href="cert_8h_source.html#l00057">Certificate()</a>, and <a class="el" href="cert_8h_source.html#l00134">handle()</a>.</p>
 
 </div>
 </div>
@@ -1755,7 +1759,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00578">578</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00592">592</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
 </div>
 </div>
@@ -1793,7 +1797,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00567">567</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00581">581</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
 </div>
 </div>
@@ -1831,7 +1835,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00583">583</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00597">597</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
 </div>
 </div>
@@ -1856,9 +1860,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00708">708</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert_8h_source.html#l00723">723</a> of file <a class="el" href="cert_8h_source.html">cert.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00057">Certificate()</a>, <a class="el" href="cert_8h_source.html#l00600">checked()</a>, <a class="el" href="cert_8h_source.html#l00131">handle()</a>, <a class="el" href="cert_8h_source.html#l00141">has_handle()</a>, <a class="el" href="cert_8h_source.html#l00150">has_required_fields()</a>, and <a class="el" href="cert_8h_source.html#l00541">load()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00057">Certificate()</a>, <a class="el" href="cert_8h_source.html#l00614">checked()</a>, <a class="el" href="cert_8h_source.html#l00134">handle()</a>, <a class="el" href="cert_8h_source.html#l00144">has_handle()</a>, <a class="el" href="cert_8h_source.html#l00159">has_required_fields()</a>, and <a class="el" href="cert_8h_source.html#l00553">load()</a>.</p>
 
 </div>
 </div>
@@ -1868,7 +1872,7 @@ Friends</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Thu Dec 17 2026 04:33:12 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Thu Dec 17 2026 05:03:02 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

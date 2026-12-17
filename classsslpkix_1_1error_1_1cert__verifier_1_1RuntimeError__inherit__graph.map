@@ -1,6 +1,5 @@
 <map id="sslpkix::error::cert_verifier::RuntimeError" name="sslpkix::error::cert_verifier::RuntimeError">
-<area shape="rect" id="node1" title=" " alt="" coords="43,169,212,211"/>
-<area shape="rect" id="node2" href="$classsslpkix_1_1exception_1_1BaseException.html" title=" " alt="" coords="37,95,217,121"/>
-<area shape="rect" id="node3" title=" " alt="" coords="5,13,89,39"/>
-<area shape="rect" id="node4" href="$classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html" title=" " alt="" coords="114,5,301,47"/>
+<area shape="rect" id="node1" title=" " alt="" coords="11,155,180,196"/>
+<area shape="rect" id="node2" href="$classsslpkix_1_1exception_1_1BaseException.html" title=" " alt="" coords="5,80,185,107"/>
+<area shape="rect" id="node3" title=" " alt="" coords="53,5,137,32"/>
 </map>

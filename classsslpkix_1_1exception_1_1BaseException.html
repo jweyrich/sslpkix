@@ -69,6 +69,7 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pri-attribs">Private Attributes</a> &#124;
 <a href="classsslpkix_1_1exception_1_1BaseException-members.html">List of all members</a>  </div>
   <div class="headertitle">
 <div class="title">sslpkix::exception::BaseException&lt; BaseType &gt; Class Template Reference</div>  </div>
@@ -81,10 +82,9 @@ Inheritance diagram for sslpkix::exception::BaseException&lt; BaseType &gt;:</di
 <div class="dyncontent">
 <div class="center"><img src="classsslpkix_1_1exception_1_1BaseException__inherit__graph.png" border="0" usemap="#asslpkix_1_1exception_1_1BaseException_3_01BaseType_01_4_inherit__map" alt="Inheritance graph"/></div>
 <map name="asslpkix_1_1exception_1_1BaseException_3_01BaseType_01_4_inherit__map" id="asslpkix_1_1exception_1_1BaseException_3_01BaseType_01_4_inherit__map">
-<area shape="rect" title=" " alt="" coords="18,95,237,136"/>
-<area shape="rect" href="classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html" title=" " alt="" coords="43,184,212,225"/>
-<area shape="rect" title=" " alt="" coords="5,13,89,39"/>
-<area shape="rect" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html" title=" " alt="" coords="114,5,301,47"/>
+<area shape="rect" title=" " alt="" coords="5,80,224,121"/>
+<area shape="rect" href="classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html" title=" " alt="" coords="30,169,199,211"/>
+<area shape="rect" title=" " alt="" coords="73,5,157,32"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <div class="dynheader">
@@ -92,40 +92,38 @@ Collaboration diagram for sslpkix::exception::BaseException&lt; BaseType &gt;:</
 <div class="dyncontent">
 <div class="center"><img src="classsslpkix_1_1exception_1_1BaseException__coll__graph.png" border="0" usemap="#asslpkix_1_1exception_1_1BaseException_3_01BaseType_01_4_coll__map" alt="Collaboration graph"/></div>
 <map name="asslpkix_1_1exception_1_1BaseException_3_01BaseType_01_4_coll__map" id="asslpkix_1_1exception_1_1BaseException_3_01BaseType_01_4_coll__map">
-<area shape="rect" title=" " alt="" coords="18,95,237,136"/>
-<area shape="rect" title=" " alt="" coords="5,13,89,39"/>
-<area shape="rect" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html" title=" " alt="" coords="114,5,301,47"/>
+<area shape="rect" title=" " alt="" coords="5,80,224,121"/>
+<area shape="rect" title=" " alt="" coords="73,5,157,32"/>
 </map>
 <center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a2e3f203fa7bb9a9b4a9a0cd312113101"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#a2e3f203fa7bb9a9b4a9a0cd312113101">BaseException</a> (const std::string &amp;msg, const std::string &amp;<a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#a1a4ba264d790cf4b4cb4168c30728284">reason</a>=<a class="el" href="namespacesslpkix_1_1error.html#a877b8ef37bb9bd7d727bd23c1383181d">error::get_error_string</a>())</td></tr>
-<tr class="separator:a2e3f203fa7bb9a9b4a9a0cd312113101"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:af6d3269d807a7663aef59c967362a77d"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#af6d3269d807a7663aef59c967362a77d">what</a> () const noexcept override</td></tr>
-<tr class="separator:af6d3269d807a7663aef59c967362a77d"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1a4ba264d790cf4b4cb4168c30728284"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#a1a4ba264d790cf4b4cb4168c30728284">reason</a> () const noexcept</td></tr>
-<tr class="separator:a1a4ba264d790cf4b4cb4168c30728284"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac855b3d4d5eb322c3a5586357fa4ff13"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#ac855b3d4d5eb322c3a5586357fa4ff13">BaseException</a> (const std::string &amp;msg, const std::string &amp;<a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#ab4d2db99c194501f8659e939f6e70fa3">reason</a>=<a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">detail::default_reason</a>&lt; BaseType &gt;())</td></tr>
+<tr class="separator:ac855b3d4d5eb322c3a5586357fa4ff13"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:afb2a31adddc57fa11b051d2ad7f0c176"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#afb2a31adddc57fa11b051d2ad7f0c176">BaseException</a> (const <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> &amp;)=default</td></tr>
+<tr class="separator:afb2a31adddc57fa11b051d2ad7f0c176"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7c0c77386160c4880605edd67a95b2e8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#a7c0c77386160c4880605edd67a95b2e8">operator=</a> (const <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> &amp;)=default</td></tr>
+<tr class="separator:a7c0c77386160c4880605edd67a95b2e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a30b2b155a1e74c147188fd03d4ea82d9"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#a30b2b155a1e74c147188fd03d4ea82d9">~BaseException</a> () override=default</td></tr>
+<tr class="separator:a30b2b155a1e74c147188fd03d4ea82d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ab4d2db99c194501f8659e939f6e70fa3"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#ab4d2db99c194501f8659e939f6e70fa3">reason</a> () const noexcept</td></tr>
+<tr class="separator:ab4d2db99c194501f8659e939f6e70fa3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="inherited"></a>
-Additional Inherited Members</h2></td></tr>
-<tr class="inherit_header pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason"><td colspan="2" onclick="javascript:toggleInherit('pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason')"><img src="closed.png" alt="-"/>&#160;Private Member Functions inherited from <a class="el" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html">sslpkix::exception::detail::ExceptionReason</a></td></tr>
-<tr class="memitem:a40e4885bd60956ceaba72b5157411fef inherit pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html#a40e4885bd60956ceaba72b5157411fef">ExceptionReason</a> (const std::string &amp;<a class="el" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html#a90de2a4baa096a319b06a1a38eea60d4">reason</a>)</td></tr>
-<tr class="separator:a40e4885bd60956ceaba72b5157411fef inherit pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a90de2a4baa096a319b06a1a38eea60d4 inherit pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html#a90de2a4baa096a319b06a1a38eea60d4">reason</a> () const noexcept</td></tr>
-<tr class="separator:a90de2a4baa096a319b06a1a38eea60d4 inherit pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac346f8f37b04dbce96bc7ac6bf630758 inherit pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason"><td class="memItemLeft" align="right" valign="top">const char *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html#ac346f8f37b04dbce96bc7ac6bf630758">compose_what</a> (const char *base_what) const noexcept</td></tr>
-<tr class="separator:ac346f8f37b04dbce96bc7ac6bf630758 inherit pub_methods_classsslpkix_1_1exception_1_1detail_1_1ExceptionReason"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
+Private Attributes</h2></td></tr>
+<tr class="memitem:aafe63949e0d853be11aa2903205181c8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">detail::shared_string</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html#aafe63949e0d853be11aa2903205181c8">_reason</a></td></tr>
+<tr class="separator:aafe63949e0d853be11aa2903205181c8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><h3>template&lt;typename BaseType&gt;<br />
 class sslpkix::exception::BaseException&lt; BaseType &gt;</h3>
 
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00036">36</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00058">58</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a2e3f203fa7bb9a9b4a9a0cd312113101"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2e3f203fa7bb9a9b4a9a0cd312113101">&#9670;&nbsp;</a></span>BaseException()</h2>
+<a id="ac855b3d4d5eb322c3a5586357fa4ff13"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac855b3d4d5eb322c3a5586357fa4ff13">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[1/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -145,7 +143,7 @@ template&lt;typename BaseType &gt; </div>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const std::string &amp;&#160;</td>
-          <td class="paramname"><em>reason</em> = <code><a class="el" href="namespacesslpkix_1_1error.html#a877b8ef37bb9bd7d727bd23c1383181d">error::get_error_string</a>()</code>&#160;</td>
+          <td class="paramname"><em>reason</em> = <code><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">detail::default_reason</a>&lt;BaseType&gt;()</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -159,14 +157,20 @@ template&lt;typename BaseType &gt; </div>
   </tr>
 </table>
 </div><div class="memdoc">
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">msg</td><td>What failed. </td></tr>
+    <tr><td class="paramname">reason</td><td>Why it failed. Defaults to the OpenSSL error queue for the <code>std::runtime_error</code> types, and to nothing for the <code>std::logic_error</code> types. </td></tr>
+  </table>
+  </dd>
+</dl>
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00038">38</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00065">65</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 
 </div>
 </div>
-<h2 class="groupheader">Member Function Documentation</h2>
-<a id="a1a4ba264d790cf4b4cb4168c30728284"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a1a4ba264d790cf4b4cb4168c30728284">&#9670;&nbsp;</a></span>reason()</h2>
+<a id="afb2a31adddc57fa11b051d2ad7f0c176"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb2a31adddc57fa11b051d2ad7f0c176">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[2/2]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -177,7 +181,91 @@ template&lt;typename BaseType &gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">std::string <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; BaseType &gt;::reason </td>
+          <td class="memname"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; BaseType &gt;::<a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a>&lt; BaseType &gt; &amp;&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">default</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="a30b2b155a1e74c147188fd03d4ea82d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a30b2b155a1e74c147188fd03d4ea82d9">&#9670;&nbsp;</a></span>~BaseException()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename BaseType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; BaseType &gt;::~<a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">override</span><span class="mlabel">default</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<h2 class="groupheader">Member Function Documentation</h2>
+<a id="a7c0c77386160c4880605edd67a95b2e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7c0c77386160c4880605edd67a95b2e8">&#9670;&nbsp;</a></span>operator=()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename BaseType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a>&amp; <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; BaseType &gt;::operator= </td>
+          <td>(</td>
+          <td class="paramtype">const <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a>&lt; BaseType &gt; &amp;&#160;</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">default</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+</div>
+</div>
+<a id="ab4d2db99c194501f8659e939f6e70fa3"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ab4d2db99c194501f8659e939f6e70fa3">&#9670;&nbsp;</a></span>reason()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename BaseType &gt; </div>
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::string&amp; <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; BaseType &gt;::reason </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td> const</td>
@@ -190,14 +278,17 @@ template&lt;typename BaseType &gt; </div>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00045">45</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00073">73</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 
-<p class="reference">References <a class="el" href="exception_8h_source.html#l00018">sslpkix::exception::detail::ExceptionReason::reason()</a>.</p>
+<p class="reference">References <a class="el" href="exception_8h_source.html#l00078">sslpkix::exception::BaseException&lt; BaseType &gt;::_reason</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00508">sslpkix::detail::decode_spki()</a>.</p>
 
 </div>
 </div>
-<a id="af6d3269d807a7663aef59c967362a77d"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#af6d3269d807a7663aef59c967362a77d">&#9670;&nbsp;</a></span>what()</h2>
+<h2 class="groupheader">Member Data Documentation</h2>
+<a id="aafe63949e0d853be11aa2903205181c8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aafe63949e0d853be11aa2903205181c8">&#9670;&nbsp;</a></span>_reason</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -208,22 +299,19 @@ template&lt;typename BaseType &gt; </div>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const char* <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; BaseType &gt;::what </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td> const</td>
+          <td class="memname"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">detail::shared_string</a> <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; BaseType &gt;::_reason</td>
         </tr>
       </table>
   </td>
   <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">noexcept</span></span>  </td>
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
   </tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00041">41</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00078">78</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 
-<p class="reference">References <a class="el" href="exception_8h_source.html#l00023">sslpkix::exception::detail::ExceptionReason::compose_what()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="exception_8h_source.html#l00073">sslpkix::exception::BaseException&lt; BaseType &gt;::reason()</a>, and <a class="el" href="exception_8h_source.html#l00102">sslpkix::exception::BaseException&lt; std::bad_alloc &gt;::reason()</a>.</p>
 
 </div>
 </div>
@@ -233,7 +321,7 @@ template&lt;typename BaseType &gt; </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Thu Dec 17 2026 04:33:12 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Thu Dec 17 2026 05:03:02 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

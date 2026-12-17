@@ -1,8 +1,5 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="node1" title=" " alt="" coords="43,8,155,35"/>
-<area shape="rect" id="node2" href="$classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html" title=" " alt="" coords="269,5,430,61"/>
-<area shape="rect" id="node3" title=" " alt="" coords="57,125,141,152"/>
-<area shape="rect" id="node4" href="$classsslpkix_1_1exception_1_1BaseException.html" title=" " alt="" coords="240,97,459,138"/>
-<area shape="rect" id="node5" href="$classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html" title=" " alt="" coords="507,97,676,138"/>
-<area shape="rect" id="node6" href="$classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html" title=" " alt="" coords="5,59,192,101"/>
+<area shape="rect" id="node1" title=" " alt="" coords="5,13,89,39"/>
+<area shape="rect" id="node2" href="$classsslpkix_1_1exception_1_1BaseException.html" title=" " alt="" coords="137,5,356,47"/>
+<area shape="rect" id="node3" href="$classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html" title=" " alt="" coords="404,5,573,47"/>
 </map>

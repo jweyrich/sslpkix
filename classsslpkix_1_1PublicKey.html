@@ -224,9 +224,9 @@ Friends</h2></td></tr>
 
 <p>Copies share the <code>EVP_PKEY</code> (its reference count is incremented). Copying a moved-from key gives another moved-from key. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00140">140</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00142">142</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00124">from_der()</a>, <a class="el" href="key_8h_source.html#l00086">from_pem()</a>, <a class="el" href="key_8cpp_source.html#l00060">sslpkix::PrivateKey::public_key()</a>, and <a class="el" href="key_8h_source.html#l00071">wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00125">from_der()</a>, <a class="el" href="key_8h_source.html#l00086">from_pem()</a>, <a class="el" href="key_8cpp_source.html#l00060">sslpkix::PrivateKey::public_key()</a>, and <a class="el" href="key_8h_source.html#l00071">wrap()</a>.</p>
 
 </div>
 </div>
@@ -307,7 +307,7 @@ Friends</h2></td></tr>
 
 <p>Takes ownership of <code>handle</code>, which must not be null. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00277">277</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00280">280</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -337,11 +337,11 @@ Friends</h2></td></tr>
 
 <p>Returns the key's algorithm, or <code><a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a696b031073e74bf2cb98e5ef201d4aa3">KeyType::UNKNOWN</a></code> for a moved-from key or an algorithm this library does not know. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00173">173</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00175">175</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00313">_handle</a>, <a class="el" href="key_8h_source.html#l00041">algorithm_to_key_type()</a>, and <a class="el" href="key__details_8h_source.html#l00059">sslpkix::detail::get_algorithm_type()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00316">_handle</a>, <a class="el" href="key_8h_source.html#l00041">algorithm_to_key_type()</a>, and <a class="el" href="key__details_8h_source.html#l00059">sslpkix::detail::get_algorithm_type()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00041">algorithm_to_key_type()</a>, <a class="el" href="cert_8h_source.html#l00381">sslpkix::Certificate::sign()</a>, and <a class="el" href="cert__req_8h_source.html#l00182">sslpkix::CertificateRequest::sign()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00041">algorithm_to_key_type()</a>, <a class="el" href="cert_8h_source.html#l00389">sslpkix::Certificate::sign()</a>, and <a class="el" href="cert__req_8h_source.html#l00187">sslpkix::CertificateRequest::sign()</a>.</p>
 
 </div>
 </div>
@@ -373,9 +373,9 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00041">41</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00173">algorithm()</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167aff7a7d0ea68cf95f3d4b14e3f2a30767">sslpkix::DH</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a89320dbd4e0a792bc1676fde2d5bccfc">sslpkix::DSA</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a3fd6b696867d70225deda7868308679b">sslpkix::EC</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a169d879179ec936c0570ce7873feba20">sslpkix::ED25519</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a27bbd057c999040efb7eebe5359e357e">sslpkix::ED448</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a445d0434ad7b42aff5bab616ebb41970">sslpkix::RSA</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a696b031073e74bf2cb98e5ef201d4aa3">sslpkix::UNKNOWN</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167af2c08fed6488d1d51758a6b692d9f832">sslpkix::X25519</a>, and <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a64d03f6ab8f00bcbd0bcc30bb5a20558">sslpkix::X448</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00175">algorithm()</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167aff7a7d0ea68cf95f3d4b14e3f2a30767">sslpkix::DH</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a89320dbd4e0a792bc1676fde2d5bccfc">sslpkix::DSA</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a3fd6b696867d70225deda7868308679b">sslpkix::EC</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a169d879179ec936c0570ce7873feba20">sslpkix::ED25519</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a27bbd057c999040efb7eebe5359e357e">sslpkix::ED448</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a445d0434ad7b42aff5bab616ebb41970">sslpkix::RSA</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a696b031073e74bf2cb98e5ef201d4aa3">sslpkix::UNKNOWN</a>, <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167af2c08fed6488d1d51758a6b692d9f832">sslpkix::X25519</a>, and <a class="el" href="namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a64d03f6ab8f00bcbd0bcc30bb5a20558">sslpkix::X448</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00173">algorithm()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00175">algorithm()</a>.</p>
 
 </div>
 </div>
@@ -410,9 +410,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00201">201</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00203">203</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00284">checked()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00287">checked()</a>.</p>
 
 </div>
 </div>
@@ -447,9 +447,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00181">181</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00183">183</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00284">checked()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00287">checked()</a>.</p>
 
 </div>
 </div>
@@ -484,11 +484,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00210">210</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00212">212</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00284">checked()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00287">checked()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00381">sslpkix::Certificate::sign()</a>, and <a class="el" href="cert__req_8h_source.html#l00182">sslpkix::CertificateRequest::sign()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00389">sslpkix::Certificate::sign()</a>, and <a class="el" href="cert__req_8h_source.html#l00187">sslpkix::CertificateRequest::sign()</a>.</p>
 
 </div>
 </div>
@@ -523,11 +523,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00284">284</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00287">287</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00313">_handle</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00316">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00201">base_type()</a>, <a class="el" href="key_8h_source.html#l00181">bit_length()</a>, <a class="el" href="key_8h_source.html#l00210">can_sign()</a>, <a class="el" href="key_8h_source.html#l00218">print_ex()</a>, <a class="el" href="key_8h_source.html#l00472">sslpkix::PrivateKey::print_private_ex()</a>, <a class="el" href="key_8cpp_source.html#l00060">sslpkix::PrivateKey::public_key()</a>, <a class="el" href="key_8h_source.html#l00238">save()</a>, <a class="el" href="key_8h_source.html#l00462">sslpkix::PrivateKey::save_private()</a>, and <a class="el" href="key_8h_source.html#l00189">type_name()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00203">base_type()</a>, <a class="el" href="key_8h_source.html#l00183">bit_length()</a>, <a class="el" href="key_8h_source.html#l00212">can_sign()</a>, <a class="el" href="key_8h_source.html#l00220">print_ex()</a>, <a class="el" href="key_8h_source.html#l00477">sslpkix::PrivateKey::print_private_ex()</a>, <a class="el" href="key_8cpp_source.html#l00060">sslpkix::PrivateKey::public_key()</a>, <a class="el" href="key_8h_source.html#l00240">save()</a>, <a class="el" href="key_8h_source.html#l00466">sslpkix::PrivateKey::save_private()</a>, and <a class="el" href="key_8h_source.html#l00191">type_name()</a>.</p>
 
 </div>
 </div>
@@ -574,11 +574,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00124">124</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00125">125</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00140">PublicKey()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00142">PublicKey()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00503">sslpkix::detail::decode_spki()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00508">sslpkix::detail::decode_spki()</a>.</p>
 
 </div>
 </div>
@@ -615,9 +615,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00100">100</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00101">101</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00086">from_pem()</a>, and <a class="el" href="iosink_8h_source.html#l00080">sslpkix::FileSink::open()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00086">from_pem()</a>, and <a class="el" href="iosink_8h_source.html#l00081">sslpkix::FileSink::open()</a>.</p>
 
 </div>
 </div>
@@ -654,9 +654,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00112">112</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00113">113</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00086">from_pem()</a>, and <a class="el" href="key_8h_source.html#l00306">open_memory_sink()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00086">from_pem()</a>, and <a class="el" href="key_8h_source.html#l00309">open_memory_sink()</a>.</p>
 
 </div>
 </div>
@@ -694,9 +694,9 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00086">86</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00047">sslpkix::IoSink::handle()</a>, <a class="el" href="key_8h_source.html#l00140">PublicKey()</a>, and <a class="el" href="iosink_8h_source.html#l00063">sslpkix::IoSink::source()</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00048">sslpkix::IoSink::handle()</a>, <a class="el" href="key_8h_source.html#l00142">PublicKey()</a>, and <a class="el" href="iosink_8h_source.html#l00064">sslpkix::IoSink::source()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00100">from_file()</a>, and <a class="el" href="key_8h_source.html#l00112">from_memory()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00101">from_file()</a>, and <a class="el" href="key_8h_source.html#l00113">from_memory()</a>.</p>
 
 </div>
 </div>
@@ -725,11 +725,11 @@ Friends</h2></td></tr>
 
 <p>Returns the underlying <code>EVP_PKEY</code>, for calls to the OpenSSL API. The key keeps ownership: call <code>EVP_PKEY_up_ref</code> to keep the handle beyond the lifetime of every copy. Returns null only for a moved-from key. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00158">158</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00160">160</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00313">_handle</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00316">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00500">sslpkix::Certificate::matches_private_key()</a>, <a class="el" href="cert__req_8h_source.html#l00243">sslpkix::CertificateRequest::matches_private_key()</a>, <a class="el" href="cert_8h_source.html#l00360">sslpkix::Certificate::set_pubkey()</a>, <a class="el" href="cert__req_8h_source.html#l00160">sslpkix::CertificateRequest::set_pubkey()</a>, <a class="el" href="key_8h_source.html#l00296">share()</a>, <a class="el" href="cert_8h_source.html#l00381">sslpkix::Certificate::sign()</a>, <a class="el" href="cert__req_8h_source.html#l00182">sslpkix::CertificateRequest::sign()</a>, <a class="el" href="cert_8h_source.html#l00488">sslpkix::Certificate::verify_signature()</a>, <a class="el" href="cert__req_8h_source.html#l00231">sslpkix::CertificateRequest::verify_signature()</a>, <a class="el" href="key_8h_source.html#l00071">wrap()</a>, and <a class="el" href="key_8h_source.html#l00335">sslpkix::PrivateKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00512">sslpkix::Certificate::matches_private_key()</a>, <a class="el" href="cert__req_8h_source.html#l00251">sslpkix::CertificateRequest::matches_private_key()</a>, <a class="el" href="cert_8h_source.html#l00367">sslpkix::Certificate::set_pubkey()</a>, <a class="el" href="cert__req_8h_source.html#l00164">sslpkix::CertificateRequest::set_pubkey()</a>, <a class="el" href="key_8h_source.html#l00299">share()</a>, <a class="el" href="cert_8h_source.html#l00389">sslpkix::Certificate::sign()</a>, <a class="el" href="cert__req_8h_source.html#l00187">sslpkix::CertificateRequest::sign()</a>, <a class="el" href="cert_8h_source.html#l00500">sslpkix::Certificate::verify_signature()</a>, <a class="el" href="cert__req_8h_source.html#l00239">sslpkix::CertificateRequest::verify_signature()</a>, <a class="el" href="key_8h_source.html#l00071">wrap()</a>, and <a class="el" href="key_8h_source.html#l00338">sslpkix::PrivateKey::wrap()</a>.</p>
 
 </div>
 </div>
@@ -758,11 +758,11 @@ Friends</h2></td></tr>
 
 <p>Returns false only for a moved-from key. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00165">165</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00167">167</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00313">_handle</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00316">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00500">sslpkix::Certificate::matches_private_key()</a>, <a class="el" href="cert__req_8h_source.html#l00243">sslpkix::CertificateRequest::matches_private_key()</a>, <a class="el" href="cert_8h_source.html#l00360">sslpkix::Certificate::set_pubkey()</a>, <a class="el" href="cert__req_8h_source.html#l00160">sslpkix::CertificateRequest::set_pubkey()</a>, <a class="el" href="cert_8h_source.html#l00381">sslpkix::Certificate::sign()</a>, <a class="el" href="cert__req_8h_source.html#l00182">sslpkix::CertificateRequest::sign()</a>, <a class="el" href="cert_8h_source.html#l00488">sslpkix::Certificate::verify_signature()</a>, and <a class="el" href="cert__req_8h_source.html#l00231">sslpkix::CertificateRequest::verify_signature()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00512">sslpkix::Certificate::matches_private_key()</a>, <a class="el" href="cert__req_8h_source.html#l00251">sslpkix::CertificateRequest::matches_private_key()</a>, <a class="el" href="cert_8h_source.html#l00367">sslpkix::Certificate::set_pubkey()</a>, <a class="el" href="cert__req_8h_source.html#l00164">sslpkix::CertificateRequest::set_pubkey()</a>, <a class="el" href="cert_8h_source.html#l00389">sslpkix::Certificate::sign()</a>, <a class="el" href="cert__req_8h_source.html#l00187">sslpkix::CertificateRequest::sign()</a>, <a class="el" href="cert_8h_source.html#l00500">sslpkix::Certificate::verify_signature()</a>, and <a class="el" href="cert__req_8h_source.html#l00239">sslpkix::CertificateRequest::verify_signature()</a>.</p>
 
 </div>
 </div>
@@ -800,11 +800,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00306">306</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00309">309</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00161">sslpkix::MemorySink::open_ro()</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00167">sslpkix::MemorySink::open_ro()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00112">from_memory()</a>, and <a class="el" href="key_8h_source.html#l00386">sslpkix::PrivateKey::from_memory()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00113">from_memory()</a>, and <a class="el" href="key_8h_source.html#l00390">sslpkix::PrivateKey::from_memory()</a>.</p>
 
 </div>
 </div>
@@ -832,9 +832,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00142">142</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00144">144</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00313">_handle</a>, and <a class="el" href="key_8h_source.html#l00296">share()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00316">_handle</a>, and <a class="el" href="key_8h_source.html#l00299">share()</a>.</p>
 
 </div>
 </div>
@@ -896,9 +896,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00226">226</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00228">228</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00218">print_ex()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00220">print_ex()</a>.</p>
 
 </div>
 </div>
@@ -934,11 +934,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00218">218</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00220">220</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00284">checked()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00287">checked()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00226">print()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00228">print()</a>.</p>
 
 </div>
 </div>
@@ -975,9 +975,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00238">238</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00240">240</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00284">checked()</a>, <a class="el" href="iosink_8h_source.html#l00047">sslpkix::IoSink::handle()</a>, and <a class="el" href="iosink_8h_source.html#l00063">sslpkix::IoSink::source()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00287">checked()</a>, <a class="el" href="iosink_8h_source.html#l00048">sslpkix::IoSink::handle()</a>, and <a class="el" href="iosink_8h_source.html#l00064">sslpkix::IoSink::source()</a>.</p>
 
 </div>
 </div>
@@ -1013,11 +1013,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00296">296</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00299">299</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00158">handle()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00160">handle()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00142">operator=()</a>, <a class="el" href="key_8h_source.html#l00071">wrap()</a>, and <a class="el" href="key_8h_source.html#l00335">sslpkix::PrivateKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00144">operator=()</a>, <a class="el" href="key_8h_source.html#l00071">wrap()</a>, and <a class="el" href="key_8h_source.html#l00338">sslpkix::PrivateKey::wrap()</a>.</p>
 
 </div>
 </div>
@@ -1052,9 +1052,9 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00189">189</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00191">191</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00284">checked()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00287">checked()</a>.</p>
 
 </div>
 </div>
@@ -1093,7 +1093,7 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00071">71</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00158">handle()</a>, <a class="el" href="key__details_8h_source.html#l00067">sslpkix::detail::has_public_key()</a>, <a class="el" href="key_8h_source.html#l00140">PublicKey()</a>, and <a class="el" href="key_8h_source.html#l00296">share()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00160">handle()</a>, <a class="el" href="key__details_8h_source.html#l00067">sslpkix::detail::has_public_key()</a>, <a class="el" href="key_8h_source.html#l00142">PublicKey()</a>, and <a class="el" href="key_8h_source.html#l00299">share()</a>.</p>
 
 </div>
 </div>
@@ -1132,7 +1132,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00269">269</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00272">272</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -1172,7 +1172,7 @@ Friends</h2></td></tr>
 
 <p>Compares the public parts of two keys. A moved-from key equals only another moved-from key. Keys of different types compare as different. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00248">248</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00251">251</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -1196,9 +1196,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00315">315</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00318">318</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00353">sslpkix::PrivateKey::from_pem()</a>, <a class="el" href="key_8h_source.html#l00401">sslpkix::PrivateKey::generate()</a>, and <a class="el" href="key_8h_source.html#l00335">sslpkix::PrivateKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00356">sslpkix::PrivateKey::from_pem()</a>, <a class="el" href="key_8h_source.html#l00405">sslpkix::PrivateKey::generate()</a>, and <a class="el" href="key_8h_source.html#l00338">sslpkix::PrivateKey::wrap()</a>.</p>
 
 </div>
 </div>
@@ -1223,9 +1223,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00313">313</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00316">316</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00173">algorithm()</a>, <a class="el" href="key_8h_source.html#l00284">checked()</a>, <a class="el" href="key_8h_source.html#l00158">handle()</a>, <a class="el" href="key_8h_source.html#l00165">has_handle()</a>, and <a class="el" href="key_8h_source.html#l00142">operator=()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00175">algorithm()</a>, <a class="el" href="key_8h_source.html#l00287">checked()</a>, <a class="el" href="key_8h_source.html#l00160">handle()</a>, <a class="el" href="key_8h_source.html#l00167">has_handle()</a>, and <a class="el" href="key_8h_source.html#l00144">operator=()</a>.</p>
 
 </div>
 </div>
@@ -1235,7 +1235,7 @@ Friends</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Thu Dec 17 2026 04:33:12 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Thu Dec 17 2026 05:03:02 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

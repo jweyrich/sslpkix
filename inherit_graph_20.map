@@ -1,3 +1,4 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="node1" href="$structsslpkix_1_1traits_1_1DH.html" title=" " alt="" coords="5,5,144,32"/>
+<area shape="rect" id="node1" href="$classsslpkix_1_1PublicKey.html" title="A public key: a value type that holds a reference to an OpenSSL EVP_PKEY." alt="" coords="5,5,144,32"/>
+<area shape="rect" id="node2" href="$classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part." alt="" coords="192,5,339,32"/>
 </map>

@@ -1,6 +1,5 @@
 <map id="sslpkix::exception::BaseException&lt; BaseType &gt;" name="sslpkix::exception::BaseException&lt; BaseType &gt;">
-<area shape="rect" id="node1" title=" " alt="" coords="18,95,237,136"/>
-<area shape="rect" id="node4" href="$classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html" title=" " alt="" coords="43,184,212,225"/>
-<area shape="rect" id="node2" title=" " alt="" coords="5,13,89,39"/>
-<area shape="rect" id="node3" href="$classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html" title=" " alt="" coords="114,5,301,47"/>
+<area shape="rect" id="node1" title=" " alt="" coords="5,80,224,121"/>
+<area shape="rect" id="node3" href="$classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html" title=" " alt="" coords="30,169,199,211"/>
+<area shape="rect" id="node2" title=" " alt="" coords="73,5,157,32"/>
 </map>

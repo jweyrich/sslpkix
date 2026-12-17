@@ -1,5 +1,4 @@
 var searchData=
 [
-  ['underflowerror_599',['UnderflowError',['../namespacesslpkix_1_1exception.html#abbd6a79eef373595bed240a5f1913f02',1,'sslpkix::exception']]],
-  ['unique_5fptr_5ftype_600',['unique_ptr_type',['../classsslpkix_1_1CertificateRequest.html#a118888a846ea3a144395a809ae5ce396',1,'sslpkix::CertificateRequest']]]
+  ['shared_5fstring_603',['shared_string',['../namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4',1,'sslpkix::exception::detail']]]
 ];

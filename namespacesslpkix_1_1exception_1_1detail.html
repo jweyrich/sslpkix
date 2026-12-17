@@ -68,21 +68,142 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#nested-classes">Classes</a>  </div>
+<a href="#typedef-members">Typedefs</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle">
 <div class="title">sslpkix::exception::detail Namespace Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html">ExceptionReason</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:a5daa31241eb8557c143508a7c67be4d4"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">shared_string</a> = std::shared_ptr&lt; const std::string &gt;</td></tr>
+<tr class="separator:a5daa31241eb8557c143508a7c67be4d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a689ce6227f4d478eeb64815abae66ceb"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">shared_string</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a689ce6227f4d478eeb64815abae66ceb">make_shared_string</a> (std::string str)</td></tr>
+<tr class="separator:a689ce6227f4d478eeb64815abae66ceb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7a4c42c663cdd96486054363390e90fe"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a7a4c42c663cdd96486054363390e90fe">compose_what</a> (const std::string &amp;msg, const std::string &amp;reason)</td></tr>
+<tr class="separator:a7a4c42c663cdd96486054363390e90fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32a69a4073a0002812c9ec233865e1e8"><td class="memTemplParams" colspan="2">template&lt;typename BaseType &gt; </td></tr>
+<tr class="memitem:a32a69a4073a0002812c9ec233865e1e8"><td class="memTemplItemLeft" align="right" valign="top">std::string&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">default_reason</a> ()</td></tr>
+<tr class="memdesc:a32a69a4073a0002812c9ec233865e1e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reason an exception of type <code>BaseType</code> gets when its thrower gives none.  <a href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">More...</a><br /></td></tr>
+<tr class="separator:a32a69a4073a0002812c9ec233865e1e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
+<h2 class="groupheader">Typedef Documentation</h2>
+<a id="a5daa31241eb8557c143508a7c67be4d4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5daa31241eb8557c143508a7c67be4d4">&#9670;&nbsp;</a></span>shared_string</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">sslpkix::exception::detail::shared_string</a> = typedef std::shared_ptr&lt;const std::string&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00033">33</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
+<h2 class="groupheader">Function Documentation</h2>
+<a id="a7a4c42c663cdd96486054363390e90fe"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a7a4c42c663cdd96486054363390e90fe">&#9670;&nbsp;</a></span>compose_what()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string sslpkix::exception::detail::compose_what </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>msg</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>reason</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00039">39</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
+<a id="a32a69a4073a0002812c9ec233865e1e8"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a32a69a4073a0002812c9ec233865e1e8">&#9670;&nbsp;</a></span>default_reason()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename BaseType &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string sslpkix::exception::detail::default_reason </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>The reason an exception of type <code>BaseType</code> gets when its thrower gives none. </p>
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00047">47</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+<p class="reference">References <a class="el" href="error_8cpp_source.html#l00009">sslpkix::error::get_error_string()</a>.</p>
+
+</div>
+</div>
+<a id="a689ce6227f4d478eeb64815abae66ceb"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a689ce6227f4d478eeb64815abae66ceb">&#9670;&nbsp;</a></span>make_shared_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">shared_string</a> sslpkix::exception::detail::make_shared_string </td>
+          <td>(</td>
+          <td class="paramtype">std::string&#160;</td>
+          <td class="paramname"><em>str</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00035">35</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Thu Dec 17 2026 04:33:12 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Thu Dec 17 2026 05:03:02 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

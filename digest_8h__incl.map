@@ -1,11 +1,13 @@
 <map id="digest.h" name="digest.h">
-<area shape="rect" id="node1" title=" " alt="" coords="359,5,434,32"/>
-<area shape="rect" id="node2" href="$key__details_8h.html" title=" " alt="" coords="126,80,321,107"/>
-<area shape="rect" id="node5" title=" " alt="" coords="297,229,384,256"/>
-<area shape="rect" id="node8" title=" " alt="" coords="279,155,391,181"/>
-<area shape="rect" id="node9" title=" " alt="" coords="467,80,612,107"/>
-<area shape="rect" id="node3" href="$exception_8h.html" title=" " alt="" coords="5,155,153,181"/>
-<area shape="rect" id="node7" title=" " alt="" coords="178,155,255,181"/>
-<area shape="rect" id="node4" title=" " alt="" coords="50,304,109,331"/>
-<area shape="rect" id="node6" href="$error_8h.html" title=" " alt="" coords="70,229,185,256"/>
+<area shape="rect" id="node1" title=" " alt="" coords="421,5,496,32"/>
+<area shape="rect" id="node2" href="$key__details_8h.html" title=" " alt="" coords="171,80,365,107"/>
+<area shape="rect" id="node6" title=" " alt="" coords="489,229,575,256"/>
+<area shape="rect" id="node10" title=" " alt="" coords="335,155,447,181"/>
+<area shape="rect" id="node11" title=" " alt="" coords="522,80,667,107"/>
+<area shape="rect" id="node3" href="$exception_8h.html" title=" " alt="" coords="162,155,310,181"/>
+<area shape="rect" id="node4" title=" " alt="" coords="5,229,83,256"/>
+<area shape="rect" id="node5" title=" " alt="" coords="107,229,157,256"/>
+<area shape="rect" id="node7" title=" " alt="" coords="271,304,329,331"/>
+<area shape="rect" id="node8" title=" " alt="" coords="233,229,325,256"/>
+<area shape="rect" id="node9" href="$error_8h.html" title=" " alt="" coords="349,229,464,256"/>
 </map>

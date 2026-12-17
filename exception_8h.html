@@ -70,23 +70,30 @@ $(function() {
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
 <a href="#namespaces">Namespaces</a> &#124;
-<a href="#typedef-members">Typedefs</a>  </div>
+<a href="#typedef-members">Typedefs</a> &#124;
+<a href="#func-members">Functions</a>  </div>
   <div class="headertitle">
 <div class="title">exception.h File Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;string&gt;</code><br />
+<div class="textblock"><code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;new&gt;</code><br />
 <code>#include &lt;stdexcept&gt;</code><br />
+<code>#include &lt;string&gt;</code><br />
+<code>#include &lt;type_traits&gt;</code><br />
 <code>#include &quot;<a class="el" href="error_8h_source.html">sslpkix/error.h</a>&quot;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for exception.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="exception_8h__incl.png" border="0" usemap="#aexception_8h" alt=""/></div>
 <map name="aexception_8h" id="aexception_8h">
-<area shape="rect" title=" " alt="" coords="16,5,115,32"/>
-<area shape="rect" title=" " alt="" coords="57,155,116,181"/>
-<area shape="rect" title=" " alt="" coords="22,80,109,107"/>
-<area shape="rect" href="error_8h.html" title=" " alt="" coords="133,80,248,107"/>
+<area shape="rect" title=" " alt="" coords="215,5,313,32"/>
+<area shape="rect" title=" " alt="" coords="5,80,83,107"/>
+<area shape="rect" title=" " alt="" coords="107,80,157,107"/>
+<area shape="rect" title=" " alt="" coords="181,80,267,107"/>
+<area shape="rect" title=" " alt="" coords="381,155,440,181"/>
+<area shape="rect" title=" " alt="" coords="343,80,435,107"/>
+<area shape="rect" href="error_8h.html" title=" " alt="" coords="460,80,575,107"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -117,8 +124,6 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1detail_1_1ExceptionReason.html">sslpkix::exception::detail::ExceptionReason</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException&lt; BaseType &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html">sslpkix::exception::BaseException&lt; std::bad_alloc &gt;</a></td></tr>
@@ -135,6 +140,8 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="typedef-members"></a>
 Typedefs</h2></td></tr>
+<tr class="memitem:a5daa31241eb8557c143508a7c67be4d4"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">sslpkix::exception::detail::shared_string</a> = std::shared_ptr&lt; const std::string &gt;</td></tr>
+<tr class="separator:a5daa31241eb8557c143508a7c67be4d4"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a835c2cc6acf0f34a375c8d1ca1c89cd3"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception.html#a835c2cc6acf0f34a375c8d1ca1c89cd3">sslpkix::exception::BadAllocError</a> = BaseException&lt; std::bad_alloc &gt;</td></tr>
 <tr class="separator:a835c2cc6acf0f34a375c8d1ca1c89cd3"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a8043e0bffb257baf61617ebb3a3f3543"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception.html#a8043e0bffb257baf61617ebb3a3f3543">sslpkix::exception::DomainError</a> = BaseException&lt; std::domain_error &gt;</td></tr>
@@ -155,11 +162,22 @@ Typedefs</h2></td></tr>
 <tr class="separator:abb2e6232495b42c30414b28f138a5197"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:abbd6a79eef373595bed240a5f1913f02"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception.html#abbd6a79eef373595bed240a5f1913f02">sslpkix::exception::UnderflowError</a> = BaseException&lt; std::underflow_error &gt;</td></tr>
 <tr class="separator:abbd6a79eef373595bed240a5f1913f02"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
+Functions</h2></td></tr>
+<tr class="memitem:a689ce6227f4d478eeb64815abae66ceb"><td class="memItemLeft" align="right" valign="top">shared_string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a689ce6227f4d478eeb64815abae66ceb">sslpkix::exception::detail::make_shared_string</a> (std::string str)</td></tr>
+<tr class="separator:a689ce6227f4d478eeb64815abae66ceb"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a7a4c42c663cdd96486054363390e90fe"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a7a4c42c663cdd96486054363390e90fe">sslpkix::exception::detail::compose_what</a> (const std::string &amp;msg, const std::string &amp;reason)</td></tr>
+<tr class="separator:a7a4c42c663cdd96486054363390e90fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a32a69a4073a0002812c9ec233865e1e8"><td class="memTemplParams" colspan="2">template&lt;typename BaseType &gt; </td></tr>
+<tr class="memitem:a32a69a4073a0002812c9ec233865e1e8"><td class="memTemplItemLeft" align="right" valign="top">std::string&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">sslpkix::exception::detail::default_reason</a> ()</td></tr>
+<tr class="memdesc:a32a69a4073a0002812c9ec233865e1e8"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reason an exception of type <code>BaseType</code> gets when its thrower gives none.  <a href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">More...</a><br /></td></tr>
+<tr class="separator:a32a69a4073a0002812c9ec233865e1e8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Thu Dec 17 2026 04:33:12 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Thu Dec 17 2026 05:03:02 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
