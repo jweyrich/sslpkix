@@ -1,0 +1,31 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+
+# The public headers include <openssl/*.h> and call libcrypto inline, so they
+# are compiled into the consumer and must see the OpenSSL that sslpkix was
+# built against. Unless the consumer chose an installation, point FindOpenSSL
+# at that one first, then reject a different major version.
+set(_sslpkix_openssl_hint FALSE)
+if(NOT DEFINED OPENSSL_ROOT_DIR AND NOT DEFINED ENV{OPENSSL_ROOT_DIR}
+   AND NOT DEFINED OpenSSL_ROOT AND NOT DEFINED ENV{OpenSSL_ROOT})
+    set(OPENSSL_ROOT_DIR "@SSLPKIX_OPENSSL_ROOT@")
+    set(_sslpkix_openssl_hint TRUE)
+endif()
+find_dependency(OpenSSL COMPONENTS Crypto)
+if(_sslpkix_openssl_hint)
+    unset(OPENSSL_ROOT_DIR)
+endif()
+unset(_sslpkix_openssl_hint)
+
+string(REGEX MATCH "^[0-9]+" _sslpkix_openssl_major "${OPENSSL_VERSION}")
+if(NOT _sslpkix_openssl_major STREQUAL "@SSLPKIX_OPENSSL_VERSION_MAJOR@")
+    set(${CMAKE_FIND_PACKAGE_NAME}_FOUND FALSE)
+    set(${CMAKE_FIND_PACKAGE_NAME}_NOT_FOUND_MESSAGE
+        "sslpkix was built against OpenSSL @OPENSSL_VERSION@, but found OpenSSL ${OPENSSL_VERSION} in ${OPENSSL_INCLUDE_DIR}. Set OPENSSL_ROOT_DIR to an OpenSSL @SSLPKIX_OPENSSL_VERSION_MAJOR@.x installation.")
+    unset(_sslpkix_openssl_major)
+    return()
+endif()
+unset(_sslpkix_openssl_major)
+
+include("${CMAKE_CURRENT_LIST_DIR}/sslpkixTargets.cmake")
