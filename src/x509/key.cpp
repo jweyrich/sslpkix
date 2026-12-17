@@ -134,6 +134,49 @@ namespace factory {
         return pkey;
     }
 
+    EVP_PKEY* generate_key_with_paramgen(const char* key_type_name, const OSSL_PARAM* paramgen_params) {
+        if (!key_type_name) {
+            throw error::key::InvalidArgumentError("key_type_name must not be null");
+        }
+
+        // Step 1: generate the domain parameters
+        evp_pkey_ctx_ptr param_ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
+        if (!param_ctx) {
+            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
+        }
+
+        if (EVP_PKEY_paramgen_init(param_ctx.get()) != 1) {
+            throw error::key::RuntimeError("Failed on EVP_PKEY_paramgen_init");
+        }
+
+        if (paramgen_params && EVP_PKEY_CTX_set_params(param_ctx.get(), paramgen_params) != 1) {
+            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_set_params");
+        }
+
+        EVP_PKEY* raw_domain_params = nullptr;
+        if (EVP_PKEY_generate(param_ctx.get(), &raw_domain_params) != 1) {
+            throw error::key::RuntimeError("Failed on EVP_PKEY_generate (paramgen)");
+        }
+        std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> domain_params(raw_domain_params, EVP_PKEY_free);
+
+        // Step 2: generate the key from the domain parameters
+        evp_pkey_ctx_ptr key_ctx(EVP_PKEY_CTX_new_from_pkey(nullptr, domain_params.get(), nullptr), EVP_PKEY_CTX_free);
+        if (!key_ctx) {
+            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_pkey");
+        }
+
+        if (EVP_PKEY_keygen_init(key_ctx.get()) != 1) {
+            throw error::key::RuntimeError("Failed on EVP_PKEY_keygen_init");
+        }
+
+        EVP_PKEY* pkey = nullptr;
+        if (EVP_PKEY_generate(key_ctx.get(), &pkey) != 1) {
+            throw error::key::RuntimeError("Failed on EVP_PKEY_generate (keygen)");
+        }
+
+        return pkey;
+    }
+
 } // namespace factory
 
 } // namespace sslpkix
