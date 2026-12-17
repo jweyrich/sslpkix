@@ -1,65 +1,111 @@
 #pragma once
 
-#include <string>
+#include <memory>
+#include <new>
 #include <stdexcept>
+#include <string>
+#include <type_traits>
 #include "sslpkix/error.h"
 
 namespace sslpkix {
 
+/**
+ * Exceptions and the OpenSSL error queue.
+ *
+ * An exception that reports a failed OpenSSL call (`RuntimeError`, `BadAllocError` and the
+ * other `std::runtime_error` types) takes the calling thread's OpenSSL error queue as its
+ * reason, and empties the queue. Every operation that can fail inside OpenSSL clears the queue
+ * before its first OpenSSL call, so the reason names only errors from that operation, not
+ * ones left by an earlier call.
+ *
+ * An exception that reports a broken precondition (`InvalidArgumentError`, `LogicError` and the
+ * other `std::logic_error` types) has an empty reason and leaves the queue alone, because no
+ * OpenSSL call failed.
+ *
+ * The message, `what()`, is composed once, in the constructor: reading it does not allocate,
+ * and threads can read it concurrently. Copying an exception does not allocate either.
+ */
 namespace exception {
 
 namespace detail {
 
-class ExceptionReason {
-public:
-    explicit ExceptionReason(const std::string& reason)
-        : _reason(reason) {}
+// Shared, so that copying an exception cannot throw.
+using shared_string = std::shared_ptr<const std::string>;
 
-    std::string reason() const noexcept {
-        return _reason;
+inline shared_string make_shared_string(std::string str) {
+    return std::make_shared<const std::string>(std::move(str));
+}
+
+inline std::string compose_what(const std::string& msg, const std::string& reason) {
+    return reason.empty() ? msg : msg + ". Reason: " + reason;
+}
+
+/**
+ * @brief The reason an exception of type `BaseType` gets when its thrower gives none.
+ */
+template <typename BaseType>
+std::string default_reason() {
+    if constexpr (std::is_base_of_v<std::logic_error, BaseType>) {
+        return std::string();
+    } else {
+        return error::get_error_string();
     }
-
-protected:
-    const char* compose_what(const char* base_what) const noexcept {
-        _what = std::string(base_what) + ". Reason: " + _reason;
-        return _what.c_str();
-    }
-
-private:
-    const std::string _reason;
-    mutable std::string _what;
-};
+}
 
 } // namespace detail
 
 template <typename BaseType>
-class BaseException : public BaseType, private detail::ExceptionReason {
+class BaseException : public BaseType {
 public:
-    explicit BaseException(const std::string& msg, const std::string& reason = error::get_error_string())
-        : BaseType(msg), detail::ExceptionReason(reason) {}
+    /**
+     * @param msg What failed.
+     * @param reason Why it failed. Defaults to the OpenSSL error queue for the
+     * `std::runtime_error` types, and to nothing for the `std::logic_error` types.
+     */
+    explicit BaseException(const std::string& msg, const std::string& reason = detail::default_reason<BaseType>())
+        : BaseType(detail::compose_what(msg, reason)), _reason(detail::make_shared_string(reason)) {}
 
-    const char* what() const noexcept override {
-        return compose_what(BaseType::what());
+    // No move operations, so that a moved-from exception keeps its reason. Copying cannot throw.
+    BaseException(const BaseException&) = default;
+    BaseException& operator=(const BaseException&) = default;
+    ~BaseException() override = default;
+
+    const std::string& reason() const noexcept {
+        return *_reason;
     }
 
-    std::string reason() const noexcept {
-        return detail::ExceptionReason::reason();
-    }
+private:
+    detail::shared_string _reason;
 };
 
+// std::bad_alloc cannot hold a message, so this one keeps its own.
 template <>
-class BaseException<std::bad_alloc> : public std::bad_alloc, private detail::ExceptionReason {
+class BaseException<std::bad_alloc> : public std::bad_alloc {
 public:
-    explicit BaseException(const std::string& reason = error::get_error_string())
-        : std::bad_alloc(), detail::ExceptionReason(reason) {}
+    /**
+     * @param msg What failed.
+     * @param reason Why it failed. Defaults to the OpenSSL error queue.
+     */
+    explicit BaseException(const std::string& msg, const std::string& reason = detail::default_reason<std::bad_alloc>())
+        : std::bad_alloc(), _what(detail::make_shared_string(detail::compose_what(msg, reason))),
+          _reason(detail::make_shared_string(reason)) {}
+
+    // No move operations, so that a moved-from exception keeps its message. Copying cannot throw.
+    BaseException(const BaseException&) = default;
+    BaseException& operator=(const BaseException&) = default;
+    ~BaseException() override = default;
 
     const char* what() const noexcept override {
-        return compose_what(std::bad_alloc::what());
+        return _what->c_str();
     }
 
-    std::string reason() const noexcept {
-        return detail::ExceptionReason::reason();
+    const std::string& reason() const noexcept {
+        return *_reason;
     }
+
+private:
+    detail::shared_string _what;
+    detail::shared_string _reason;
 };
 
 using BadAllocError = BaseException<std::bad_alloc>;

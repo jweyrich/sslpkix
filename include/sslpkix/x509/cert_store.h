@@ -4,6 +4,7 @@
 #include "sslpkix/x509/cert.h"
 #include <memory> // For std::unique_ptr and std::move
 #include <openssl/x509_vfy.h> // For X509_STORE_CTX
+#include <openssl/err.h> // For ERR_clear_error
 
 namespace sslpkix {
 
@@ -51,6 +52,7 @@ public:
 
 public:
     CertificateStore() {
+        ERR_clear_error();
         auto new_handle = handle_ptr(X509_STORE_new(), Deleter());
         if (!new_handle) {
             throw error::cert_store::BadAllocError("Failed to create certificate store");
@@ -138,6 +140,7 @@ public:
 
 public:
     CertificateStoreContext(const CertificateStore& store) : _store(store) {
+        ERR_clear_error();
         auto new_handle = handle_ptr(X509_STORE_CTX_new(), Deleter());
         if (!new_handle) {
             throw error::cert_store_context::BadAllocError("Failed to create certificate store context");

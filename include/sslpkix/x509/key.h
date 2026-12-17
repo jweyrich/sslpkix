@@ -11,7 +11,7 @@
 #include <string>
 #include <type_traits> // For std::enable_if_t and std::is_invocable_v
 #include <utility> // For std::forward and std::move
-#include <openssl/err.h> // For ERR_set_mark, ERR_pop_to_mark
+#include <openssl/err.h> // For ERR_clear_error, ERR_set_mark, ERR_pop_to_mark
 #include <openssl/evp.h> // For EVP_PKEY
 #include <openssl/pem.h> // For PEM_read_*, PEM_write_*, etc
 #include <openssl/x509.h> // For d2i_PUBKEY_ex, i2d_X509_PUBKEY
@@ -84,6 +84,7 @@ public:
      * @throws `error::key::RuntimeError` if the sink does not contain a valid PEM public key.
      */
     static PublicKey from_pem(IoSink& sink) {
+        ERR_clear_error();
         EVP_PKEY* key = PEM_read_bio_PUBKEY_ex(sink.handle(), nullptr, nullptr, nullptr, nullptr, nullptr);
         if (!key) {
             throw error::key::RuntimeError("Failed to load public key from " + sink.source());
@@ -126,6 +127,7 @@ public:
             throw error::key::InvalidArgumentError("DER data cannot be empty");
         }
         const unsigned char* p = der;
+        ERR_clear_error();
         EVP_PKEY* key = d2i_PUBKEY_ex(nullptr, &p, length, nullptr, nullptr);
         if (!key) {
             throw error::key::RuntimeError("Failed to decode DER public key");
@@ -236,6 +238,7 @@ public:
      * @throws `error::key::RuntimeError` if the key cannot be written.
      */
     void save(IoSink& sink) const {
+        ERR_clear_error();
         if (!PEM_write_bio_PUBKEY(sink.handle(), checked())) {
             throw error::key::RuntimeError("Failed to save public key to " + sink.source());
         }
@@ -351,6 +354,7 @@ public:
      * or the password is wrong.
      */
     static PrivateKey from_pem(IoSink& sink, const char* password = nullptr) {
+        ERR_clear_error();
         EVP_PKEY* key = PEM_read_bio_PrivateKey(sink.handle(), nullptr, nullptr,
                                                 const_cast<void*>(static_cast<const void*>(password)));
         if (!key) {
@@ -460,6 +464,7 @@ public:
      * @throws `error::key::RuntimeError` if the key cannot be written.
      */
     void save_private(IoSink& sink) const {
+        ERR_clear_error();
         if (!PEM_write_bio_PrivateKey(sink.handle(), checked(), nullptr, nullptr, 0, nullptr, nullptr)) {
             throw error::key::RuntimeError("Failed to save private key to " + sink.source());
         }
@@ -501,6 +506,7 @@ namespace detail {
  * @throws `error::key::RuntimeError` if there is no public key, or it cannot be decoded.
  */
 inline PublicKey decode_spki(const X509_PUBKEY* spki) {
+    ERR_clear_error();
     if (!spki) {
         throw error::key::RuntimeError("Failed to get public key");
     }

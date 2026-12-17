@@ -7,6 +7,7 @@
 #include <iostream>
 #include <memory> // For std::unique_ptr and std::move
 #include <openssl/x509v3.h> // For X509_REQ
+#include <openssl/err.h> // For ERR_clear_error, ERR_set_mark, ERR_pop_to_mark
 
 namespace sslpkix {
 
@@ -42,6 +43,7 @@ public:
     // Default constructor - creates a new certificate request
     CertificateRequest()
         : _handle(nullptr, Deleter{}) {
+        ERR_clear_error();
         auto* new_handle = X509_REQ_new();
         if (!new_handle) {
             throw error::cert_req::BadAllocError("Failed to create certificate request");
@@ -59,6 +61,7 @@ public:
     CertificateRequest(const CertificateRequest& other)
         : _handle(nullptr, Deleter{}) {
         if (other._handle) {
+            ERR_clear_error();
             auto other_handle = other._handle.get();
 
             // NOTE: X509_REQ_get0_pubkey does not create a new key nor increments the reference count.
@@ -131,6 +134,7 @@ public:
         }
 
         long version_long = static_cast<long>(version);
+        ERR_clear_error();
         if (X509_REQ_set_version(req, version_long) == 0) {
             throw error::cert_req::RuntimeError("Failed to set version to " + std::to_string(version_long));
         }
@@ -163,6 +167,7 @@ public:
             throw error::cert_req::InvalidArgumentError("Invalid key");
         }
 
+        ERR_clear_error();
         if (X509_REQ_set_pubkey(req, key.handle()) == 0) {
             throw error::cert_req::RuntimeError("Failed to set public key");
         }
@@ -195,6 +200,7 @@ public:
             throw error::cert_req::InvalidArgumentError("Invalid digest type");
         }
 
+        ERR_clear_error();
         if (!X509_REQ_sign(req, key.handle(), md)) {
             throw error::cert_req::RuntimeError("Failed to sign certificate request");
         }
@@ -204,6 +210,7 @@ public:
     void add_extensions(STACK_OF(X509_EXTENSION)* exts) {
         auto* req = checked();
 
+        ERR_clear_error();
         if (X509_REQ_add_extensions(req, exts) == 0) {
             throw error::cert_req::RuntimeError("Failed to add extensions");
         }
@@ -213,6 +220,7 @@ public:
     void set_subject(CertificateName& subject) {
         auto* req = checked();
 
+        ERR_clear_error();
         if (X509_REQ_set_subject_name(req, subject.handle()) == 0) {
             throw error::cert_req::RuntimeError("Failed to set subject name");
         }
@@ -287,6 +295,7 @@ public:
             throw error::cert_req::InvalidArgumentError("IoSink is not open");
         }
 
+        ERR_clear_error();
         auto* new_handle = PEM_read_bio_X509_REQ(sink.handle(), nullptr, nullptr, nullptr);
         if (!new_handle) {
             throw error::cert_req::RuntimeError("Failed to load certificate request from " + sink.source());
@@ -300,6 +309,7 @@ public:
         auto* req = checked();
 
         // Write only the PEM encoding, so the output is a valid PEM file. print_ex() provides the text dump.
+        ERR_clear_error();
         if (!PEM_write_bio_X509_REQ(sink.handle(), req)) {
             throw error::cert_req::RuntimeError("Failed to save certificate request to " + sink.source());
         }

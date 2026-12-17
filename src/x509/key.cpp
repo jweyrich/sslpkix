@@ -60,6 +60,7 @@ ossl_param_ptr extract_pubkey_parameters(const char* key_type_name, EVP_PKEY* pk
 PublicKey PrivateKey::public_key() const {
     EVP_PKEY* pkey = checked();
 
+    ERR_clear_error();
     const char* key_type_name = EVP_PKEY_get0_type_name(pkey);
     if (!key_type_name) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_get0_type_name");
@@ -99,6 +100,7 @@ handle_ptr generate_key_ex(const char* key_type_name, const OSSL_PARAM* params) 
 
     EVP_PKEY* pkey = nullptr;
 
+    ERR_clear_error();
     // Create a context for key generation based on algorithm name
     evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
     if (!ctx) {
@@ -128,6 +130,7 @@ handle_ptr generate_key_with_paramgen(const char* key_type_name, const OSSL_PARA
         throw error::key::InvalidArgumentError("key_type_name must not be null");
     }
 
+    ERR_clear_error();
     // Step 1: generate the domain parameters
     evp_pkey_ctx_ptr param_ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
     if (!param_ctx) {

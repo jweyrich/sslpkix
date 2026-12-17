@@ -55,6 +55,7 @@ public:
 public:
     // Default constructor - creates a new certificate
     Certificate() {
+        ERR_clear_error();
         auto* new_cert = X509_new();
         if (!new_cert) {
             throw error::cert::BadAllocError("Failed to create new X509");
@@ -75,6 +76,7 @@ public:
         if (!handle) {
             throw error::cert::InvalidArgumentError("Certificate handle cannot be null");
         }
+        ERR_clear_error();
         if (X509_up_ref(handle) != 1) {
             throw error::cert::RuntimeError("Failed to increment reference count of the certificate");
         }
@@ -98,6 +100,7 @@ public:
         if (!other.has_handle()) {
             throw error::cert::InvalidArgumentError("Certificate handle cannot be null");
         }
+        ERR_clear_error();
         if (other.is_signed()) {
             auto* duplicated = X509_dup(other._handle.get());
             if (!duplicated) {
@@ -147,67 +150,64 @@ public:
         return has_handle();
     }
 
+    /**
+     * @brief Checks whether the certificate has every required field: serial, validity, subject
+     * and issuer with a CN, public key and signature. Copying a certificate does not depend on it.
+     *
+     * This is a query: it leaves the OpenSSL error queue as it was.
+     */
     bool has_required_fields() const noexcept {
         if (!_handle) {
             return false;
         }
 
-        // Check if the certificate has all the required fields.
-        // This is a query only: copying a certificate does not depend on it.
+        // Reading a field can queue an OpenSSL error, for example when the public key cannot be
+        // decoded. Drop such errors on every return.
+        struct ErrorMark {
+            ErrorMark() { ERR_set_mark(); }
+            ~ErrorMark() { ERR_pop_to_mark(); }
+        } error_mark;
+
         // The version field of certificates, certificate requests and CRLs has a DEFAULT value of v1(0) meaning the field should be omitted for version 1.
         // Check that a serial is present, whatever its size. ASN1_INTEGER_get cannot be used here,
         // because it returns -1 for any serial wider than a long, such as the 128-bit serials public CAs issue.
         const ASN1_INTEGER* serial_number = X509_get0_serialNumber(_handle.get());
         if (!serial_number || ASN1_STRING_length(serial_number) <= 0) {
-            ERR_raise(ERR_LIB_USER, 1);
-            ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing serialNumber");
             return false;
         }
 
         const ASN1_TIME* not_before = X509_get0_notBefore(_handle.get());
         time_t not_before_time = detail::asn1_time_to_time_t(not_before);
         if (not_before_time == -1) {
-            ERR_raise(ERR_LIB_USER, 1);
-            ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing notBefore");
             return false;
         }
 
         const ASN1_TIME* not_after = X509_get0_notAfter(_handle.get());
         time_t not_after_time = detail::asn1_time_to_time_t(not_after);
         if (not_after_time == -1) {
-            ERR_raise(ERR_LIB_USER, 1);
-            ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing notAfter");
             return false;
         }
 
         const X509_NAME* subject = X509_get_subject_name(_handle.get());
         int subject_common_name = X509_NAME_get_index_by_NID(subject, NID_commonName, -1);
         if (subject_common_name == -1) {
-            ERR_raise(ERR_LIB_USER, 1);
-            ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing subject");
             return false;
         }
 
         const X509_NAME* issuer = X509_get_issuer_name(_handle.get());
         int issuer_common_name = X509_NAME_get_index_by_NID(issuer, NID_commonName, -1);
         if (issuer_common_name == -1) {
-            ERR_raise(ERR_LIB_USER, 1);
-            ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing issuer");
             return false;
         }
 
         // NOTE: X509_get0_pubkey does not increment the reference count of the returned EVP_PKEY.
         EVP_PKEY* pubkey = X509_get0_pubkey(_handle.get());
         if (!pubkey) {
-            ERR_raise(ERR_LIB_USER, 1);
-            ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing public key");
             return false;
         }
 
         // Check if the certificate has a valid signature
         if (!is_signed()) {
-            ERR_raise(ERR_LIB_USER, 1);
-            ERR_raise_data(ERR_LIB_USER, 2, "Certificate is missing signature");
             return false;
         }
 
@@ -251,6 +251,7 @@ public:
         }
 
         long version_long = static_cast<long>(version);
+        ERR_clear_error();
         int ret = X509_set_version(x509, version_long);
         if (ret == 0) {
             throw error::cert::RuntimeError("Failed to set certificate version to " + std::to_string(version_long));
@@ -265,6 +266,7 @@ public:
     void set_serial(int64_t serial) {
         auto* x509 = checked();
 
+        ERR_clear_error();
         ASN1_INTEGER* serial_number = X509_get_serialNumber(x509);
         if (ASN1_INTEGER_set_int64(serial_number, serial) != 1) {
             throw error::cert::RuntimeError("Failed to set certificate serial number");
@@ -285,6 +287,7 @@ public:
             throw error::cert::InvalidArgumentError("Certificate serial number is too long");
         }
 
+        ERR_clear_error();
         std::unique_ptr<BIGNUM, decltype(&BN_free)> bn(
             BN_bin2bn(big_endian.data(), static_cast<int>(big_endian.size()), nullptr), BN_free);
         if (!bn) {
@@ -302,6 +305,7 @@ public:
     int64_t serial() const {
         auto* x509 = checked();
 
+        ERR_clear_error();
         int64_t serial = 0;
         if (ASN1_INTEGER_get_int64(&serial, X509_get0_serialNumber(x509)) != 1) {
             throw error::cert::OverflowError("Certificate serial number does not fit in an int64_t");
@@ -316,6 +320,7 @@ public:
     std::string serial_hex() const {
         auto* x509 = checked();
 
+        ERR_clear_error();
         std::unique_ptr<BIGNUM, decltype(&BN_free)> bn(
             ASN1_INTEGER_to_BN(X509_get0_serialNumber(x509), nullptr), BN_free);
         if (!bn) {
@@ -332,6 +337,7 @@ public:
     void set_valid_since(int days) {
         auto* x509 = checked();
 
+        ERR_clear_error();
         ASN1_TIME* not_before = X509_getm_notBefore(x509);
         ASN1_TIME* result = X509_gmtime_adj(not_before, static_cast<long>(60) * 60 * 24 * days);
         if (!result) {
@@ -342,6 +348,7 @@ public:
     void set_valid_until(int days) {
         auto* x509 = checked();
 
+        ERR_clear_error();
         ASN1_TIME* not_after = X509_getm_notAfter(x509);
         ASN1_TIME* result = X509_gmtime_adj(not_after, static_cast<long>(60) * 60 * 24 * days);
         if (!result) {
@@ -363,6 +370,7 @@ public:
             throw error::cert::InvalidArgumentError("Invalid key");
         }
 
+        ERR_clear_error();
         if (X509_set_pubkey(x509, key.handle()) == 0) {
             throw error::cert::RuntimeError("Failed to set public key");
         }
@@ -387,6 +395,7 @@ public:
             throw error::cert::InvalidArgumentError("Key cannot sign");
         }
 
+        ERR_clear_error();
         const auto key_algorithm = key.algorithm();
         if (key_algorithm == KeyType::UNKNOWN) {
             throw error::cert::RuntimeError("Key algorithm is unknown");
@@ -436,6 +445,7 @@ public:
             throw error::cert::InvalidArgumentError("Extension cannot be null");
         }
 
+        ERR_clear_error();
         if (X509_add_ext(x509, ext, -1) == 0) {
             throw error::cert::RuntimeError("Failed to add extension");
         }
@@ -447,6 +457,7 @@ public:
             throw error::cert::InvalidArgumentError("Invalid subject");
         }
 
+        ERR_clear_error();
         if (X509_set_subject_name(x509, subject.handle()) == 0) {
             throw error::cert::RuntimeError("Failed to set subject name");
         }
@@ -469,6 +480,7 @@ public:
             throw error::cert::InvalidArgumentError("Invalid issuer");
         }
 
+        ERR_clear_error();
         if (X509_set_issuer_name(x509, issuer.handle()) == 0) {
             throw error::cert::RuntimeError("Failed to set issuer name");
         }
@@ -543,6 +555,7 @@ public:
             throw error::cert::InvalidArgumentError("IoSink is not open");
         }
 
+        ERR_clear_error();
         auto* cert = PEM_read_bio_X509(sink.handle(), nullptr, nullptr, nullptr);
         if (!cert) {
             throw error::cert::RuntimeError("Failed to load certificate from: " + sink.source());
@@ -558,6 +571,7 @@ public:
         }
 
         // Write only the PEM encoding, so the output is a valid PEM file. print_ex() provides the text dump.
+        ERR_clear_error();
         if (!PEM_write_bio_X509(sink.handle(), x509)) {
             throw error::cert::RuntimeError("Failed to save certificate to: " + sink.source());
         }
@@ -691,6 +705,7 @@ private:
         X509V3_set_ctx_nodb(&ctx);
         X509V3_set_ctx(&ctx, issuer, subject, nullptr, nullptr, 0);
 
+        ERR_clear_error();
         auto* ext = X509V3_EXT_conf_nid(nullptr, &ctx, nid, const_cast<char*>(value));
         if (!ext) {
             throw error::cert::RuntimeError("Failed to create extension with NID: " + std::to_string(nid));
