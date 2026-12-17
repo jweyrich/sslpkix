@@ -50,7 +50,7 @@ TEST_CASE("Keys have no empty state other than moved-from", "[Key][constructor]"
 }
 
 TEST_CASE("PrivateKey generators", "[PrivateKey][generate]") {
-    #ifndef OPENSSL_NO_RSA
+#ifndef OPENSSL_NO_RSA
     SECTION("RSA") {
         auto key = PrivateKey::generate_rsa(512);
         REQUIRE(key.algorithm() == KeyType::RSA);
@@ -61,33 +61,33 @@ TEST_CASE("PrivateKey generators", "[PrivateKey][generate]") {
     SECTION("RSA defaults to 2048 bits") {
         REQUIRE(PrivateKey::generate_rsa().bit_length() == 2048);
     }
-    #endif
+#endif
 
-    #ifndef OPENSSL_NO_DSA
+#ifndef OPENSSL_NO_DSA
     SECTION("DSA") {
         auto key = PrivateKey::generate_dsa(2048, 256);
         REQUIRE(key.algorithm() == KeyType::DSA);
         REQUIRE(key.bit_length() == 2048);
         REQUIRE(detail::has_private_key(key.handle()));
     }
-    #endif
+#endif
 
-    #ifndef OPENSSL_NO_DH
+#ifndef OPENSSL_NO_DH
     SECTION("DH") {
         auto key = PrivateKey::generate_dh(traits::DH::KeyGroup::FFDHE_2048);
         REQUIRE(key.algorithm() == KeyType::DH);
         REQUIRE(detail::has_private_key(key.handle()));
     }
-    #endif
+#endif
 
-    #ifndef OPENSSL_NO_EC
+#ifndef OPENSSL_NO_EC
     SECTION("EC") {
         auto key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         REQUIRE(key.algorithm() == KeyType::EC);
         REQUIRE(key.bit_length() == 256);
         REQUIRE(detail::has_private_key(key.handle()));
     }
-    #endif
+#endif
 
     SECTION("ED25519 and ED448") {
         REQUIRE(PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519).algorithm() == KeyType::ED25519);
@@ -220,18 +220,18 @@ TEST_CASE("wrap borrows a handle by incrementing its reference count", "[Key][wr
 TEST_CASE("PrivateKey::public_key holds only the public part", "[PrivateKey][public_key]") {
     std::optional<PrivateKey> key;
 
-    #ifndef OPENSSL_NO_RSA
+#ifndef OPENSSL_NO_RSA
     SECTION("RSA") { key = PrivateKey::generate_rsa(512); }
-    #endif
-    #ifndef OPENSSL_NO_DSA
+#endif
+#ifndef OPENSSL_NO_DSA
     SECTION("DSA") { key = PrivateKey::generate_dsa(2048, 256); }
-    #endif
-    #ifndef OPENSSL_NO_DH
+#endif
+#ifndef OPENSSL_NO_DH
     SECTION("DH") { key = PrivateKey::generate_dh(); }
-    #endif
-    #ifndef OPENSSL_NO_EC
+#endif
+#ifndef OPENSSL_NO_EC
     SECTION("EC") { key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256); }
-    #endif
+#endif
     SECTION("ED25519") { key = PrivateKey::generate_ed(traits::ED::KeyGroup::ED25519); }
     SECTION("ED448") { key = PrivateKey::generate_ed(traits::ED::KeyGroup::ED448); }
     SECTION("X25519") { key = PrivateKey::generate_x25519(); }
@@ -281,7 +281,7 @@ TEST_CASE("Key comparison", "[Key][comparison]") {
         REQUIRE(rsa_key != PrivateKey::generate_rsa(512));
     }
 
-    #ifndef OPENSSL_NO_EC
+#ifndef OPENSSL_NO_EC
     SECTION("Keys of different types compare as different") {
         auto ec_key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         REQUIRE_NOTHROW(rsa_key == ec_key);
@@ -296,7 +296,7 @@ TEST_CASE("Key comparison", "[Key][comparison]") {
         REQUIRE_FALSE(rsa_key == ec_key);
         REQUIRE(ERR_peek_error() == 0);
     }
-    #endif
+#endif
 
     SECTION("A moved-from key equals only another moved-from key") {
         auto a = PrivateKey::generate_ec();
@@ -353,7 +353,7 @@ TEST_CASE("PublicKey::from_der", "[PublicKey][load]") {
 
     REQUIRE_THROWS_AS(PublicKey::from_der(nullptr, length), error::key::InvalidArgumentError);
     REQUIRE_THROWS_AS(PublicKey::from_der(der, 0), error::key::InvalidArgumentError);
-    const unsigned char garbage[] = { 0x30, 0x03, 0x02, 0x01, 0x00 };
+    const unsigned char garbage[] = {0x30, 0x03, 0x02, 0x01, 0x00};
     REQUIRE_THROWS_AS(PublicKey::from_der(garbage, sizeof(garbage)), error::key::RuntimeError);
 }
 
@@ -391,8 +391,8 @@ TEST_CASE("PublicKey loading", "[PublicKey][load]") {
 
     SECTION("from_file") {
         namespace fs = std::filesystem;
-        const fs::path path = fs::temp_directory_path()
-            / ("sslpkix_test_pubkey_" + std::to_string(std::random_device{}()) + ".pem");
+        const fs::path path = fs::temp_directory_path() /
+                              ("sslpkix_test_pubkey_" + std::to_string(std::random_device{}()) + ".pem");
         {
             std::ofstream out(path, std::ios::binary);
             REQUIRE(out.good());
@@ -461,8 +461,8 @@ TEST_CASE("PrivateKey from_file", "[PrivateKey][from_file]") {
 
     SECTION("Loads a valid PEM file") {
         const std::string pem = create_test_private_key_pem();
-        const fs::path path = fs::temp_directory_path()
-            / ("sslpkix_test_key_" + std::to_string(std::random_device{}()) + ".pem");
+        const fs::path path = fs::temp_directory_path() /
+                              ("sslpkix_test_key_" + std::to_string(std::random_device{}()) + ".pem");
         {
             std::ofstream out(path, std::ios::binary);
             REQUIRE(out.good());

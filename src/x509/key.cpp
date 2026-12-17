@@ -39,7 +39,7 @@ std::optional<key_traits_variant> lookup_key_traits(const char* key_type_name) {
     return it != trait_map.end() ? std::make_optional(it->second) : std::nullopt;
 }
 
-ossl_param_ptr extract_pubkey_parameters(const char *key_type_name, EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
+ossl_param_ptr extract_pubkey_parameters(const char* key_type_name, EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
     if (!key_type_name || !pkey || !params_builder) {
         throw error::key::InvalidArgumentError("Invalid arguments for extracting public key parameters");
     }
@@ -92,79 +92,79 @@ PublicKey PrivateKey::public_key() const {
 
 namespace detail {
 
-    handle_ptr generate_key_ex(const char* key_type_name, const OSSL_PARAM* params) {
-        if (!key_type_name) {
-            throw error::key::InvalidArgumentError("key_type_name must not be null");
-        }
-
-        EVP_PKEY* pkey = nullptr;
-
-        // Create a context for key generation based on algorithm name
-        evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
-        if (!ctx) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
-        }
-
-        if (EVP_PKEY_keygen_init(ctx.get()) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_keygen_init");
-        }
-
-        // Optionally set parameters
-        // Note: EVP_PKEY_CTX_set_params only works after EVP_PKEY_keygen_init is called
-        if (params && EVP_PKEY_CTX_set_params(ctx.get(), params) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_set_params");
-        }
-
-        // Generate the key
-        if (EVP_PKEY_generate(ctx.get(), &pkey) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_generate");
-        }
-
-        return handle_ptr(pkey);
+handle_ptr generate_key_ex(const char* key_type_name, const OSSL_PARAM* params) {
+    if (!key_type_name) {
+        throw error::key::InvalidArgumentError("key_type_name must not be null");
     }
 
-    handle_ptr generate_key_with_paramgen(const char* key_type_name, const OSSL_PARAM* paramgen_params) {
-        if (!key_type_name) {
-            throw error::key::InvalidArgumentError("key_type_name must not be null");
-        }
+    EVP_PKEY* pkey = nullptr;
 
-        // Step 1: generate the domain parameters
-        evp_pkey_ctx_ptr param_ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
-        if (!param_ctx) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
-        }
-
-        if (EVP_PKEY_paramgen_init(param_ctx.get()) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_paramgen_init");
-        }
-
-        if (paramgen_params && EVP_PKEY_CTX_set_params(param_ctx.get(), paramgen_params) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_set_params");
-        }
-
-        EVP_PKEY* raw_domain_params = nullptr;
-        if (EVP_PKEY_generate(param_ctx.get(), &raw_domain_params) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_generate (paramgen)");
-        }
-        std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> domain_params(raw_domain_params, EVP_PKEY_free);
-
-        // Step 2: generate the key from the domain parameters
-        evp_pkey_ctx_ptr key_ctx(EVP_PKEY_CTX_new_from_pkey(nullptr, domain_params.get(), nullptr), EVP_PKEY_CTX_free);
-        if (!key_ctx) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_pkey");
-        }
-
-        if (EVP_PKEY_keygen_init(key_ctx.get()) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_keygen_init");
-        }
-
-        EVP_PKEY* pkey = nullptr;
-        if (EVP_PKEY_generate(key_ctx.get(), &pkey) != 1) {
-            throw error::key::RuntimeError("Failed on EVP_PKEY_generate (keygen)");
-        }
-
-        return handle_ptr(pkey);
+    // Create a context for key generation based on algorithm name
+    evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
+    if (!ctx) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
     }
+
+    if (EVP_PKEY_keygen_init(ctx.get()) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_keygen_init");
+    }
+
+    // Optionally set parameters
+    // Note: EVP_PKEY_CTX_set_params only works after EVP_PKEY_keygen_init is called
+    if (params && EVP_PKEY_CTX_set_params(ctx.get(), params) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_set_params");
+    }
+
+    // Generate the key
+    if (EVP_PKEY_generate(ctx.get(), &pkey) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_generate");
+    }
+
+    return handle_ptr(pkey);
+}
+
+handle_ptr generate_key_with_paramgen(const char* key_type_name, const OSSL_PARAM* paramgen_params) {
+    if (!key_type_name) {
+        throw error::key::InvalidArgumentError("key_type_name must not be null");
+    }
+
+    // Step 1: generate the domain parameters
+    evp_pkey_ctx_ptr param_ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
+    if (!param_ctx) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
+    }
+
+    if (EVP_PKEY_paramgen_init(param_ctx.get()) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_paramgen_init");
+    }
+
+    if (paramgen_params && EVP_PKEY_CTX_set_params(param_ctx.get(), paramgen_params) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_set_params");
+    }
+
+    EVP_PKEY* raw_domain_params = nullptr;
+    if (EVP_PKEY_generate(param_ctx.get(), &raw_domain_params) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_generate (paramgen)");
+    }
+    std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> domain_params(raw_domain_params, EVP_PKEY_free);
+
+    // Step 2: generate the key from the domain parameters
+    evp_pkey_ctx_ptr key_ctx(EVP_PKEY_CTX_new_from_pkey(nullptr, domain_params.get(), nullptr), EVP_PKEY_CTX_free);
+    if (!key_ctx) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_pkey");
+    }
+
+    if (EVP_PKEY_keygen_init(key_ctx.get()) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_keygen_init");
+    }
+
+    EVP_PKEY* pkey = nullptr;
+    if (EVP_PKEY_generate(key_ctx.get(), &pkey) != 1) {
+        throw error::key::RuntimeError("Failed on EVP_PKEY_generate (keygen)");
+    }
+
+    return handle_ptr(pkey);
+}
 
 } // namespace detail
 

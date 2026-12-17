@@ -32,6 +32,6 @@ void seed_prng(void);
  * @param alias_nid The NID of the alias for the custom object. If 0 (NID_undef), no alias is added.
  * @return The NID of the registered custom object.
  */
-int add_custom_object(const char *oid, const char *sn, const char *ln, int alias_nid = NID_netscape_comment);
+int add_custom_object(const char* oid, const char* sn, const char* ln, int alias_nid = NID_netscape_comment);
 
 } // namespace sslpkix

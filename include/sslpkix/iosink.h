@@ -11,29 +11,29 @@
 namespace sslpkix {
 
 namespace error {
-    namespace iosink {
-        using BadAllocError = exception::BadAllocError;
-        using RuntimeError = exception::RuntimeError;
-        using InvalidArgumentError = exception::InvalidArgumentError;
-        using LogicError = exception::LogicError;
-        using IosBaseFailure = std::ios_base::failure;
-    } // iosink
+namespace iosink {
+using BadAllocError = exception::BadAllocError;
+using RuntimeError = exception::RuntimeError;
+using InvalidArgumentError = exception::InvalidArgumentError;
+using LogicError = exception::LogicError;
+using IosBaseFailure = std::ios_base::failure;
+} // namespace iosink
 } // namespace error
 
 class IoSink {
 public:
     using handle_type = BIO;
 
-	// Custom deleter for BIO handles
-	struct Deleter {
-		void operator()(BIO* bio) const noexcept {
-			if (bio) {
-				BIO_free(bio);
-			}
-		}
-	};
+    // Custom deleter for BIO handles
+    struct Deleter {
+        void operator()(BIO* bio) const noexcept {
+            if (bio) {
+                BIO_free(bio);
+            }
+        }
+    };
 
-	using handle_ptr = std::unique_ptr<BIO, Deleter>;
+    using handle_ptr = std::unique_ptr<BIO, Deleter>;
 
     IoSink() = default;
     virtual ~IoSink() = default;
@@ -97,16 +97,16 @@ public:
             throw error::iosink::RuntimeError("Cannot read from closed file: " + source());
         }
 
-        BIO *bio = handle();
+        BIO* bio = handle();
         std::string result;
-        char buffer[4096];  // 4KB buffer
+        char buffer[4096]; // 4KB buffer
 
         while (true) {
             int bytesRead = BIO_read(bio, buffer, sizeof(buffer));
             if (bytesRead > 0) {
                 result.append(buffer, bytesRead);
             } else if (bytesRead == 0) {
-                break;  // EOF
+                break; // EOF
             } else {
                 if (!BIO_should_retry(bio)) {
                     // BIO_read failed and it's not a retryable error

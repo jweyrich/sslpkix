@@ -11,24 +11,24 @@
 namespace sslpkix {
 
 namespace error {
-    namespace cert_req {
-        using BadAllocError = exception::BadAllocError;
-        using RuntimeError = exception::RuntimeError;
-        using InvalidArgumentError = exception::InvalidArgumentError;
-        using LogicError = exception::LogicError;
-    } // cert_req
+namespace cert_req {
+using BadAllocError = exception::BadAllocError;
+using RuntimeError = exception::RuntimeError;
+using InvalidArgumentError = exception::InvalidArgumentError;
+using LogicError = exception::LogicError;
+} // namespace cert_req
 } // namespace error
 
 class CertificateRequest {
 public:
-	// Custom deleter for OpenSSL X509_REQ
+    // Custom deleter for OpenSSL X509_REQ
     struct Deleter {
-		void operator()(X509_REQ* ptr) const noexcept {
-			if (ptr) {
-				X509_REQ_free(ptr);
-			}
-		}
-	};
+        void operator()(X509_REQ* ptr) const noexcept {
+            if (ptr) {
+                X509_REQ_free(ptr);
+            }
+        }
+    };
 
     using handle_type = X509_REQ;
     using unique_ptr_type = std::unique_ptr<handle_type, Deleter>;
@@ -41,8 +41,7 @@ public:
 public:
     // Default constructor - creates a new certificate request
     CertificateRequest()
-        : _handle(nullptr, Deleter{})
-    {
+        : _handle(nullptr, Deleter{}) {
         auto* new_handle = X509_REQ_new();
         if (!new_handle) {
             throw error::cert_req::BadAllocError("Failed to create certificate request");
@@ -53,19 +52,17 @@ public:
 
     // Constructor that creates an empty/invalid certificate request (for loading from external sources)
     explicit CertificateRequest(std::nullptr_t)
-        : _handle(nullptr, Deleter{})
-    {
+        : _handle(nullptr, Deleter{}) {
     }
 
     // Copy constructor
     CertificateRequest(const CertificateRequest& other)
-        : _handle(nullptr, Deleter{})
-    {
+        : _handle(nullptr, Deleter{}) {
         if (other._handle) {
             auto other_handle = other._handle.get();
 
             // NOTE: X509_REQ_get0_pubkey does not create a new key nor increments the reference count.
-            EVP_PKEY *test_pkey = X509_REQ_get0_pubkey(other_handle);
+            EVP_PKEY* test_pkey = X509_REQ_get0_pubkey(other_handle);
             if (!test_pkey) {
                 throw error::cert_req::RuntimeError("X509_REQ_get_pubkey failed during copy construction");
             }
@@ -73,11 +70,11 @@ public:
             // IMPORTANT: This is a workaround to avoid a bug in OpenSSL.
             // X509_REQ_dup is not working as expected in OpenSSL 3.5.0 8 Apr 2025
             // auto* dup_handle = X509_REQ_dup(other_handle);
-            X509_REQ *dup_handle = nullptr;
+            X509_REQ* dup_handle = nullptr;
             {
-                unsigned char *buf = nullptr;
+                unsigned char* buf = nullptr;
                 int len = i2d_X509_REQ(other_handle, &buf);
-                const unsigned char *p = buf;
+                const unsigned char* p = buf;
                 dup_handle = d2i_X509_REQ(nullptr, &p, len);
                 OPENSSL_free(buf);
             }
@@ -90,8 +87,7 @@ public:
 
     // Move constructor
     CertificateRequest(CertificateRequest&& other) noexcept
-        : _handle(std::move(other._handle))
-    {
+        : _handle(std::move(other._handle)) {
     }
 
     // Copy assignment operator

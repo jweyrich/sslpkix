@@ -51,8 +51,8 @@ std::vector<unsigned char> to_der(const Certificate& cert) {
     return der;
 }
 
-const std::string kSaoPaulo = "S\xC3\xA3o Paulo";                       // "São Paulo"
-const std::string kOrganization = "Com\xC3\xA9rcio Exemplo Ltda.";      // "Comércio Exemplo Ltda."
+const std::string kSaoPaulo = "S\xC3\xA3o Paulo"; // "São Paulo"
+const std::string kOrganization = "Com\xC3\xA9rcio Exemplo Ltda."; // "Comércio Exemplo Ltda."
 const std::string kOrganizationalUnit = "Tecnologia da Informa\xC3\xA7\xC3\xA3o"; // "Tecnologia da Informação"
 
 } // namespace

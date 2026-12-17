@@ -255,13 +255,13 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest signs with n
         digest = Digest::TYPE_SHA512;
         expected_sig_nid = NID_ED25519;
     }
-    #ifndef OPENSSL_NO_EC
+#ifndef OPENSSL_NO_EC
     SECTION("EC still uses the requested digest") {
         generated = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         digest = Digest::TYPE_SHA256;
         expected_sig_nid = NID_ecdsa_with_SHA256;
     }
-    #endif
+#endif
 
     REQUIRE(generated.has_value());
     const PrivateKey& private_key = *generated;
@@ -331,13 +331,13 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Verification
         static_assert(!matches_with<CertificateRequest, PublicKey>);
     }
 
-    #ifndef OPENSSL_NO_EC
+#ifndef OPENSSL_NO_EC
     SECTION("Key of a different type does not match request") {
         auto ec_key = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         REQUIRE_NOTHROW(req.matches_private_key(ec_key));
         REQUIRE_FALSE(req.matches_private_key(ec_key));
     }
-    #endif
+#endif
 
     SECTION("Verification fails on default constructed request") {
         CertificateRequest default_req;
