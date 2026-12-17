@@ -347,9 +347,8 @@ public:
     virtual void save(IoSink& sink) const {
         auto* req = checked();
 
-        if (!X509_REQ_print(sink.handle(), req) ||
-            !PEM_write_bio_X509_REQ(sink.handle(), req))
-        {
+        // Write only the PEM encoding, so the output is a valid PEM file. print_ex() provides the text dump.
+        if (!PEM_write_bio_X509_REQ(sink.handle(), req)) {
             throw error::cert_req::RuntimeError("Failed to save certificate request to " + sink.source());
         }
     }

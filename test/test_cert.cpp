@@ -874,6 +874,34 @@ TEST_CASE_METHOD(CertificateTestFixture, "Complete Certificate Creation", "[cert
     }
 }
 
+TEST_CASE_METHOD(CertificateTestFixture, "Certificate Save", "[certificate][save]") {
+    Certificate cert;
+    cert.set_version(Certificate::Version::v3);
+    cert.set_serial(1);
+    cert.set_valid_since(0);
+    cert.set_valid_until(365);
+    cert.set_subject(*test_subject);
+    cert.set_issuer(*test_subject);
+    cert.set_pubkey(*test_public_key);
+    cert.sign(*test_private_key, Digest::TYPE_SHA256);
+
+    MemorySink sink;
+    sink.open_rw();
+    REQUIRE_NOTHROW(cert.save(sink));
+    const std::string saved = sink.read_all();
+
+    SECTION("Output is PEM from the first byte") {
+        REQUIRE(saved.rfind("-----BEGIN CERTIFICATE-----\n", 0) == 0);
+    }
+
+    SECTION("Output is exactly the PEM encoding, with no text dump") {
+        MemorySink expected;
+        expected.open_rw();
+        REQUIRE(PEM_write_bio_X509(expected.handle(), cert.handle()) == 1);
+        REQUIRE(saved == expected.read_all());
+    }
+}
+
 // Error Handling Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Error Handling", "[certificate][errors]") {
 

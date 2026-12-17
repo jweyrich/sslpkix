@@ -349,6 +349,20 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest IO Operation
         REQUIRE(len > 0);
     }
 
+    SECTION("Saved output is exactly the PEM encoding, with no text dump") {
+        MemorySink sink;
+        sink.open_rw();
+        REQUIRE_NOTHROW(req.save(sink));
+        const std::string saved = sink.read_all();
+
+        REQUIRE(saved.rfind("-----BEGIN CERTIFICATE REQUEST-----\n", 0) == 0);
+
+        MemorySink expected;
+        expected.open_rw();
+        REQUIRE(PEM_write_bio_X509_REQ(expected.handle(), req.handle()) == 1);
+        REQUIRE(saved == expected.read_all());
+    }
+
     SECTION("Cannot save invalid request") {
         CertificateRequest invalid_req;
         MemorySink sink;
