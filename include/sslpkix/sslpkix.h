@@ -15,6 +15,8 @@ namespace sslpkix {
 /**
  * @brief Initialize the SSLPKIX library.
  * @note You MUST call this function before using any other functions in the SSLPKIX library.
+ * @note Calling it more than once is safe: only the first successful call has an effect.
+ * @note There is no matching cleanup call. OpenSSL deinitialises itself at process exit.
  */
 void initialize(void);
 
