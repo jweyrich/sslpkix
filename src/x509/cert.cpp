@@ -14,8 +14,8 @@ time_t asn1_time_to_time_t(const ASN1_TIME* time) {
     // Convert tm (assumed UTC) to time_t
     // Use timegm() instead of mktime() to avoid local timezone shift
     // NOTE: timegm() is non-standard (POSIX/Unix)
-    return timegm(&tm);  // POSIX; for portable alternative see below
+    return timegm(&tm); // POSIX; for portable alternative see below
 }
 
-} // namespace sslpkix::detail
+} // namespace detail
 } // namespace sslpkix

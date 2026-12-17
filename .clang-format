@@ -1,0 +1,18 @@
+# Checked in CI with clang-format 18 (see .github/workflows/makefile.yml).
+BasedOnStyle: LLVM
+IndentWidth: 4
+ContinuationIndentWidth: 4
+AccessModifierOffset: -4
+ColumnLimit: 0
+PointerAlignment: Left
+DerivePointerAlignment: false
+NamespaceIndentation: None
+IndentCaseLabels: true
+AllowShortIfStatementsOnASingleLine: WithoutElse
+AllowShortCaseLabelsOnASingleLine: true
+AlignTrailingComments:
+  Kind: Never
+SpacesBeforeTrailingComments: 1
+# Include order is significant in places (OpenSSL headers), so leave it alone.
+SortIncludes: Never
+TypenameMacros: ['STACK_OF']

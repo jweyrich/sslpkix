@@ -84,7 +84,6 @@ protected:
     std::unique_ptr<CertificateName> test_issuer;
 
 private:
-
     void createTestKeyPair() {
         test_private_key = std::make_unique<PrivateKey>(PrivateKey::generate_rsa(512));
         test_public_key = std::make_unique<PublicKey>(test_private_key->public_key());
@@ -441,8 +440,7 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Serial Number", "[certific
         Certificate cert;
         const std::vector<uint8_t> bytes = {
             0x9A, 0x3B, 0x00, 0x11, 0x22, 0x33, 0x44, 0x55,
-            0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD,
-        };
+            0x66, 0x77, 0x88, 0x99, 0xAA, 0xBB, 0xCC, 0xDD};
         cert.set_serial_bytes(bytes);
         REQUIRE(cert.serial_hex() == "9A3B00112233445566778899AABBCCDD");
         REQUIRE_THROWS_AS(cert.serial(), std::overflow_error);
@@ -931,13 +929,13 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate signs with non-RSA keys", 
         digest = Digest::TYPE_SHA512;
         expected_sig_nid = NID_ED25519;
     }
-    #ifndef OPENSSL_NO_EC
+#ifndef OPENSSL_NO_EC
     SECTION("EC still uses the requested digest") {
         generated = PrivateKey::generate_ec(traits::EC::KeyGroup::P256);
         digest = Digest::TYPE_SHA256;
         expected_sig_nid = NID_ecdsa_with_SHA256;
     }
-    #endif
+#endif
 
     REQUIRE(generated.has_value());
     const PrivateKey& private_key = *generated;
@@ -988,7 +986,7 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Verification", "[certifica
         static_assert(!matches_with<Certificate, PublicKey>);
     }
 
-    #ifndef OPENSSL_NO_EC
+#ifndef OPENSSL_NO_EC
     SECTION("Key of a different type does not match certificate") {
         Certificate cert;
         cert.set_pubkey(*test_public_key);
@@ -997,7 +995,7 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Verification", "[certifica
         REQUIRE_NOTHROW(cert.matches_private_key(ec_key));
         REQUIRE_FALSE(cert.matches_private_key(ec_key));
     }
-    #endif
+#endif
 
     SECTION("Verify with wrong key returns false") {
         Certificate cert;

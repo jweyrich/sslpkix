@@ -18,29 +18,29 @@
 namespace sslpkix {
 
 namespace detail {
-    time_t asn1_time_to_time_t(const ASN1_TIME* time);
+time_t asn1_time_to_time_t(const ASN1_TIME* time);
 } // namespace detail
 
 namespace error {
-    namespace cert {
-        using BadAllocError = exception::BadAllocError;
-        using RuntimeError = exception::RuntimeError;
-        using InvalidArgumentError = exception::InvalidArgumentError;
-        using LogicError = exception::LogicError;
-        using OverflowError = exception::OverflowError;
-    } // cert
+namespace cert {
+using BadAllocError = exception::BadAllocError;
+using RuntimeError = exception::RuntimeError;
+using InvalidArgumentError = exception::InvalidArgumentError;
+using LogicError = exception::LogicError;
+using OverflowError = exception::OverflowError;
+} // namespace cert
 } // namespace error
 
 class Certificate {
 public:
-	// Custom deleter for OpenSSL X509
-	struct Deleter {
-		void operator()(X509* ptr) const noexcept {
-			if (ptr) {
-				X509_free(ptr);
-			}
-		}
-	};
+    // Custom deleter for OpenSSL X509
+    struct Deleter {
+        void operator()(X509* ptr) const noexcept {
+            if (ptr) {
+                X509_free(ptr);
+            }
+        }
+    };
 
     using handle_type = X509;
     using handle_ptr = std::unique_ptr<handle_type, Deleter>;

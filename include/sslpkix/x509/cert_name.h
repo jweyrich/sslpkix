@@ -12,12 +12,12 @@
 namespace sslpkix {
 
 namespace error {
-    namespace cert_name {
-        using RuntimeError = exception::RuntimeError;
-        using BadAllocError = exception::BadAllocError;
-        using InvalidArgumentError = exception::InvalidArgumentError;
-        using LogicError = exception::LogicError;
-    } // cert_name
+namespace cert_name {
+using RuntimeError = exception::RuntimeError;
+using BadAllocError = exception::BadAllocError;
+using InvalidArgumentError = exception::InvalidArgumentError;
+using LogicError = exception::LogicError;
+} // namespace cert_name
 } // namespace error
 
 class CertificateName {
@@ -27,12 +27,12 @@ public:
 
     // Custom deleter for OpenSSL X509_NAME
     struct Deleter {
-		void operator()(X509_NAME* ptr) const noexcept {
-			if (ptr) {
-				X509_NAME_free(ptr);
-			}
-		}
-	};
+        void operator()(X509_NAME* ptr) const noexcept {
+            if (ptr) {
+                X509_NAME_free(ptr);
+            }
+        }
+    };
 
     using handle_ptr = std::unique_ptr<X509_NAME, Deleter>;
 
@@ -188,8 +188,7 @@ public:
             nid,
             MBSTRING_UTF8,
             reinterpret_cast<const unsigned char*>(value.c_str()),
-            -1, -1, 0
-        );
+            -1, -1, 0);
 
         if (result != 1) {
             throw error::cert_name::RuntimeError("Failed to add entry (nid=" + std::to_string(nid) + ", value=" + value + ") to certificate name");
@@ -209,11 +208,10 @@ public:
             field.c_str(),
             MBSTRING_UTF8,
             reinterpret_cast<const unsigned char*>(value.c_str()),
-            -1, -1, 0
-        );
+            -1, -1, 0);
 
         if (result != 1) {
-           throw error::cert_name::RuntimeError("Failed to add entry (field=" + field + ", value=" + value + ") to certificate name");
+            throw error::cert_name::RuntimeError("Failed to add entry (field=" + field + ", value=" + value + ") to certificate name");
         }
     }
 
@@ -533,10 +531,10 @@ struct CertificateNameHash {
 
 // Specialization for std::hash
 namespace std {
-    template<>
-    struct hash<sslpkix::CertificateName> {
-        std::size_t operator()(const sslpkix::CertificateName& name) const noexcept {
-            return sslpkix::CertificateNameHash{}(name);
-        }
-    };
-}
+template <>
+struct hash<sslpkix::CertificateName> {
+    std::size_t operator()(const sslpkix::CertificateName& name) const noexcept {
+        return sslpkix::CertificateNameHash{}(name);
+    }
+};
+} // namespace std

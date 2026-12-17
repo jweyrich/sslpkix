@@ -36,8 +36,7 @@ template <typename BaseType>
 class BaseException : public BaseType, private detail::ExceptionReason {
 public:
     explicit BaseException(const std::string& msg, const std::string& reason = error::get_error_string())
-        : BaseType(msg)
-        , detail::ExceptionReason(reason) {}
+        : BaseType(msg), detail::ExceptionReason(reason) {}
 
     const char* what() const noexcept override {
         return compose_what(BaseType::what());
@@ -52,8 +51,7 @@ template <>
 class BaseException<std::bad_alloc> : public std::bad_alloc, private detail::ExceptionReason {
 public:
     explicit BaseException(const std::string& reason = error::get_error_string())
-        : std::bad_alloc()
-        , detail::ExceptionReason(reason) {}
+        : std::bad_alloc(), detail::ExceptionReason(reason) {}
 
     const char* what() const noexcept override {
         return compose_what(std::bad_alloc::what());

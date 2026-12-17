@@ -41,18 +41,18 @@ public:
     static KeyType algorithm_to_key_type(int algorithm) noexcept {
         switch (algorithm) {
             case EVP_PKEY_NONE: return KeyType::UNKNOWN;
-            #ifndef OPENSSL_NO_RSA
+#ifndef OPENSSL_NO_RSA
             case EVP_PKEY_RSA: return KeyType::RSA;
-            #endif
-            #ifndef OPENSSL_NO_DSA
+#endif
+#ifndef OPENSSL_NO_DSA
             case EVP_PKEY_DSA: return KeyType::DSA;
-            #endif
-            #ifndef OPENSSL_NO_DH
+#endif
+#ifndef OPENSSL_NO_DH
             case EVP_PKEY_DH: return KeyType::DH;
-            #endif
-            #ifndef OPENSSL_NO_EC
+#endif
+#ifndef OPENSSL_NO_EC
             case EVP_PKEY_EC: return KeyType::EC;
-            #endif
+#endif
             case EVP_PKEY_ED25519: return KeyType::ED25519;
             case EVP_PKEY_ED448: return KeyType::ED448;
             case EVP_PKEY_X25519: return KeyType::X25519;
@@ -352,7 +352,7 @@ public:
      */
     static PrivateKey from_pem(IoSink& sink, const char* password = nullptr) {
         EVP_PKEY* key = PEM_read_bio_PrivateKey(sink.handle(), nullptr, nullptr,
-            const_cast<void*>(static_cast<const void*>(password)));
+                                                const_cast<void*>(static_cast<const void*>(password)));
         if (!key) {
             throw error::key::RuntimeError("Failed to load private key from " + sink.source());
         }
@@ -395,37 +395,37 @@ public:
      *
      * @throws `error::key::RuntimeError` if the key cannot be generated.
      */
-    template<typename KeyTraits, typename... Args,
-        std::enable_if_t<
-            std::is_invocable_v<decltype(traits::key_type_traits<KeyTraits>::generate_func), Args...>, int> = 0>
+    template <typename KeyTraits, typename... Args,
+              std::enable_if_t<
+                  std::is_invocable_v<decltype(traits::key_type_traits<KeyTraits>::generate_func), Args...>, int> = 0>
     static PrivateKey generate(Args&&... args) {
         static_assert(traits::is_key_type_supported_v<KeyTraits>, "Key type not supported");
         return PrivateKey(traits::key_type_traits<KeyTraits>::generate_func(std::forward<Args>(args)...));
     }
 
-    #ifndef OPENSSL_NO_RSA
+#ifndef OPENSSL_NO_RSA
     static PrivateKey generate_rsa(int bits = 2048) {
         return generate<traits::RSA>(bits);
     }
-    #endif
+#endif
 
-    #ifndef OPENSSL_NO_DSA
+#ifndef OPENSSL_NO_DSA
     static PrivateKey generate_dsa(int pbits = 2048, int qbits = 256) {
         return generate<traits::DSA>(pbits, qbits);
     }
-    #endif
+#endif
 
-    #ifndef OPENSSL_NO_DH
+#ifndef OPENSSL_NO_DH
     static PrivateKey generate_dh(traits::DH::KeyGroup group = traits::DH::KeyGroup::MODP_2048) {
         return generate<traits::DH>(group);
     }
-    #endif
+#endif
 
-    #ifndef OPENSSL_NO_EC
+#ifndef OPENSSL_NO_EC
     static PrivateKey generate_ec(traits::EC::KeyGroup group = traits::EC::KeyGroup::P256) {
         return generate<traits::EC>(group);
     }
-    #endif
+#endif
 
     static PrivateKey generate_ed(traits::ED::KeyGroup group = traits::ED::KeyGroup::ED25519) {
         return generate<traits::ED>(group);
@@ -491,36 +491,36 @@ private:
 
 namespace detail {
 
-    /**
-     * @brief Returns a new key decoded from the SubjectPublicKeyInfo of a certificate or request.
-     *
-     * `X509_get0_pubkey` and `X509_REQ_get0_pubkey` cannot be used for this: `X509_set_pubkey`
-     * and `X509_REQ_set_pubkey` keep a reference to the `EVP_PKEY` they were given, and those
-     * getters return it, so they hand back the signer's key pair, private part included.
-     *
-     * @throws `error::key::RuntimeError` if there is no public key, or it cannot be decoded.
-     */
-    inline PublicKey decode_spki(const X509_PUBKEY* spki) {
-        if (!spki) {
-            throw error::key::RuntimeError("Failed to get public key");
-        }
-        unsigned char* der = nullptr;
-        const int length = i2d_X509_PUBKEY(spki, &der);
-        std::unique_ptr<unsigned char, void (*)(unsigned char*)> der_guard(der, [](unsigned char* ptr) { OPENSSL_free(ptr); });
-        if (length <= 0) {
-            throw error::key::RuntimeError("Failed to get public key");
-        }
-        // An empty SubjectPublicKeyInfo encodes, but does not decode. Keep its errors off the queue.
-        ERR_set_mark();
-        try {
-            PublicKey key = PublicKey::from_der(der, length);
-            ERR_pop_to_mark();
-            return key;
-        } catch (...) {
-            ERR_pop_to_mark();
-            throw error::key::RuntimeError("Failed to get public key");
-        }
+/**
+ * @brief Returns a new key decoded from the SubjectPublicKeyInfo of a certificate or request.
+ *
+ * `X509_get0_pubkey` and `X509_REQ_get0_pubkey` cannot be used for this: `X509_set_pubkey`
+ * and `X509_REQ_set_pubkey` keep a reference to the `EVP_PKEY` they were given, and those
+ * getters return it, so they hand back the signer's key pair, private part included.
+ *
+ * @throws `error::key::RuntimeError` if there is no public key, or it cannot be decoded.
+ */
+inline PublicKey decode_spki(const X509_PUBKEY* spki) {
+    if (!spki) {
+        throw error::key::RuntimeError("Failed to get public key");
     }
+    unsigned char* der = nullptr;
+    const int length = i2d_X509_PUBKEY(spki, &der);
+    std::unique_ptr<unsigned char, void (*)(unsigned char*)> der_guard(der, [](unsigned char* ptr) { OPENSSL_free(ptr); });
+    if (length <= 0) {
+        throw error::key::RuntimeError("Failed to get public key");
+    }
+    // An empty SubjectPublicKeyInfo encodes, but does not decode. Keep its errors off the queue.
+    ERR_set_mark();
+    try {
+        PublicKey key = PublicKey::from_der(der, length);
+        ERR_pop_to_mark();
+        return key;
+    } catch (...) {
+        ERR_pop_to_mark();
+        throw error::key::RuntimeError("Failed to get public key");
+    }
+}
 
 } // namespace detail
 

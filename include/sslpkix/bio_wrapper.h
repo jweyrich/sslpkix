@@ -6,20 +6,20 @@ namespace sslpkix {
 
 class BioWrapper {
 public:
-    explicit BioWrapper(BIO *bio) : _bio(bio) {}
+    explicit BioWrapper(BIO* bio) : _bio(bio) {}
     ~BioWrapper() {
         if (_bio != nullptr) {
             BIO_free(_bio);
         }
     }
-    BioWrapper(const BioWrapper &) = delete;
-    BioWrapper &operator=(const BioWrapper &) = delete;
+    BioWrapper(const BioWrapper&) = delete;
+    BioWrapper& operator=(const BioWrapper&) = delete;
 
-    [[nodiscard]] BIO *get() const noexcept { return _bio; }
-    [[nodiscard]] explicit operator BIO *() const noexcept { return _bio; }
+    [[nodiscard]] BIO* get() const noexcept { return _bio; }
+    [[nodiscard]] explicit operator BIO*() const noexcept { return _bio; }
     [[nodiscard]] explicit operator bool() const noexcept { return _bio != nullptr; }
 
-    bool operator==(const BioWrapper &other) const noexcept {
+    bool operator==(const BioWrapper& other) const noexcept {
         return _bio == other._bio;
     }
 
@@ -27,7 +27,7 @@ public:
         return _bio == other;
     }
 
-    bool operator!=(const BioWrapper &other) const noexcept {
+    bool operator!=(const BioWrapper& other) const noexcept {
         return _bio != other._bio;
     }
 
@@ -36,7 +36,7 @@ public:
     }
 
 private:
-    BIO *_bio;
+    BIO* _bio;
 };
 
 } // namespace sslpkix

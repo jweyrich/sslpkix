@@ -8,31 +8,30 @@
 namespace sslpkix {
 
 namespace error {
-    namespace cert_store {
-        using BadAllocError = exception::BadAllocError;
-        using RuntimeError = exception::RuntimeError;
-    } // cert_store
+namespace cert_store {
+using BadAllocError = exception::BadAllocError;
+using RuntimeError = exception::RuntimeError;
+} // namespace cert_store
 
-    namespace cert_store_context {
-        using BadAllocError = exception::BadAllocError;
-        using RuntimeError = exception::RuntimeError;
-    } // cert_store_context
+namespace cert_store_context {
+using BadAllocError = exception::BadAllocError;
+using RuntimeError = exception::RuntimeError;
+} // namespace cert_store_context
 
-    namespace cert_verifier {
-        using InvalidArgumentError = exception::InvalidArgumentError;
-        class RuntimeError : public exception::RuntimeError {
-        public:
-            explicit RuntimeError(const X509_STORE_CTX* ctx, const std::string& msg)
-                : ::sslpkix::exception::RuntimeError(msg, make_error_string(ctx))
-                {}
+namespace cert_verifier {
+using InvalidArgumentError = exception::InvalidArgumentError;
+class RuntimeError : public exception::RuntimeError {
+public:
+    explicit RuntimeError(const X509_STORE_CTX* ctx, const std::string& msg)
+        : ::sslpkix::exception::RuntimeError(msg, make_error_string(ctx)) {}
 
-        private:
-            std::string make_error_string(const X509_STORE_CTX* ctx) const {
-                int err = X509_STORE_CTX_get_error(ctx);
-                return X509_verify_cert_error_string(err);
-            }
-        };
-    } // cert_verifier
+private:
+    std::string make_error_string(const X509_STORE_CTX* ctx) const {
+        int err = X509_STORE_CTX_get_error(ctx);
+        return X509_verify_cert_error_string(err);
+    }
+};
+} // namespace cert_verifier
 } // namespace error
 
 class CertificateStore {
@@ -46,8 +45,8 @@ public:
         }
     };
 
-	// More info at http://www.umich.edu/~x509/ssleay/x509_store.html
-	using handle_type = X509_STORE;
+    // More info at http://www.umich.edu/~x509/ssleay/x509_store.html
+    using handle_type = X509_STORE;
     using handle_ptr = std::unique_ptr<handle_type, Deleter>;
 
 public:
@@ -206,8 +205,7 @@ public:
         Certificate& cert,
         unsigned long flags = 0,
         int purpose = -1,
-        STACK_OF(X509)* untrusted = nullptr)
-    {
+        STACK_OF(X509)* untrusted = nullptr) {
         const auto& store = _store_ctx.store();
         const auto ctx = _store_ctx.handle();
 
@@ -272,6 +270,7 @@ public:
     CertificateStoreContext& store_ctx() noexcept {
         return _store_ctx;
     }
+
 private:
     CertificateStore _store;
     CertificateStoreContext _store_ctx;

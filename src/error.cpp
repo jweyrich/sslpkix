@@ -19,8 +19,8 @@ std::string get_error_string(void) noexcept {
     return result.empty() ? std::string() : result;
 }
 
-void print_errors(FILE *file) noexcept {
-	ERR_print_errors_fp(file);
+void print_errors(FILE* file) noexcept {
+    ERR_print_errors_fp(file);
 }
 
 } // namespace error

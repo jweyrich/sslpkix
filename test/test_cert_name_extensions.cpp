@@ -10,20 +10,20 @@
 #include <iostream>
 #include <sstream>
 
-static const char * const SN_clientToken = "clientTokenIdentifier";
-static const char * const LN_clientToken = "Client Token Identifier";
-static const char * const OID_clientToken = "1.2.3.4.5.31.33.71";
-static const char * const value_clientToken = "here-goes-a-hash";
+static const char* const SN_clientToken = "clientTokenIdentifier";
+static const char* const LN_clientToken = "Client Token Identifier";
+static const char* const OID_clientToken = "1.2.3.4.5.31.33.71";
+static const char* const value_clientToken = "here-goes-a-hash";
 static int nid_clientToken;
 
-static const char * const SN_usersLimit = "usersLimit";
-static const char * const LN_usersLimit = "Users Limit";
-static const char * const OID_usersLimit = "1.2.3.4.5.31.33.72";
-static const char * const value_usersLimit = "10";
+static const char* const SN_usersLimit = "usersLimit";
+static const char* const LN_usersLimit = "Users Limit";
+static const char* const OID_usersLimit = "1.2.3.4.5.31.33.72";
+static const char* const value_usersLimit = "10";
 static int nid_usersLimit;
 
 // Runs before any tests in this file
-struct FileScopedListenerCertNameExtensions :  Catch::EventListenerBase {
+struct FileScopedListenerCertNameExtensions : Catch::EventListenerBase {
     using EventListenerBase::EventListenerBase; // inherit constructor
 
     // Get rid of Weak-tables
@@ -32,9 +32,9 @@ struct FileScopedListenerCertNameExtensions :  Catch::EventListenerBase {
     void testRunStarting(Catch::TestRunInfo const& testRunInfo) override {
         std::cout << "Running once before tests in this file: " << testRunInfo.name << std::endl;
 
-		// Add custom extensions
-		nid_clientToken = sslpkix::add_custom_object(OID_clientToken, SN_clientToken, LN_clientToken);
-		nid_usersLimit = sslpkix::add_custom_object(OID_usersLimit, SN_usersLimit, LN_usersLimit);
+        // Add custom extensions
+        nid_clientToken = sslpkix::add_custom_object(OID_clientToken, SN_clientToken, LN_clientToken);
+        nid_usersLimit = sslpkix::add_custom_object(OID_usersLimit, SN_usersLimit, LN_usersLimit);
     }
 };
 
@@ -43,30 +43,29 @@ CATCH_REGISTER_LISTENER(FileScopedListenerCertNameExtensions);
 // Get rid of Weak-tables
 FileScopedListenerCertNameExtensions::~FileScopedListenerCertNameExtensions() = default;
 
-TEST_CASE("CertificateName extension", "[certificate_name][extensions]")
-{
-	sslpkix::CertificateName name;
+TEST_CASE("CertificateName extension", "[certificate_name][extensions]") {
+    sslpkix::CertificateName name;
 
-	REQUIRE_NOTHROW(name.add_entry(SN_clientToken, value_clientToken));
-	REQUIRE_NOTHROW(name.add_entry(SN_usersLimit, value_usersLimit));
+    REQUIRE_NOTHROW(name.add_entry(SN_clientToken, value_clientToken));
+    REQUIRE_NOTHROW(name.add_entry(SN_usersLimit, value_usersLimit));
 
-	REQUIRE(name.entry_count() == 2);
-	REQUIRE(name.entry_value(nid_clientToken) == value_clientToken);
-	REQUIRE(name.entry_value(nid_usersLimit) == value_usersLimit);
+    REQUIRE(name.entry_count() == 2);
+    REQUIRE(name.entry_value(nid_clientToken) == value_clientToken);
+    REQUIRE(name.entry_value(nid_usersLimit) == value_usersLimit);
 
-	int index;
-	REQUIRE((index = name.find_entry(nid_clientToken)) != -1);
-	REQUIRE(name.entry(index) != nullptr);
+    int index;
+    REQUIRE((index = name.find_entry(nid_clientToken)) != -1);
+    REQUIRE(name.entry(index) != nullptr);
 
-	REQUIRE((index = name.find_entry(nid_usersLimit)) != -1);
-	REQUIRE(name.entry(index) != nullptr);
+    REQUIRE((index = name.find_entry(nid_usersLimit)) != -1);
+    REQUIRE(name.entry(index) != nullptr);
 
-	// Test copy constructor
-	sslpkix::CertificateName nameCopy1(name);
-	REQUIRE(nameCopy1 == name);
+    // Test copy constructor
+    sslpkix::CertificateName nameCopy1(name);
+    REQUIRE(nameCopy1 == name);
 
-	// Test assignment operator
-	sslpkix::CertificateName nameCopy2;
-	REQUIRE_NOTHROW(nameCopy2 = name);
-	REQUIRE(nameCopy2 == name);
+    // Test assignment operator
+    sslpkix::CertificateName nameCopy2;
+    REQUIRE_NOTHROW(nameCopy2 = name);
+    REQUIRE(nameCopy2 == name);
 }
