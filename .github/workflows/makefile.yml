@@ -33,12 +33,12 @@ jobs:
             cmake_args: ""
 
           # macOS builds
-          - os: macos-14  # Apple Silicon
+          - os: macos-15  # Apple Silicon
             compiler: clang
             cc: clang
             cxx: clang++
             cmake_args: ""
-          - os: macos-15
+          - os: macos-26  # Apple Silicon
             compiler: clang
             cc: clang
             cxx: clang++
