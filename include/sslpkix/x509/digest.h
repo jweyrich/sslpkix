@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sslpkix/x509/key_details.h" // For KeyType
 #include <stdexcept> // For std::invalid_argument
 #include <openssl/opensslv.h>
 #include <openssl/evp.h> // For EVP_MD
@@ -99,6 +100,26 @@ public:
 			#endif
 			default: throw std::invalid_argument("Unhandled digest type");
 		}
+	}
+
+	/**
+	 * Whether a signature made with a key of this type takes a caller-chosen digest.
+	 *
+	 * Ed25519 and Ed448 hash the message internally (SHA-512 and SHAKE256), and
+	 * OpenSSL rejects any digest passed for them.
+	 */
+	static bool key_accepts_digest(KeyType key_type) {
+		return !(key_type == KeyType::ED25519 || key_type == KeyType::ED448);
+	}
+
+	/**
+	 * The digest to pass to X509_sign or X509_REQ_sign for a key of this type.
+	 *
+	 * Returns nullptr for Ed25519 and Ed448 keys, ignoring `digest`.
+	 * Returns handle(digest) for every other key type.
+	 */
+	static const handle_type *for_signing(KeyType key_type, type_e digest) {
+		return key_accepts_digest(key_type) ? handle(digest) : nullptr;
 	}
 };
 

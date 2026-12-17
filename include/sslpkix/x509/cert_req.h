@@ -218,7 +218,14 @@ public:
             throw error::cert_req::RuntimeError("Key is missing public or private part");
         }
 
-        if (!X509_REQ_sign(req, key.handle(), Digest::handle(digest))) {
+        // Ed25519 and Ed448 keys take no digest; `digest` is ignored for them.
+        const auto key_algorithm = key.algorithm();
+        const auto md = Digest::for_signing(key_algorithm, digest);
+        if (!md && Digest::key_accepts_digest(key_algorithm)) {
+            throw error::cert_req::InvalidArgumentError("Invalid digest type");
+        }
+
+        if (!X509_REQ_sign(req, key.handle(), md)) {
             throw error::cert_req::RuntimeError("Failed to sign certificate request");
         }
     }
