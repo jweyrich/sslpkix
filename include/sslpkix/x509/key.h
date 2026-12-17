@@ -516,15 +516,12 @@ inline PublicKey decode_spki(const X509_PUBKEY* spki) {
     if (length <= 0) {
         throw error::key::RuntimeError("Failed to get public key");
     }
-    // An empty SubjectPublicKeyInfo encodes, but does not decode. Keep its errors off the queue.
-    ERR_set_mark();
+    // A SubjectPublicKeyInfo can encode but not decode, for example when no decoder supports its algorithm.
+    // from_der's exception then holds the decoder's errors, and has taken them off the queue.
     try {
-        PublicKey key = PublicKey::from_der(der, length);
-        ERR_pop_to_mark();
-        return key;
-    } catch (...) {
-        ERR_pop_to_mark();
-        throw error::key::RuntimeError("Failed to get public key");
+        return PublicKey::from_der(der, length);
+    } catch (const exception::RuntimeError& e) {
+        throw error::key::RuntimeError("Failed to get public key", e.reason());
     }
 }
 

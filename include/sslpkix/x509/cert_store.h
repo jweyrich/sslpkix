@@ -231,8 +231,12 @@ public:
             X509_VERIFY_PARAM_set_flags(X509_STORE_CTX_get0_param(ctx), flags);
         }
 
-        if (purpose >= 0 && X509_STORE_CTX_set_purpose(ctx, purpose) != 1) {
-            throw error::cert_verifier::InvalidArgumentError("Unknown certificate purpose");
+        if (purpose >= 0) {
+            ERR_clear_error();
+            if (X509_STORE_CTX_set_purpose(ctx, purpose) != 1) {
+                // A precondition error takes no reason by default, but OpenSSL found this one: keep its error.
+                throw error::cert_verifier::InvalidArgumentError("Unknown certificate purpose", error::get_error_string());
+            }
         }
 
         const int ret = X509_verify_cert(ctx);
