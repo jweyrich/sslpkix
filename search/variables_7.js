@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['is_5fkey_5ftype_5fsupported_5fv_584',['is_key_type_supported_v',['../namespacesslpkix_1_1traits.html#a5aa266f8919cf598a5fd1eab89732799',1,'sslpkix::traits']]]
+  ['handle_5f_602',['handle_',['../classsslpkix_1_1IoSink.html#a49bf295b56fa42fcec4a66dc0f180dc4',1,'sslpkix::IoSink::handle_()'],['../classsslpkix_1_1CertificateName.html#a76523b2982a38935bb8b87c9dda9e353',1,'sslpkix::CertificateName::handle_()']]]
 ];

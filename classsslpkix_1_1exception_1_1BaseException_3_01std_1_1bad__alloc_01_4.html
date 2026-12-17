@@ -69,6 +69,8 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
+<a href="#pri-methods">Private Member Functions</a> &#124;
+<a href="#pri-static-methods">Static Private Member Functions</a> &#124;
 <a href="#pri-attribs">Private Attributes</a> &#124;
 <a href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4-members.html">List of all members</a>  </div>
   <div class="headertitle">
@@ -98,8 +100,15 @@ Collaboration diagram for sslpkix::exception::BaseException&lt; std::bad_alloc &
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a0708c4bbb3f8d1c9c5629c16e1d06d28"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a0708c4bbb3f8d1c9c5629c16e1d06d28">BaseException</a> (const std::string &amp;msg, const std::string &amp;<a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a785abe23759def2ae212124f1144f100">reason</a>=<a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">detail::default_reason</a>&lt; std::bad_alloc &gt;())</td></tr>
-<tr class="separator:a0708c4bbb3f8d1c9c5629c16e1d06d28"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a0676acc35c3c4392448db32615cf61fd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a0676acc35c3c4392448db32615cf61fd">BaseException</a> (const std::string &amp;msg)</td></tr>
+<tr class="memdesc:a0676acc35c3c4392448db32615cf61fd"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reason is the OpenSSL error queue.  <a href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a0676acc35c3c4392448db32615cf61fd">More...</a><br /></td></tr>
+<tr class="separator:a0676acc35c3c4392448db32615cf61fd"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a56c44d3008fbff72290b89bf9b2124ca"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a56c44d3008fbff72290b89bf9b2124ca">BaseException</a> (const std::string &amp;msg, std::vector&lt; <a class="el" href="structsslpkix_1_1error_1_1OpenSSLError.html">error::OpenSSLError</a> &gt; <a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#adc4d2f4cb278d769dddd7d3f0493e567">errors</a>)</td></tr>
+<tr class="memdesc:a56c44d3008fbff72290b89bf9b2124ca"><td class="mdescLeft">&#160;</td><td class="mdescRight">The reason is <code>errors</code>, as <code><a class="el" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee" title="Joins the text of each error with &quot;; &quot;.">error::to_string</a></code> formats them.  <a href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a56c44d3008fbff72290b89bf9b2124ca">More...</a><br /></td></tr>
+<tr class="separator:a56c44d3008fbff72290b89bf9b2124ca"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a5b14a7fa8a9e8f99c682f602cdc52ddd"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a5b14a7fa8a9e8f99c682f602cdc52ddd">BaseException</a> (const std::string &amp;msg, const std::string &amp;<a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a785abe23759def2ae212124f1144f100">reason</a>)</td></tr>
+<tr class="memdesc:a5b14a7fa8a9e8f99c682f602cdc52ddd"><td class="mdescLeft">&#160;</td><td class="mdescRight">A reason that does not come from the OpenSSL error queue. <code><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#adc4d2f4cb278d769dddd7d3f0493e567" title="The OpenSSL errors behind the reason, oldest first. Empty when the reason did not come from OpenSSL&#39;s...">errors()</a></code> is empty.  <a href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a5b14a7fa8a9e8f99c682f602cdc52ddd">More...</a><br /></td></tr>
+<tr class="separator:a5b14a7fa8a9e8f99c682f602cdc52ddd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a53b91649b3a9051c7b32efe5039d21fe"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a53b91649b3a9051c7b32efe5039d21fe">BaseException</a> (const <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> &amp;)=default</td></tr>
 <tr class="separator:a53b91649b3a9051c7b32efe5039d21fe"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a2f5f062b79cce768ae748f0411825be8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a2f5f062b79cce768ae748f0411825be8">operator=</a> (const <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> &amp;)=default</td></tr>
@@ -110,20 +119,107 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a45e4ab5bdb71af1425a748f5e7620ffa"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a785abe23759def2ae212124f1144f100"><td class="memItemLeft" align="right" valign="top">const std::string &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a785abe23759def2ae212124f1144f100">reason</a> () const noexcept</td></tr>
 <tr class="separator:a785abe23759def2ae212124f1144f100"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:adc4d2f4cb278d769dddd7d3f0493e567"><td class="memItemLeft" align="right" valign="top">const std::vector&lt; <a class="el" href="structsslpkix_1_1error_1_1OpenSSLError.html">error::OpenSSLError</a> &gt; &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#adc4d2f4cb278d769dddd7d3f0493e567">errors</a> () const noexcept</td></tr>
+<tr class="memdesc:adc4d2f4cb278d769dddd7d3f0493e567"><td class="mdescLeft">&#160;</td><td class="mdescRight">The OpenSSL errors behind the reason, oldest first. Empty when the reason did not come from OpenSSL's error queue.  <a href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#adc4d2f4cb278d769dddd7d3f0493e567">More...</a><br /></td></tr>
+<tr class="separator:adc4d2f4cb278d769dddd7d3f0493e567"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
+Private Member Functions</h2></td></tr>
+<tr class="memitem:ada65d5c330d6f7521b1633a0d103aaed"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#ada65d5c330d6f7521b1633a0d103aaed">BaseException</a> (const std::string &amp;msg, <a class="el" href="structsslpkix_1_1exception_1_1detail_1_1Details.html">detail::Details</a> details)</td></tr>
+<tr class="separator:ada65d5c330d6f7521b1633a0d103aaed"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
+Static Private Member Functions</h2></td></tr>
+<tr class="memitem:aedd978d0411429bcfbd21d5e8801face"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#ac52b1c746aca60d347c97c007f137d71">detail::shared_details</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#aedd978d0411429bcfbd21d5e8801face">with_what</a> (const std::string &amp;msg, <a class="el" href="structsslpkix_1_1exception_1_1detail_1_1Details.html">detail::Details</a> details)</td></tr>
+<tr class="separator:aedd978d0411429bcfbd21d5e8801face"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:a5e3522085fae27cdca4f9c43b794750b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">detail::shared_string</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a5e3522085fae27cdca4f9c43b794750b">_what</a></td></tr>
-<tr class="separator:a5e3522085fae27cdca4f9c43b794750b"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a24430d867c937243ae3b6eb66a896317"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">detail::shared_string</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a24430d867c937243ae3b6eb66a896317">_reason</a></td></tr>
-<tr class="separator:a24430d867c937243ae3b6eb66a896317"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a13941860f8926d19d073d55c5b07d317"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#ac52b1c746aca60d347c97c007f137d71">detail::shared_details</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#a13941860f8926d19d073d55c5b07d317">_details</a></td></tr>
+<tr class="separator:a13941860f8926d19d073d55c5b07d317"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00083">83</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00126">126</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
-<a id="a0708c4bbb3f8d1c9c5629c16e1d06d28"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a0708c4bbb3f8d1c9c5629c16e1d06d28">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[1/2]</span></h2>
+<a id="a0676acc35c3c4392448db32615cf61fd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a0676acc35c3c4392448db32615cf61fd">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[1/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::<a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>msg</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The reason is the OpenSSL error queue. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">msg</td><td>What failed. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00132">132</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
+<a id="a56c44d3008fbff72290b89bf9b2124ca"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a56c44d3008fbff72290b89bf9b2124ca">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[2/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::<a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>msg</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::vector&lt; <a class="el" href="structsslpkix_1_1error_1_1OpenSSLError.html">error::OpenSSLError</a> &gt;&#160;</td>
+          <td class="paramname"><em>errors</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">explicit</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The reason is <code>errors</code>, as <code><a class="el" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee" title="Joins the text of each error with &quot;; &quot;.">error::to_string</a></code> formats them. </p>
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00138">138</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
+<a id="a5b14a7fa8a9e8f99c682f602cdc52ddd"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a5b14a7fa8a9e8f99c682f602cdc52ddd">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[3/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -141,7 +237,7 @@ Private Attributes</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">const std::string &amp;&#160;</td>
-          <td class="paramname"><em>reason</em> = <code><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a32a69a4073a0002812c9ec233865e1e8">detail::default_reason</a>&lt;std::bad_alloc&gt;()</code>&#160;</td>
+          <td class="paramname"><em>reason</em>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -155,20 +251,15 @@ Private Attributes</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
-<dl class="params"><dt>Parameters</dt><dd>
-  <table class="params">
-    <tr><td class="paramname">msg</td><td>What failed. </td></tr>
-    <tr><td class="paramname">reason</td><td>Why it failed. Defaults to the OpenSSL error queue. </td></tr>
-  </table>
-  </dd>
-</dl>
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00089">89</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p>A reason that does not come from the OpenSSL error queue. <code><a class="el" href="classsslpkix_1_1exception_1_1BaseException_3_01std_1_1bad__alloc_01_4.html#adc4d2f4cb278d769dddd7d3f0493e567" title="The OpenSSL errors behind the reason, oldest first. Empty when the reason did not come from OpenSSL&#39;s...">errors()</a></code> is empty. </p>
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00144">144</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 
 </div>
 </div>
 <a id="a53b91649b3a9051c7b32efe5039d21fe"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a53b91649b3a9051c7b32efe5039d21fe">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[2/2]</span></h2>
+<h2 class="memtitle"><span class="permalink"><a href="#a53b91649b3a9051c7b32efe5039d21fe">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[4/5]</span></h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -218,7 +309,74 @@ Private Attributes</h2></td></tr>
 
 </div>
 </div>
+<a id="ada65d5c330d6f7521b1633a0d103aaed"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ada65d5c330d6f7521b1633a0d103aaed">&#9670;&nbsp;</a></span>BaseException() <span class="overload">[5/5]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname"><a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::<a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">BaseException</a> </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>msg</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structsslpkix_1_1exception_1_1detail_1_1Details.html">detail::Details</a>&#160;</td>
+          <td class="paramname"><em>details</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00169">169</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="adc4d2f4cb278d769dddd7d3f0493e567"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#adc4d2f4cb278d769dddd7d3f0493e567">&#9670;&nbsp;</a></span>errors()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">const std::vector&lt;<a class="el" href="structsslpkix_1_1error_1_1OpenSSLError.html">error::OpenSSLError</a>&gt;&amp; <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::errors </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>The OpenSSL errors behind the reason, oldest first. Empty when the reason did not come from OpenSSL's error queue. </p>
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00164">164</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
 <a id="a2f5f062b79cce768ae748f0411825be8"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a2f5f062b79cce768ae748f0411825be8">&#9670;&nbsp;</a></span>operator=()</h2>
 
@@ -268,9 +426,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00102">102</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
-
-<p class="reference">References <a class="el" href="exception_8h_source.html#l00078">sslpkix::exception::BaseException&lt; BaseType &gt;::_reason</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00156">156</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 
 </div>
 </div>
@@ -297,13 +453,53 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00098">98</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00152">152</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+</div>
+</div>
+<a id="aedd978d0411429bcfbd21d5e8801face"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aedd978d0411429bcfbd21d5e8801face">&#9670;&nbsp;</a></span>with_what()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#ac52b1c746aca60d347c97c007f137d71">detail::shared_details</a> <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::with_what </td>
+          <td>(</td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>msg</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype"><a class="el" href="structsslpkix_1_1exception_1_1detail_1_1Details.html">detail::Details</a>&#160;</td>
+          <td class="paramname"><em>details</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00172">172</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+
+<p class="reference">References <a class="el" href="exception_8h_source.html#l00051">sslpkix::exception::detail::compose_what()</a>, <a class="el" href="exception_8h_source.html#l00042">sslpkix::exception::detail::Details::reason</a>, and <a class="el" href="exception_8h_source.html#l00045">sslpkix::exception::detail::Details::what</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
-<a id="a24430d867c937243ae3b6eb66a896317"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a24430d867c937243ae3b6eb66a896317">&#9670;&nbsp;</a></span>_reason</h2>
+<a id="a13941860f8926d19d073d55c5b07d317"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a13941860f8926d19d073d55c5b07d317">&#9670;&nbsp;</a></span>_details</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -312,7 +508,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">detail::shared_string</a> <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::_reason</td>
+          <td class="memname"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#ac52b1c746aca60d347c97c007f137d71">detail::shared_details</a> <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::_details</td>
         </tr>
       </table>
   </td>
@@ -322,31 +518,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00108">108</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
-
-</div>
-</div>
-<a id="a5e3522085fae27cdca4f9c43b794750b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a5e3522085fae27cdca4f9c43b794750b">&#9670;&nbsp;</a></span>_what</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname"><a class="el" href="namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4">detail::shared_string</a> <a class="el" href="classsslpkix_1_1exception_1_1BaseException.html">sslpkix::exception::BaseException</a>&lt; std::bad_alloc &gt;::_what</td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">private</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00107">107</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="exception_8h_source.html#l00177">177</a> of file <a class="el" href="exception_8h_source.html">exception.h</a>.</p>
 
 </div>
 </div>
@@ -356,7 +528,7 @@ Private Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Thu Dec 17 2026 05:03:02 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Thu Dec 17 2026 05:08:03 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

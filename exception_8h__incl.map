@@ -1,9 +1,12 @@
 <map id="exception.h" name="exception.h">
-<area shape="rect" id="node1" title=" " alt="" coords="215,5,313,32"/>
+<area shape="rect" id="node1" title=" " alt="" coords="297,5,396,32"/>
 <area shape="rect" id="node2" title=" " alt="" coords="5,80,83,107"/>
 <area shape="rect" id="node3" title=" " alt="" coords="107,80,157,107"/>
 <area shape="rect" id="node4" title=" " alt="" coords="181,80,267,107"/>
-<area shape="rect" id="node5" title=" " alt="" coords="381,155,440,181"/>
+<area shape="rect" id="node5" title=" " alt="" coords="383,155,441,181"/>
 <area shape="rect" id="node6" title=" " alt="" coords="343,80,435,107"/>
-<area shape="rect" id="node7" href="$error_8h.html" title=" " alt="" coords="460,80,575,107"/>
+<area shape="rect" id="node7" title=" " alt="" coords="459,80,519,107"/>
+<area shape="rect" id="node8" title=" " alt="" coords="661,155,723,181"/>
+<area shape="rect" id="node9" href="$error_8h.html" title=" " alt="" coords="544,80,659,107"/>
+<area shape="rect" id="node10" title=" " alt="" coords="571,155,632,181"/>
 </map>

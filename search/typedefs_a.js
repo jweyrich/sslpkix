@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['shared_5fstring_603',['shared_string',['../namespacesslpkix_1_1exception_1_1detail.html#a5daa31241eb8557c143508a7c67be4d4',1,'sslpkix::exception::detail']]]
+  ['shared_5fdetails_626',['shared_details',['../namespacesslpkix_1_1exception_1_1detail.html#ac52b1c746aca60d347c97c007f137d71',1,'sslpkix::exception::detail']]]
 ];
