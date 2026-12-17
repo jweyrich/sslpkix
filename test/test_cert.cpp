@@ -683,6 +683,51 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][s
     }
 }
 
+TEST_CASE_METHOD(CertificateTestFixture, "Certificate signs with non-RSA keys", "[certificate][signing]") {
+    EVP_PKEY* keypair = nullptr;
+    // Ed25519 and Ed448 hash internally, so the requested digest must be ignored for them.
+    Digest::type_e digest = Digest::TYPE_SHA1;
+    int expected_sig_nid = NID_undef;
+
+    SECTION("ED25519") {
+        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519);
+        expected_sig_nid = NID_ED25519;
+    }
+    SECTION("ED448") {
+        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED448);
+        expected_sig_nid = NID_ED448;
+    }
+    SECTION("ED25519 ignores an explicit digest") {
+        keypair = factory::generate_key_ed(traits::ED::KeyGroup::ED25519);
+        digest = Digest::TYPE_SHA512;
+        expected_sig_nid = NID_ED25519;
+    }
+    #ifndef OPENSSL_NO_EC
+    SECTION("EC still uses the requested digest") {
+        keypair = factory::generate_key_ec(traits::EC::KeyGroup::P256);
+        digest = Digest::TYPE_SHA256;
+        expected_sig_nid = NID_ecdsa_with_SHA256;
+    }
+    #endif
+
+    REQUIRE(keypair != nullptr);
+    PrivateKey private_key(keypair, ResourceOwnership::Transfer);
+    std::unique_ptr<Key> public_key = private_key.pubkey();
+
+    Certificate cert;
+    cert.set_version(Certificate::Version::v3);
+    cert.set_serial(12345);
+    cert.set_valid_since(0);
+    cert.set_valid_until(365);
+    cert.set_pubkey(*public_key);
+    cert.set_subject(*test_subject);
+    cert.set_issuer(*test_subject);
+
+    REQUIRE_NOTHROW(cert.sign(private_key, digest));
+    REQUIRE(cert.verify_signature(*public_key));
+    REQUIRE(X509_get_signature_nid(cert.handle()) == expected_sig_nid);
+}
+
 // Verification Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Verification", "[certificate][verification]") {
 

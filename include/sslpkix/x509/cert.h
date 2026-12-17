@@ -412,14 +412,9 @@ public:
             throw error::cert::RuntimeError("Key algorithm is unknown");
         }
 
-        // TODO(jweyrich): We probably want the digest logic below to be abstracted away by each key type
-        // specifying if it supports a digest choice or not.
-
-        // Digest choice is not allowed for Ed25519 and Ed448 keys as they are deterministic algorithms with a built-in
-        // hash (SHA-512 or SHAKE256 respectively).
-        const bool digest_choice_allowed = !(key_algorithm == KeyType::ED25519 || key_algorithm == KeyType::ED448);
-        const auto md = digest_choice_allowed ? Digest::handle(digest) : nullptr;
-        if (digest_choice_allowed && !md) {
+        // Ed25519 and Ed448 keys take no digest; `digest` is ignored for them.
+        const auto md = Digest::for_signing(key_algorithm, digest);
+        if (!md && Digest::key_accepts_digest(key_algorithm)) {
             throw error::cert::InvalidArgumentError("Invalid digest type");
         }
 
