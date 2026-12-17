@@ -1,53 +1,38 @@
 #include "sslpkix/sslpkix.h"
 #include <iostream>
+#include <mutex>
 #include <openssl/err.h>
 #include <openssl/rand.h>
 #include <openssl/opensslv.h>
-#include <openssl/provider.h>
 #if defined(_WIN32)
 #  include <NTSecAPI.h>
 #endif
 
 namespace sslpkix {
 
-static OSSL_PROVIDER* g_provider = nullptr;
-
-/**
- * @brief Cleanup the SSLPKIX library.
- * @note This function is called automatically when the program exits.
- */
-void cleanup(void) {
-	// TODO(jweyrich): Figure out if we're missing a cleanup to avoid the curent memory leaks.
-	// Test using: valgrind --tool=memcheck --leak-check=full --show-leak-kinds=all -s --num-callers=40 ./run_tests
-	if (g_provider) {
-		OSSL_PROVIDER_unload(g_provider);
-		g_provider = nullptr;
-	}
-	// The OPENSSL_cleanup() function deinitialises OpenSSL (both libcrypto and libssl)
-	OPENSSL_cleanup();
-}
-
 void initialize(void) {
-	uint64_t opts = 0
-		| OPENSSL_INIT_ADD_ALL_CIPHERS
-		| OPENSSL_INIT_ADD_ALL_DIGESTS
-		| OPENSSL_INIT_LOAD_CONFIG
-		| OPENSSL_INIT_ENGINE_OPENSSL
-		| OPENSSL_INIT_ENGINE_RDRAND
-		;
-	int init_result = OPENSSL_init_crypto(opts, NULL);
-	if (init_result != 1) {
-		throw std::runtime_error("Error initializing OpenSSL: " + std::to_string(ERR_get_error()));
-	}
-	g_provider = OSSL_PROVIDER_load(nullptr, "default");
-	if (!g_provider) {
-		throw std::runtime_error("Error loading OpenSSL provider: " + std::to_string(ERR_get_error()));
-	}
-
-	int atexit_result = atexit(cleanup);
-	if (atexit_result != 0) {
-		throw std::runtime_error("Error registering cleanup function: " + std::to_string(atexit_result));
-	}
+	// No cleanup is registered here. OpenSSL installs its own atexit handler
+	// when it first initialises, so OPENSSL_cleanup() runs only after every
+	// static object created from then on has been destroyed. The
+	// OPENSSL_cleanup man page tells libraries not to call it themselves: the
+	// application or another library may still be using OpenSSL, and it
+	// cannot be reinitialised afterwards.
+	// The default provider loads on first use, so it is not loaded here.
+	static std::once_flag once;
+	std::call_once(once, [] {
+		uint64_t opts = 0
+			| OPENSSL_INIT_ADD_ALL_CIPHERS
+			| OPENSSL_INIT_ADD_ALL_DIGESTS
+			| OPENSSL_INIT_LOAD_CONFIG
+			| OPENSSL_INIT_ENGINE_OPENSSL
+			| OPENSSL_INIT_ENGINE_RDRAND
+			;
+		int init_result = OPENSSL_init_crypto(opts, NULL);
+		if (init_result != 1) {
+			// Throwing leaves the once_flag unset, so a later call retries.
+			throw std::runtime_error("Error initializing OpenSSL: " + std::to_string(ERR_get_error()));
+		}
+	});
 }
 
 void seed_prng(void) {
