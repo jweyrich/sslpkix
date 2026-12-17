@@ -5,8 +5,7 @@
 int main() {
     sslpkix::initialize();
 
-    sslpkix::PrivateKey key(sslpkix::factory::generate_key_ec(),
-                            sslpkix::ResourceOwnership::Transfer);
+    auto key = sslpkix::PrivateKey::generate_ec();
 
     sslpkix::Certificate cert;
     cert.set_pubkey(key);

@@ -2,6 +2,7 @@
 #include <catch2/catch_template_test_macros.hpp>
 
 #include "sslpkix/bio_wrapper.h"
+#include "sslpkix/x509/cert.h"
 #include "sslpkix/x509/cert_name.h"
 
 #include <openssl/x509.h>
@@ -61,34 +62,43 @@ TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName creation and basic
 	}
 }
 
-TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName handle constructor", "[CertificateName][constructor]") {
-	SECTION("Valid handle construction") {
-		X509_NAME* raw_name1 = X509_NAME_new();
-		REQUIRE(raw_name1 != nullptr);
-		CertificateName managed_name(raw_name1, ResourceOwnership::Transfer);
-		REQUIRE(managed_name);
-		REQUIRE(managed_name.handle() == raw_name1);
+TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName copy_of", "[CertificateName][constructor]") {
+	SECTION("Copies the name and leaves the caller's handle alone") {
+		X509_NAME* raw_name = X509_NAME_new();
+		REQUIRE(raw_name != nullptr);
+		REQUIRE(X509_NAME_add_entry_by_txt(raw_name, "CN", MBSTRING_UTF8,
+			reinterpret_cast<const unsigned char*>("copy.example.com"), -1, -1, 0) == 1);
 
-		X509_NAME* raw_name2 = X509_NAME_new();
-		REQUIRE(raw_name2 != nullptr);
-		CertificateName unmanaged_name(raw_name2, ResourceOwnership::Default);
-		REQUIRE(unmanaged_name);
-		REQUIRE(unmanaged_name.handle() == raw_name2);
+		{
+			CertificateName name = CertificateName::copy_of(raw_name);
+			REQUIRE(name);
+			REQUIRE(name.handle() != raw_name);
+			REQUIRE(name.common_name() == "copy.example.com");
 
-		// Cleanup the handle
-		X509_NAME_free(raw_name2);
+			// The copy is independent of the original.
+			REQUIRE_NOTHROW(name.set_country("BR"));
+			REQUIRE(X509_NAME_get_index_by_NID(raw_name, NID_countryName, -1) == -1);
+		}
+
+		// The caller still owns, and must free, the original.
+		REQUIRE(X509_NAME_entry_count(raw_name) == 1);
+		X509_NAME_free(raw_name);
 	}
 
-	SECTION("Null handle does not throw exception") {
-		REQUIRE_NOTHROW(CertificateName(nullptr, ResourceOwnership::Transfer));
+	SECTION("A copy outlives the certificate it came from") {
+		CertificateName subject;
+		{
+			Certificate cert;
+			CertificateName name;
+			name.set_common_name("outlives.example.com");
+			cert.set_subject(name);
+			subject = cert.subject();
+		}
+		REQUIRE(subject.common_name() == "outlives.example.com");
 	}
 
-	SECTION("Constructing with null handle") {
-		CertificateName null_name(nullptr, ResourceOwnership::Transfer);
-		REQUIRE_FALSE(null_name);
-		REQUIRE(null_name.handle() == nullptr);
-		REQUIRE_FALSE(null_name.has_handle());
-		REQUIRE(null_name.entry_count() == 0);
+	SECTION("Null handle throws") {
+		REQUIRE_THROWS_AS(CertificateName::copy_of(nullptr), error::cert_name::InvalidArgumentError);
 	}
 }
 
@@ -312,10 +322,8 @@ TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName non-ASCII values",
 	SECTION("BMPString values are returned as UTF-8") {
 		// "東京" as big-endian UCS-2, the way a loaded certificate may carry it
 		const unsigned char bmp[] = { 0x67, 0x71, 0x4E, 0xAC };
-		X509_NAME* raw = X509_NAME_new();
-		REQUIRE(raw != nullptr);
-		REQUIRE(X509_NAME_add_entry_by_NID(raw, NID_commonName, V_ASN1_BMPSTRING, bmp, sizeof(bmp), -1, 0) == 1);
-		CertificateName name(raw, ResourceOwnership::Transfer);
+		CertificateName name;
+		REQUIRE(X509_NAME_add_entry_by_NID(name.handle(), NID_commonName, V_ASN1_BMPSTRING, bmp, sizeof(bmp), -1, 0) == 1);
 		REQUIRE(name.common_name() == tokyo);
 	}
 
@@ -504,8 +512,9 @@ TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName hash functionality
 		REQUIRE(name_set.size() == 1);
 	}
 
-	SECTION("Hash of a null-handle name") {
-		CertificateName null_name(nullptr, ResourceOwnership::Transfer);
+	SECTION("Hash of a moved-from name") {
+		CertificateName null_name;
+		CertificateName other(std::move(null_name));
 		REQUIRE(CertificateNameHash{}(null_name) == 0);
 	}
 }
@@ -620,11 +629,6 @@ TEST_CASE("CertificateName setters throw on a null handle", "[CertificateName][n
 	SECTION("Moved-from name") {
 		CertificateName name;
 		CertificateName other(std::move(name));
-		require_setters_throw(name);
-	}
-
-	SECTION("Name constructed from a null handle") {
-		CertificateName name(nullptr, ResourceOwnership::Transfer);
 		require_setters_throw(name);
 	}
 }

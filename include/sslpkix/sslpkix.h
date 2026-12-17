@@ -8,7 +8,6 @@
 #include "sslpkix/x509/cert_store.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
-#include "sslpkix/x509/key_factory.h"
 
 namespace sslpkix {
 

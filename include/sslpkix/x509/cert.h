@@ -5,7 +5,6 @@
 #include "sslpkix/x509/key.h"
 #include "sslpkix/x509/cert_name.h"
 #include "sslpkix/exception.h"
-#include "sslpkix/resource_ownership.h"
 #include <cstddef>
 #include <cstdint>
 #include <limits>
@@ -64,16 +63,22 @@ public:
     }
 
     /**
-     * @brief This constructor initializes a Certificate object using an external X509 handle without creating a new certificate.
+     * @brief Wraps an existing X509. Its reference count is incremented, so the caller keeps
+     * its own reference and must still free it. The returned certificate shares the X509 with
+     * the caller: changes made through either are visible to both. Copy the result to get an
+     * independent certificate.
      *
-     * @param external_handle The existing X509 handle to wrap.
-     * @param ownership The ownership semantics for the handle. If set to `ResourceOwnership::Transfer`, the Certificate will take ownership of the handle and free it when destroyed.
-     *
-     * @throws `error::cert::InvalidArgumentError` if the provided handle is null.
-     * @throws `error::cert::RuntimeError` if the reference count increment fails when ownership is not transferred.
+     * @throws `error::cert::InvalidArgumentError` if `handle` is null.
+     * @throws `error::cert::RuntimeError` if the reference count cannot be incremented.
      */
-    explicit Certificate(handle_type* external_handle, const ResourceOwnership ownership) {
-        set_external_handle(external_handle, ownership);
+    static Certificate wrap(handle_type* handle) {
+        if (!handle) {
+            throw error::cert::InvalidArgumentError("Certificate handle cannot be null");
+        }
+        if (X509_up_ref(handle) != 1) {
+            throw error::cert::RuntimeError("Failed to increment reference count of the certificate");
+        }
+        return Certificate(handle_ptr(handle));
     }
 
     /**
@@ -345,53 +350,35 @@ public:
     }
 
     /**
-     * @brief Set the pubkey object
+     * @brief Sets the certificate's public key. Only the public part of `key` is used:
+     * `X509_set_pubkey` encodes it into the certificate, so `key` does not need to outlive it.
      *
-     * @param key The public key to set for the certificate.
      * @throws error::cert::LogicError if the certificate handle is null.
-     * @throws error::cert::InvalidArgumentError if the provided key is invalid.
+     * @throws error::cert::InvalidArgumentError if `key` was moved from.
      * @throws error::cert::RuntimeError if setting the public key fails.
-     *
-     * @note
-     * This method sets the public key for the certificate.
-     * It does not duplicate the key or increment its reference count.
-     * It is the caller's responsibility to ensure the key remains valid.
      */
-    void set_pubkey(const Key& key) {
+    void set_pubkey(const PublicKey& key) {
         auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
         }
 
-        // IMPORTANT: This does not duplicate the key or increment its reference count!
-        // It is the caller's responsibility to ensure the key remains valid.
-        int ret = X509_set_pubkey(x509, key.handle());
-        if (ret == 0) {
+        if (X509_set_pubkey(x509, key.handle()) == 0) {
             throw error::cert::RuntimeError("Failed to set public key");
         }
     }
 
-    const Key pubkey() const {
-        // NOTE: On success, X509_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_get_pubkey(checked());
-        if (!pubkey) {
-            throw error::cert::RuntimeError("Failed to get public key");
-        }
-
-        return Key(pubkey, ResourceOwnership::Transfer);
+    /**
+     * @brief Returns the certificate's public key.
+     *
+     * @throws error::cert::LogicError if the certificate handle is null.
+     * @throws error::cert::RuntimeError if the certificate has no public key, or it cannot be decoded.
+     */
+    PublicKey pubkey() const {
+        return detail::decode_spki(X509_get_X509_PUBKEY(checked()));
     }
 
-    Key pubkey() {
-        // NOTE: On success, X509_get_pubkey returns the public key as an EVP_PKEY pointer with its reference count incremented.
-        auto pubkey = X509_get_pubkey(checked());
-        if (!pubkey) {
-            throw error::cert::RuntimeError("Failed to get public key");
-        }
-
-        return Key(pubkey, ResourceOwnership::Transfer);
-    }
-
-    void sign(const Key& key, Digest::type_e digest = Digest::TYPE_SHA256) {
+    void sign(const PrivateKey& key, Digest::type_e digest = Digest::TYPE_SHA256) {
         auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
@@ -400,15 +387,8 @@ public:
             throw error::cert::InvalidArgumentError("Key cannot sign");
         }
 
-        const auto has_pub = key.has_public_key();
-        const auto has_priv = key.has_private_key();
-        const bool is_missing_pub_or_priv = !(has_pub || has_priv);
-        if (is_missing_pub_or_priv) {
-            throw error::cert::RuntimeError("Key is missing public or private part");
-        }
-
         const auto key_algorithm = key.algorithm();
-        if (key.algorithm() == KeyType::UNKNOWN) {
+        if (key_algorithm == KeyType::UNKNOWN) {
             throw error::cert::RuntimeError("Key algorithm is unknown");
         }
 
@@ -472,30 +452,15 @@ public:
         }
     }
 
-    const CertificateName subject() const {
+    /**
+     * @brief Returns a copy of the subject name.
+     */
+    CertificateName subject() const {
         auto subject = X509_get_subject_name(checked());
         if (!subject) {
             throw error::cert::RuntimeError("Failed to get subject name");
         }
-        // Create a proper copy instead of wrapping external handle
-        auto* duplicated = X509_NAME_dup(subject);
-        if (!duplicated) {
-            throw error::cert::RuntimeError("Failed to duplicate subject name");
-        }
-        return CertificateName{duplicated, ResourceOwnership::Transfer};
-    }
-
-    CertificateName subject() {
-        auto subject = X509_get_subject_name(checked());
-        if (!subject) {
-            throw error::cert::RuntimeError("Failed to get subject name");
-        }
-        // Create a proper copy instead of wrapping external handle
-        auto* duplicated = X509_NAME_dup(subject);
-        if (!duplicated) {
-            throw error::cert::RuntimeError("Failed to duplicate subject name");
-        }
-        return CertificateName{duplicated, ResourceOwnership::Transfer};
+        return CertificateName::copy_of(subject);
     }
 
     void set_issuer(const CertificateName& issuer) {
@@ -509,33 +474,18 @@ public:
         }
     }
 
-    const CertificateName issuer() const {
+    /**
+     * @brief Returns a copy of the issuer name.
+     */
+    CertificateName issuer() const {
         auto issuer = X509_get_issuer_name(checked());
         if (!issuer) {
             throw error::cert::RuntimeError("Failed to get issuer name");
         }
-        // Create a proper copy instead of wrapping external handle
-        auto* duplicated = X509_NAME_dup(issuer);
-        if (!duplicated) {
-            throw error::cert::RuntimeError("Failed to duplicate issuer name");
-        }
-        return CertificateName{duplicated, ResourceOwnership::Transfer};
+        return CertificateName::copy_of(issuer);
     }
 
-    CertificateName issuer() {
-        auto issuer = X509_get_issuer_name(checked());
-        if (!issuer) {
-            throw error::cert::RuntimeError("Failed to get issuer name");
-        }
-        // Create a proper copy instead of wrapping external handle
-        auto* duplicated = X509_NAME_dup(issuer);
-        if (!duplicated) {
-            throw error::cert::RuntimeError("Failed to duplicate issuer name");
-        }
-        return CertificateName{duplicated, ResourceOwnership::Transfer};
-    }
-
-    bool verify_signature(const Key& key) const {
+    bool verify_signature(const PublicKey& key) const {
         auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
@@ -544,10 +494,10 @@ public:
     }
 
     /**
-     * @brief Checks if the provided key matches the private key in the certificate.
-     * @note It compares the public key in the certificate with the public key in the provided key.
+     * @brief Checks whether `key` is the private key for the certificate's public key.
+     * @note It compares the public key in the certificate with the public part of `key`.
      */
-    bool matches_private_key(const Key& key) const {
+    bool matches_private_key(const PrivateKey& key) const {
         auto* x509 = checked();
         if (!key.has_handle()) {
             throw error::cert::InvalidArgumentError("Invalid key");
@@ -635,31 +585,12 @@ public:
         swap(a._handle, b._handle);
     }
 
-protected:
-    /**
-     * @brief Sets an external X509 handle for the certificate.
-     * This method allows the Certificate object to wrap an existing X509 handle.
-     *
-     * @param handle The external X509 handle to set.
-     * @param ownership The ownership semantics for the handle. If set to `ResourceOwnership::Transfer`, the Certificate will take ownership of the handle and free it when destroyed.
-     *
-     * @throws `error::cert::InvalidArgumentError` if the provided handle is null.
-     * @throws `error::cert::RuntimeError` if the reference count increment fails.
-     */
-    void set_external_handle(handle_type* handle, const ResourceOwnership ownership) {
-        if (!handle) {
-            throw error::cert::InvalidArgumentError("Certificate handle cannot be null");
-        }
-
-        if (!should_own_resource(ownership)) {
-            // If we are not transferring ownership, we need to increment the reference count.
-            if (!X509_up_ref(handle)) {
-                throw error::key::RuntimeError("Failed to increment reference count of the external certificate");
-            }
-        }
-        _handle.reset(handle);
-    }
 private:
+    /**
+     * @brief Takes ownership of `handle`, which must not be null.
+     */
+    explicit Certificate(handle_ptr handle) noexcept : _handle(std::move(handle)) {}
+
     /**
      * @brief Returns the handle, for methods that cannot work without one.
      * A certificate has a null handle after it is moved from.
