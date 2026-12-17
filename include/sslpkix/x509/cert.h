@@ -607,9 +607,8 @@ public:
             throw error::cert::InvalidArgumentError("IoSink is not open");
         }
 
-        if (!X509_print(sink.handle(), x509) ||
-            !PEM_write_bio_X509(sink.handle(), x509))
-        {
+        // Write only the PEM encoding, so the output is a valid PEM file. print_ex() provides the text dump.
+        if (!PEM_write_bio_X509(sink.handle(), x509)) {
             throw error::cert::RuntimeError("Failed to save certificate to: " + sink.source());
         }
     }
