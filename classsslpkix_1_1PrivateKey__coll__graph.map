@@ -1,0 +1,4 @@
+<map id="sslpkix::PrivateKey" name="sslpkix::PrivateKey">
+<area shape="rect" id="node1" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part." alt="" coords="5,80,152,107"/>
+<area shape="rect" id="node2" href="$classsslpkix_1_1PublicKey.html" title="A public key: a value type that holds a reference to an OpenSSL EVP_PKEY." alt="" coords="9,5,148,32"/>
+</map>
