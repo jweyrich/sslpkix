@@ -1,0 +1,2 @@
+# The tests compare saved PEM output byte for byte with these files.
+*.pem text eol=lf

@@ -6,6 +6,7 @@
 #include <fstream>
 #include <filesystem>
 #include <cstring>
+#include <iterator>
 #include <random>
 #include <sstream>
 
@@ -182,15 +183,33 @@ TEST_CASE("FileSink", "[FileSink]") {
         REQUIRE(content == large_content);
     }
 
-    SECTION("Write mode") {
-        FileSink sink;
-        REQUIRE_NOTHROW(sink.open(fixture.temp_filename, "w"));
-        REQUIRE(sink.is_open());
+    SECTION("Write mode writes through the BIO") {
+        // Include a NUL byte and more than one 4 KiB read buffer of data.
+        std::string content(5000, 'w');
+        content[100] = '\0';
 
-        // Note: We can't easily test writing through the BIO interface
-        // without additional wrapper methods, but we can verify the file opens
+        FileSink sink;
+        REQUIRE_NOTHROW(sink.open(fixture.temp_filename, "wb"));
+        REQUIRE(sink.is_open());
+        REQUIRE_NOTHROW(sink << content);
         sink.close();
-        REQUIRE(std::filesystem::exists(fixture.temp_filename));
+
+        std::ifstream file(fixture.temp_filename, std::ios::binary);
+        const std::string written((std::istreambuf_iterator<char>(file)), std::istreambuf_iterator<char>());
+        REQUIRE(written == content);
+    }
+
+    SECTION("A file written with operator<< reads back with read_all") {
+        const std::string content = "line 1\nline 2\n";
+
+        FileSink writer;
+        writer.open(fixture.temp_filename, "w");
+        writer << content;
+        writer.close();
+
+        FileSink reader;
+        reader.open(fixture.temp_filename, "r");
+        REQUIRE(reader.read_all() == content);
     }
 }
 
