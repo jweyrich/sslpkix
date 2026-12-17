@@ -58,7 +58,6 @@ set(BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
 # Source directories
 set(SOURCE_DIRS
     src
-    src/openssl/apps
     src/x509
 )
 
