@@ -16,6 +16,7 @@ using RuntimeError = exception::RuntimeError;
 
 namespace cert_store_context {
 using BadAllocError = exception::BadAllocError;
+using InvalidArgumentError = exception::InvalidArgumentError;
 using RuntimeError = exception::RuntimeError;
 } // namespace cert_store_context
 
@@ -140,18 +141,37 @@ public:
     using handle_ptr = std::unique_ptr<handle_type, Deleter>;
 
 public:
-    CertificateStoreContext(const CertificateStore& store) : _store(store) {
+    /**
+     * Create a context for `store`.
+     *
+     * The context takes its own reference to the store's `X509_STORE` (`X509_STORE_up_ref`),
+     * so it stays valid when `store` is moved or destroyed. Both share that `X509_STORE`, so
+     * certificates trusted through `store`, or the store it was moved to, are seen here too.
+     *
+     * @throws error::cert_store_context::InvalidArgumentError if `store` has no handle.
+     */
+    CertificateStoreContext(const CertificateStore& store) {
+        if (!store.has_handle()) {
+            throw error::cert_store_context::InvalidArgumentError("Certificate store has no handle");
+        }
+
         ERR_clear_error();
         auto new_handle = handle_ptr(X509_STORE_CTX_new(), Deleter());
         if (!new_handle) {
             throw error::cert_store_context::BadAllocError("Failed to create certificate store context");
         }
 
-        int ret = X509_STORE_CTX_init(new_handle.get(), store.handle(), nullptr, nullptr);
+        if (X509_STORE_up_ref(store.handle()) != 1) {
+            throw error::cert_store_context::RuntimeError("Failed to take a reference to the certificate store");
+        }
+        auto new_store = store_ptr(store.handle());
+
+        int ret = X509_STORE_CTX_init(new_handle.get(), new_store.get(), nullptr, nullptr);
         if (!ret) {
             throw error::cert_store_context::RuntimeError("Failed to initialize certificate store context");
         }
 
+        _store = std::move(new_store);
         _handle = std::move(new_handle);
     }
 
@@ -174,13 +194,17 @@ public:
     }
 
 protected:
-    const CertificateStore& store() const noexcept {
-        return _store;
+    // The `X509_STORE` this context holds a reference to.
+    CertificateStore::handle_type* store_handle() const noexcept {
+        return _store.get();
     }
 
 private:
+    using store_ptr = CertificateStore::handle_ptr;
+
+    // Declared before `_handle`, so the store is released after the context that uses it.
+    store_ptr _store;
     handle_ptr _handle;
-    const CertificateStore& _store;
 
     friend class CertificateVerifier;
 };
@@ -210,10 +234,10 @@ public:
         unsigned long flags = 0,
         int purpose = -1,
         STACK_OF(X509)* untrusted = nullptr) {
-        const auto& store = _store_ctx.store();
+        const auto store = _store_ctx.store_handle();
         const auto ctx = _store_ctx.handle();
 
-        if (!store.has_handle() || !ctx) {
+        if (!store || !ctx) {
             throw error::cert_verifier::InvalidArgumentError("Invalid store or context");
         }
         if (!cert.has_handle()) {
@@ -224,7 +248,7 @@ public:
         X509_STORE_CTX_cleanup(ctx);
         _last_error = X509_V_OK;
 
-        if (X509_STORE_CTX_init(ctx, store.handle(), cert.handle(), untrusted) != 1) {
+        if (X509_STORE_CTX_init(ctx, store, cert.handle(), untrusted) != 1) {
             throw error::cert_verifier::RuntimeError(ctx, "Failed to initialize certificate store context");
         }
 
