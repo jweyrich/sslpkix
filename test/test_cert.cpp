@@ -1214,6 +1214,74 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Equality and Comparison", 
         REQUIRE(cert1 == cert2);
         REQUIRE_FALSE(cert1 != cert2);
     }
+
+    // Build an unsigned certificate. Only the serial differs between calls.
+    auto make_unsigned = [&](int64_t serial) {
+        Certificate cert;
+        cert.set_version(Certificate::Version::v3);
+        cert.set_serial(serial);
+        cert.set_valid_since(0);
+        cert.set_valid_until(365);
+        cert.set_subject(*test_subject);
+        cert.set_issuer(*test_issuer);
+        cert.set_pubkey(*test_public_key);
+        return cert;
+    };
+
+    SECTION("An unsigned certificate equals its copy") {
+        Certificate cert1 = make_unsigned(12345);
+        Certificate cert2(cert1);
+        REQUIRE(cert1 == cert2);
+    }
+
+    // X509_cmp returns 0 for any two unsigned certificates, because it cannot hash them.
+    SECTION("Unsigned certificates with different serials compare unequal") {
+        Certificate cert1 = make_unsigned(12345);
+        Certificate cert2 = make_unsigned(54321);
+        REQUIRE(cert1 != cert2);
+    }
+
+    // X509_cmp caches a hash of each certificate the first time it sees it, and never refreshes it.
+    SECTION("Certificates compared before signing compare unequal after signing") {
+        Certificate cert1 = make_unsigned(12345);
+        Certificate cert2 = make_unsigned(54321);
+        REQUIRE(cert1 != cert2);
+        cert1.sign(*test_private_key, Digest::TYPE_SHA256);
+        cert2.sign(*test_private_key, Digest::TYPE_SHA256);
+        REQUIRE(cert1 != cert2);
+    }
+
+    SECTION("A signed certificate changed after a comparison compares unequal") {
+        Certificate cert1 = make_unsigned(12345);
+        cert1.sign(*test_private_key, Digest::TYPE_SHA256);
+        Certificate cert2(cert1);
+        REQUIRE(cert1 == cert2);
+        cert2.set_serial(54321);
+        REQUIRE(cert1 != cert2);
+    }
+
+    SECTION("A signed certificate and its unsigned original compare unequal") {
+        Certificate unsigned_cert = make_unsigned(12345);
+        Certificate signed_cert(unsigned_cert);
+        signed_cert.sign(*test_private_key, Digest::TYPE_SHA256);
+        REQUIRE(unsigned_cert != signed_cert);
+    }
+
+    SECTION("Certificates that differ only in an extension compare unequal") {
+        Certificate cert1 = make_unsigned(12345);
+        Certificate cert2(cert1);
+        X509_EXTENSION* ext = X509V3_EXT_conf_nid(nullptr, nullptr, NID_basic_constraints, "critical,CA:TRUE");
+        REQUIRE(ext != nullptr);
+        REQUIRE(X509_add_ext(cert2.handle(), ext, -1) == 1);
+        X509_EXTENSION_free(ext);
+        REQUIRE(cert1 != cert2);
+    }
+
+    SECTION("A certificate equals a wrapper of its own handle") {
+        Certificate cert = make_unsigned(12345);
+        Certificate wrapper = Certificate::wrap(cert.handle());
+        REQUIRE(cert == wrapper);
+    }
 }
 
 // Complete Certificate Creation Test
