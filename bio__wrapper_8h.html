@@ -74,14 +74,16 @@ $(function() {
 <div class="title">bio_wrapper.h File Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;openssl/bio.h&gt;</code><br />
+<div class="textblock"><code>#include &lt;memory&gt;</code><br />
+<code>#include &lt;openssl/bio.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for bio_wrapper.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="bio__wrapper_8h__incl.png" border="0" usemap="#abio__wrapper_8h" alt=""/></div>
 <map name="abio__wrapper_8h" id="abio__wrapper_8h">
-<area shape="rect" title=" " alt="" coords="5,5,119,32"/>
-<area shape="rect" title=" " alt="" coords="8,80,116,107"/>
+<area shape="rect" title=" " alt="" coords="46,5,159,32"/>
+<area shape="rect" title=" " alt="" coords="5,80,83,107"/>
+<area shape="rect" title=" " alt="" coords="107,80,215,107"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -89,17 +91,19 @@ This graph shows which files directly or indirectly include this file:</div>
 <div class="dyncontent">
 <div class="center"><img src="bio__wrapper_8h__dep__incl.png" border="0" usemap="#abio__wrapper_8hdep" alt=""/></div>
 <map name="abio__wrapper_8hdep" id="abio__wrapper_8hdep">
-<area shape="rect" title=" " alt="" coords="185,5,298,32"/>
-<area shape="rect" href="cert_8h.html" title=" " alt="" coords="164,155,223,181"/>
-<area shape="rect" href="cert__name_8h.html" title=" " alt="" coords="75,80,178,107"/>
-<area shape="rect" href="cert__req_8h.html" title=" " alt="" coords="247,155,334,181"/>
-<area shape="rect" href="key_8h.html" title=" " alt="" coords="305,80,359,107"/>
-<area shape="rect" href="sslpkix_8h.html" title=" " alt="" coords="188,304,268,331"/>
-<area shape="rect" href="cert__store_8h.html" title=" " alt="" coords="179,229,277,256"/>
-<area shape="rect" href="cert_8cpp.html" title=" " alt="" coords="80,229,155,256"/>
-<area shape="rect" href="sslpkix_8cpp.html" title=" " alt="" coords="181,379,275,405"/>
-<area shape="rect" href="cert__name_8cpp.html" title=" " alt="" coords="22,155,141,181"/>
-<area shape="rect" href="key_8cpp.html" title=" " alt="" coords="410,155,481,181"/>
+<area shape="rect" title=" " alt="" coords="189,5,302,32"/>
+<area shape="rect" href="iosink_8h.html" title=" " alt="" coords="60,80,133,107"/>
+<area shape="rect" href="key_8h.html" title=" " alt="" coords="153,155,208,181"/>
+<area shape="rect" href="cert_8h.html" title=" " alt="" coords="216,229,275,256"/>
+<area shape="rect" href="cert__req_8h.html" title=" " alt="" coords="301,229,388,256"/>
+<area shape="rect" href="cert__name_8h.html" title=" " alt="" coords="334,155,437,181"/>
+<area shape="rect" href="sslpkix_8h.html" title=" " alt="" coords="204,379,284,405"/>
+<area shape="rect" href="iosink_8cpp.html" title=" " alt="" coords="40,155,128,181"/>
+<area shape="rect" href="sslpkix_8cpp.html" title=" " alt="" coords="197,453,292,480"/>
+<area shape="rect" href="key_8cpp.html" title=" " alt="" coords="121,229,192,256"/>
+<area shape="rect" href="cert__store_8h.html" title=" " alt="" coords="239,304,338,331"/>
+<area shape="rect" href="cert_8cpp.html" title=" " alt="" coords="90,304,164,331"/>
+<area shape="rect" href="cert__name_8cpp.html" title=" " alt="" coords="464,229,582,256"/>
 </map>
 </div>
 </div>
@@ -107,6 +111,9 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1BioDeleter.html">sslpkix::BioDeleter</a></td></tr>
+<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees a BIO. Shared by <code><a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a></code> and <code><a class="el" href="classsslpkix_1_1IoSink.html">IoSink</a></code>.  <a href="structsslpkix_1_1BioDeleter.html#details">More...</a><br /></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html">sslpkix::BioWrapper</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -118,7 +125,7 @@ Namespaces</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 03:23:24 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 03:26:06 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

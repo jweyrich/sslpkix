@@ -82,8 +82,6 @@ $(function() {
 Public Member Functions</h2></td></tr>
 <tr class="memitem:ac3c39e5e1c7f83f4321c5e811cf7be24"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html#ac3c39e5e1c7f83f4321c5e811cf7be24">BioWrapper</a> (BIO *bio)</td></tr>
 <tr class="separator:ac3c39e5e1c7f83f4321c5e811cf7be24"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a691d40bbc488357332affbfc31ecaf0a"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html#a691d40bbc488357332affbfc31ecaf0a">~BioWrapper</a> ()</td></tr>
-<tr class="separator:a691d40bbc488357332affbfc31ecaf0a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9e500b8781da27cf0eedf236018bee38"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html#a9e500b8781da27cf0eedf236018bee38">BioWrapper</a> (const <a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a> &amp;)=delete</td></tr>
 <tr class="separator:a9e500b8781da27cf0eedf236018bee38"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a89705d7e8029425e4c22d04be0b6f58b"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html#a89705d7e8029425e4c22d04be0b6f58b">operator=</a> (const <a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a> &amp;)=delete</td></tr>
@@ -105,12 +103,12 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:acbbc8092853a8d171b1c20af43495ae7"><td class="memItemLeft" align="right" valign="top">BIO *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html#acbbc8092853a8d171b1c20af43495ae7">_bio</a></td></tr>
-<tr class="separator:acbbc8092853a8d171b1c20af43495ae7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a44d216c0c67266626db64a7d14397153"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; BIO, <a class="el" href="structsslpkix_1_1BioDeleter.html">BioDeleter</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html#a44d216c0c67266626db64a7d14397153">_bio</a></td></tr>
+<tr class="separator:a44d216c0c67266626db64a7d14397153"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00007">7</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00019">19</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="ac3c39e5e1c7f83f4321c5e811cf7be24"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac3c39e5e1c7f83f4321c5e811cf7be24">&#9670;&nbsp;</a></span>BioWrapper() <span class="overload">[1/2]</span></h2>
@@ -136,36 +134,7 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00009">9</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
-
-</div>
-</div>
-<a id="a691d40bbc488357332affbfc31ecaf0a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a691d40bbc488357332affbfc31ecaf0a">&#9670;&nbsp;</a></span>~BioWrapper()</h2>
-
-<div class="memitem">
-<div class="memproto">
-<table class="mlabels">
-  <tr>
-  <td class="mlabels-left">
-      <table class="memname">
-        <tr>
-          <td class="memname">sslpkix::BioWrapper::~BioWrapper </td>
-          <td>(</td>
-          <td class="paramname"></td><td>)</td>
-          <td></td>
-        </tr>
-      </table>
-  </td>
-  <td class="mlabels-right">
-<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
-  </tr>
-</table>
-</div><div class="memdoc">
-
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00010">10</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
-
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00021">21</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
 </div>
 </div>
@@ -219,9 +188,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00018">18</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00025">25</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00046">_bio</a>.</p>
 
 </div>
 </div>
@@ -248,9 +217,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00019">19</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00026">26</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00046">_bio</a>.</p>
 
 </div>
 </div>
@@ -277,9 +246,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00020">20</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00027">27</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00046">_bio</a>.</p>
 
 </div>
 </div>
@@ -307,9 +276,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00034">34</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00041">41</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00046">_bio</a>.</p>
 
 </div>
 </div>
@@ -337,9 +306,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00030">30</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00037">37</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00046">_bio</a>.</p>
 
 </div>
 </div>
@@ -393,9 +362,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00026">26</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00033">33</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00046">_bio</a>.</p>
 
 </div>
 </div>
@@ -423,15 +392,15 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00022">22</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00029">29</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00039">_bio</a>.</p>
+<p class="reference">References <a class="el" href="bio__wrapper_8h_source.html#l00046">_bio</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
-<a id="acbbc8092853a8d171b1c20af43495ae7"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#acbbc8092853a8d171b1c20af43495ae7">&#9670;&nbsp;</a></span>_bio</h2>
+<a id="a44d216c0c67266626db64a7d14397153"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a44d216c0c67266626db64a7d14397153">&#9670;&nbsp;</a></span>_bio</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -440,7 +409,7 @@ Private Attributes</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">BIO* sslpkix::BioWrapper::_bio</td>
+          <td class="memname">std::unique_ptr&lt;BIO, <a class="el" href="structsslpkix_1_1BioDeleter.html">BioDeleter</a>&gt; sslpkix::BioWrapper::_bio</td>
         </tr>
       </table>
   </td>
@@ -450,9 +419,9 @@ Private Attributes</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00039">39</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00046">46</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="bio__wrapper_8h_source.html#l00018">get()</a>, <a class="el" href="bio__wrapper_8h_source.html#l00019">operator BIO *()</a>, <a class="el" href="bio__wrapper_8h_source.html#l00020">operator bool()</a>, <a class="el" href="bio__wrapper_8h_source.html#l00030">operator!=()</a>, <a class="el" href="bio__wrapper_8h_source.html#l00022">operator==()</a>, and <a class="el" href="bio__wrapper_8h_source.html#l00010">~BioWrapper()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="bio__wrapper_8h_source.html#l00025">get()</a>, <a class="el" href="bio__wrapper_8h_source.html#l00026">operator BIO *()</a>, <a class="el" href="bio__wrapper_8h_source.html#l00027">operator bool()</a>, <a class="el" href="bio__wrapper_8h_source.html#l00037">operator!=()</a>, and <a class="el" href="bio__wrapper_8h_source.html#l00029">operator==()</a>.</p>
 
 </div>
 </div>
@@ -462,7 +431,7 @@ Private Attributes</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 03:23:24 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 03:26:06 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['opensslerror_376',['OpenSSLError',['../structsslpkix_1_1error_1_1OpenSSLError.html',1,'sslpkix::error']]],
-  ['opensslfree_377',['OpenSSLFree',['../structsslpkix_1_1CertificateName_1_1OpenSSLFree.html',1,'sslpkix::CertificateName']]]
+  ['opensslerror_377',['OpenSSLError',['../structsslpkix_1_1error_1_1OpenSSLError.html',1,'sslpkix::error']]],
+  ['opensslfree_378',['OpenSSLFree',['../structsslpkix_1_1CertificateName_1_1OpenSSLFree.html',1,'sslpkix::CertificateName']]]
 ];
