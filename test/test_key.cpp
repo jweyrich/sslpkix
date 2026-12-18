@@ -520,10 +520,11 @@ TEST_CASE("lookup_key_traits", "[traits][lookup]") {
             REQUIRE(expected_type != NID_undef);
             auto key_traits = lookup_key_traits(name);
             REQUIRE(key_traits.has_value());
-            std::visit([expected_type](const auto& t) {
+            auto check_type = [expected_type](const auto& t) {
                 REQUIRE(t.evp_pkey_type == expected_type);
                 REQUIRE(static_cast<int>(t.key_type) == expected_type);
-            }, *key_traits);
+            };
+            std::visit(check_type, *key_traits);
         }
     }
 
