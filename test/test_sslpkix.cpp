@@ -47,6 +47,23 @@ TEST_CASE("Objects created before initialize are destroyed safely at exit", "[ss
     REQUIRE_NOTHROW(g_early_cert.sign(*g_early_key));
 }
 
+TEST_CASE("seed_prng still succeeds after its deprecation", "[sslpkix][seed_prng]") {
+    // seed_prng is deprecated, but code that still calls it must keep working.
+#if defined(_MSC_VER)
+#pragma warning(push)
+#pragma warning(disable : 4996)
+#else
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
+    REQUIRE_NOTHROW(seed_prng());
+#if defined(_MSC_VER)
+#pragma warning(pop)
+#else
+#pragma GCC diagnostic pop
+#endif
+}
+
 // OpenSSL keeps every object that OBJ_create adds until the process exits, so
 // each test below uses OIDs and names that no other test registers.
 TEST_CASE("add_custom_object adds no extension alias by default", "[sslpkix][add_custom_object]") {
