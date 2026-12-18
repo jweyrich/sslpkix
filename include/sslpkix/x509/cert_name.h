@@ -399,55 +399,7 @@ public:
         if (!lhs.handle_ || !rhs.handle_) {
             return false;
         }
-        // Both valid - compare
-        ERR_clear_error();
-        int result = X509_NAME_cmp(lhs.handle_.get(), rhs.handle_.get());
-
-#if OPENSSL_VERSION_NUMBER < 0x30100000L
-        /*
-         * Bug in OpenSSL < 3.1.0
-         *
-         * In June 2023, OpenSSL 3.1.0 merged a fix (commit 1cfc919) that updates the comparison
-         * logic to properly handle cases where both names are empty. Before this patch, comparing
-         * two empty X509_NAME objects returned -2 (error), instead of 0 (equal).
-         * Since OpenSSL 3.1.0, X509_NAME_cmp correctly returns 0 when both names are empty.
-         *
-         * See https://mta.openssl.org/pipermail/openssl-commits/2023-June/039218.html
-         */
-        if (result == -2) {
-            unsigned char* enc1 = nullptr;
-            int len1 = i2d_X509_NAME(lhs.handle_.get(), &enc1);
-            if (len1 < 0) {
-                throw error::cert_name::RuntimeError("Failed to encode lhs certificate name");
-            }
-
-            unsigned char* enc2 = nullptr;
-            int len2 = i2d_X509_NAME(rhs.handle_.get(), &enc2);
-            if (len2 < 0) {
-                OPENSSL_free(enc1);
-                throw error::cert_name::RuntimeError("Failed to encode rhs certificate name");
-            }
-
-            OPENSSL_free(enc1);
-            OPENSSL_free(enc2);
-
-            const int EMPTY_DER_SIZE = 2;
-            if (len1 == EMPTY_DER_SIZE && len2 == EMPTY_DER_SIZE) {
-                // If both are empty, they're equal
-                return true;
-            } else if (len1 == EMPTY_DER_SIZE || len2 == EMPTY_DER_SIZE) {
-                // If one is empty, they're not equal
-                return false;
-            }
-        }
-#endif
-
-        // See https://docs.openssl.org/master/man3/X509_NAME_cmp/#return-values
-        if (result == -2) {
-            throw error::cert_name::RuntimeError("Failed to compare certificate names");
-        }
-
-        return result == 0; // 0 means equal, -1 means less than, 1 means greater than
+        return compare(lhs.handle_.get(), rhs.handle_.get()) == 0;
     }
 
     friend bool operator!=(const CertificateName& lhs, const CertificateName& rhs) {
@@ -460,8 +412,18 @@ public:
         if (!lhs.handle_) return true;
         if (!rhs.handle_) return false;
 
+        return compare(lhs.handle_.get(), rhs.handle_.get()) < 0;
+    }
+
+private:
+    /**
+     * @brief Compare two non-null names with X509_NAME_cmp
+     * @return -1, 0 or 1 when lhs sorts before, equal to or after rhs
+     * @throws RuntimeError if the names cannot be compared
+     */
+    static int compare(const X509_NAME* lhs, const X509_NAME* rhs) {
         ERR_clear_error();
-        int result = X509_NAME_cmp(lhs.handle_.get(), rhs.handle_.get());
+        int result = X509_NAME_cmp(lhs, rhs);
 
 #if OPENSSL_VERSION_NUMBER < 0x30100000L
         /*
@@ -473,31 +435,29 @@ public:
          * Since OpenSSL 3.1.0, X509_NAME_cmp correctly returns 0 when both names are empty.
          *
          * See https://mta.openssl.org/pipermail/openssl-commits/2023-June/039218.html
+         *
+         * Only the length of each DER encoding matters here. Passing a null output pointer
+         * makes i2d_X509_NAME return that length without allocating a buffer.
          */
         if (result == -2) {
-            unsigned char* enc1 = nullptr;
-            int len1 = i2d_X509_NAME(lhs.handle_.get(), &enc1);
+            const int len1 = i2d_X509_NAME(lhs, nullptr);
             if (len1 < 0) {
                 throw error::cert_name::RuntimeError("Failed to encode lhs certificate name");
             }
-
-            unsigned char* enc2 = nullptr;
-            int len2 = i2d_X509_NAME(rhs.handle_.get(), &enc2);
+            const int len2 = i2d_X509_NAME(rhs, nullptr);
             if (len2 < 0) {
                 throw error::cert_name::RuntimeError("Failed to encode rhs certificate name");
             }
 
-            OPENSSL_free(enc1);
-            OPENSSL_free(enc2);
-
             const int EMPTY_DER_SIZE = 2;
-            if (len1 == EMPTY_DER_SIZE && len2 == EMPTY_DER_SIZE) {
-                // If both are empty, they're equal
-                return false; // lhs < rhs is false
-            } else if (len1 == EMPTY_DER_SIZE || len2 == EMPTY_DER_SIZE) {
-                // If one is empty, they're not equal
-                // If lhs is empty, it's less than rhs, otherwise it's greater
-                return len1 == EMPTY_DER_SIZE;
+            const bool lhs_empty = len1 == EMPTY_DER_SIZE;
+            const bool rhs_empty = len2 == EMPTY_DER_SIZE;
+            if (lhs_empty && rhs_empty) {
+                return 0;
+            }
+            if (lhs_empty || rhs_empty) {
+                // An empty name sorts before a non-empty one
+                return lhs_empty ? -1 : 1;
             }
         }
 #endif
@@ -507,7 +467,7 @@ public:
             throw error::cert_name::RuntimeError("Failed to compare certificate names");
         }
 
-        return result < 0;
+        return result < 0 ? -1 : (result > 0 ? 1 : 0);
     }
 
 protected:
