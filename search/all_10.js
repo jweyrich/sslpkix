@@ -33,10 +33,10 @@ var searchData=
   ['set_5fsubject_262',['set_subject',['../classsslpkix_1_1Certificate.html#a2094f06a8dddc2ec2755dca7dfe5b1d6',1,'sslpkix::Certificate::set_subject()'],['../classsslpkix_1_1CertificateRequest.html#a96d160c0a3d952c27a3b1e7d4b750e37',1,'sslpkix::CertificateRequest::set_subject()']]],
   ['set_5fvalid_5fsince_263',['set_valid_since',['../classsslpkix_1_1Certificate.html#abd14c815de71760812927ce7944ecec7',1,'sslpkix::Certificate']]],
   ['set_5fvalid_5funtil_264',['set_valid_until',['../classsslpkix_1_1Certificate.html#add6038991430da8e7ed39828fd45207c',1,'sslpkix::Certificate']]],
-  ['set_5fversion_265',['set_version',['../classsslpkix_1_1Certificate.html#ada3deda53b280326198060d757bb4c9b',1,'sslpkix::Certificate::set_version()'],['../classsslpkix_1_1CertificateRequest.html#ae87d0284a84fa22368bf32f165fc841f',1,'sslpkix::CertificateRequest::set_version()']]],
+  ['set_5fversion_265',['set_version',['../classsslpkix_1_1CertificateRequest.html#ae87d0284a84fa22368bf32f165fc841f',1,'sslpkix::CertificateRequest::set_version()'],['../classsslpkix_1_1Certificate.html#ada3deda53b280326198060d757bb4c9b',1,'sslpkix::Certificate::set_version()']]],
   ['share_266',['share',['../classsslpkix_1_1PublicKey.html#acab91a39723fb932e86c11d9512e4bf8',1,'sslpkix::PublicKey']]],
   ['shared_5fdetails_267',['shared_details',['../namespacesslpkix_1_1exception_1_1detail.html#ac52b1c746aca60d347c97c007f137d71',1,'sslpkix::exception::detail']]],
-  ['sign_268',['sign',['../classsslpkix_1_1CertificateRequest.html#a930cc2d0ef4ef05a052c23674dba84c9',1,'sslpkix::CertificateRequest::sign()'],['../classsslpkix_1_1Certificate.html#a3c6dc1874fd7e2f1fa7ede2656d60ae5',1,'sslpkix::Certificate::sign()']]],
+  ['sign_268',['sign',['../classsslpkix_1_1Certificate.html#a3c6dc1874fd7e2f1fa7ede2656d60ae5',1,'sslpkix::Certificate::sign()'],['../classsslpkix_1_1CertificateRequest.html#a930cc2d0ef4ef05a052c23674dba84c9',1,'sslpkix::CertificateRequest::sign()']]],
   ['signature_269',['Signature',['../namespacesslpkix.html#aa421faf4b039e8c29235e61ae8468c96a8c09001c99ecb6fdd8d6023fcf039054',1,'sslpkix']]],
   ['size_270',['size',['../classsslpkix_1_1MemorySink.html#a6052026477dad093ccad735120dd6e10',1,'sslpkix::MemorySink']]],
   ['size_5f_271',['size_',['../classsslpkix_1_1MemorySink.html#a4f29a942ebe72c5e980f5b32b95ac447',1,'sslpkix::MemorySink']]],
@@ -46,9 +46,11 @@ var searchData=
   ['sslpkix_2eh_275',['sslpkix.h',['../sslpkix_8h.html',1,'']]],
   ['state_276',['state',['../classsslpkix_1_1CertificateName.html#a693fe133b18a82be81ecb607c9d4a80e',1,'sslpkix::CertificateName']]],
   ['std_277',['std',['../namespacestd.html',1,'']]],
-  ['store_278',['store',['../classsslpkix_1_1CertificateVerifier.html#a39ad80ae79ec0a6052111158e6ed8b46',1,'sslpkix::CertificateVerifier::store() noexcept'],['../classsslpkix_1_1CertificateVerifier.html#a6e42e2f9b439d0a90f9eb9cb0ccb68f3',1,'sslpkix::CertificateVerifier::store() const noexcept'],['../classsslpkix_1_1CertificateStoreContext.html#a802e40162b1c02110763b16715a3367a',1,'sslpkix::CertificateStoreContext::store()']]],
+  ['store_278',['store',['../classsslpkix_1_1CertificateVerifier.html#a6e42e2f9b439d0a90f9eb9cb0ccb68f3',1,'sslpkix::CertificateVerifier::store() const noexcept'],['../classsslpkix_1_1CertificateVerifier.html#a39ad80ae79ec0a6052111158e6ed8b46',1,'sslpkix::CertificateVerifier::store() noexcept']]],
   ['store_5fctx_279',['store_ctx',['../classsslpkix_1_1CertificateVerifier.html#a84c361e04885b0215123d23f1d984dfc',1,'sslpkix::CertificateVerifier::store_ctx() const noexcept'],['../classsslpkix_1_1CertificateVerifier.html#ac5895bd8d15451b55e5cf29f0e64974c',1,'sslpkix::CertificateVerifier::store_ctx() noexcept']]],
-  ['subject_280',['subject',['../classsslpkix_1_1Certificate.html#a694446797a1a1c6b1128dd3854f49405',1,'sslpkix::Certificate::subject()'],['../classsslpkix_1_1CertificateRequest.html#a70c1deadb50f3c1134aa5f643a7aa77d',1,'sslpkix::CertificateRequest::subject()']]],
-  ['swap_281',['swap',['../classsslpkix_1_1Certificate.html#a156ff90139d3040a291d6dffc03fd3e4',1,'sslpkix::Certificate']]],
-  ['traits_282',['traits',['../namespacesslpkix_1_1traits.html',1,'sslpkix']]]
+  ['store_5fhandle_280',['store_handle',['../classsslpkix_1_1CertificateStoreContext.html#aa473561ccb0ce058bd9f2fd1cbbe7ab9',1,'sslpkix::CertificateStoreContext']]],
+  ['store_5fptr_281',['store_ptr',['../classsslpkix_1_1CertificateStoreContext.html#a11f4da52d37c7c7d5d343a81539e37d9',1,'sslpkix::CertificateStoreContext']]],
+  ['subject_282',['subject',['../classsslpkix_1_1Certificate.html#a694446797a1a1c6b1128dd3854f49405',1,'sslpkix::Certificate::subject()'],['../classsslpkix_1_1CertificateRequest.html#a70c1deadb50f3c1134aa5f643a7aa77d',1,'sslpkix::CertificateRequest::subject()']]],
+  ['swap_283',['swap',['../classsslpkix_1_1Certificate.html#a156ff90139d3040a291d6dffc03fd3e4',1,'sslpkix::Certificate']]],
+  ['traits_284',['traits',['../namespacesslpkix_1_1traits.html',1,'sslpkix']]]
 ];

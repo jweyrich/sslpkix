@@ -72,6 +72,7 @@ $(function() {
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
+<a href="#pri-types">Private Types</a> &#124;
 <a href="#pri-attribs">Private Attributes</a> &#124;
 <a href="#friends">Friends</a> &#124;
 <a href="classsslpkix_1_1CertificateStoreContext-members.html">List of all members</a>  </div>
@@ -81,15 +82,6 @@ $(function() {
 <div class="contents">
 
 <p><code>#include &lt;<a class="el" href="cert__store_8h_source.html">cert_store.h</a>&gt;</code></p>
-<div class="dynheader">
-Collaboration diagram for sslpkix::CertificateStoreContext:</div>
-<div class="dyncontent">
-<div class="center"><img src="classsslpkix_1_1CertificateStoreContext__coll__graph.png" border="0" usemap="#asslpkix_1_1CertificateStoreContext_coll__map" alt="Collaboration graph"/></div>
-<map name="asslpkix_1_1CertificateStoreContext_coll__map" id="asslpkix_1_1CertificateStoreContext_coll__map">
-<area shape="rect" title=" " alt="" coords="5,95,183,136"/>
-<area shape="rect" href="classsslpkix_1_1CertificateStore.html" title=" " alt="" coords="5,5,183,32"/>
-</map>
-<center><span class="legend">[<a href="graph_legend.html">legend</a>]</span></center></div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
@@ -105,7 +97,7 @@ Public Types</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a5ad8c80db6d02983f1ea833cf70646a8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a5ad8c80db6d02983f1ea833cf70646a8">CertificateStoreContext</a> (const <a class="el" href="classsslpkix_1_1CertificateStore.html">CertificateStore</a> &amp;<a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a802e40162b1c02110763b16715a3367a">store</a>)</td></tr>
+<tr class="memitem:a5ad8c80db6d02983f1ea833cf70646a8"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a5ad8c80db6d02983f1ea833cf70646a8">CertificateStoreContext</a> (const <a class="el" href="classsslpkix_1_1CertificateStore.html">CertificateStore</a> &amp;store)</td></tr>
 <tr class="separator:a5ad8c80db6d02983f1ea833cf70646a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad038159a20c494d72d2078baf7f7db9d"><td class="memItemLeft" align="right" valign="top">&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#ad038159a20c494d72d2078baf7f7db9d">CertificateStoreContext</a> (<a class="el" href="classsslpkix_1_1CertificateStoreContext.html">CertificateStoreContext</a> &amp;&amp;)=delete</td></tr>
 <tr class="separator:ad038159a20c494d72d2078baf7f7db9d"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -124,15 +116,20 @@ Public Member Functions</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pro-methods"></a>
 Protected Member Functions</h2></td></tr>
-<tr class="memitem:a802e40162b1c02110763b16715a3367a"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classsslpkix_1_1CertificateStore.html">CertificateStore</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a802e40162b1c02110763b16715a3367a">store</a> () const noexcept</td></tr>
-<tr class="separator:a802e40162b1c02110763b16715a3367a"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa473561ccb0ce058bd9f2fd1cbbe7ab9"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1CertificateStore.html#a6ff8a3387bcc62ec36ec0bfc523e8f9f">CertificateStore::handle_type</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#aa473561ccb0ce058bd9f2fd1cbbe7ab9">store_handle</a> () const noexcept</td></tr>
+<tr class="separator:aa473561ccb0ce058bd9f2fd1cbbe7ab9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-types"></a>
+Private Types</h2></td></tr>
+<tr class="memitem:a11f4da52d37c7c7d5d343a81539e37d9"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a11f4da52d37c7c7d5d343a81539e37d9">store_ptr</a> = <a class="el" href="classsslpkix_1_1CertificateStore.html#a6cc5bae4498ac1c28b1713f8d1d03213">CertificateStore::handle_ptr</a></td></tr>
+<tr class="separator:a11f4da52d37c7c7d5d343a81539e37d9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
+<tr class="memitem:a2695737bc9744f9bf35fdbb0aba34b86"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a11f4da52d37c7c7d5d343a81539e37d9">store_ptr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a2695737bc9744f9bf35fdbb0aba34b86">_store</a></td></tr>
+<tr class="separator:a2695737bc9744f9bf35fdbb0aba34b86"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1affe53fb4a554099a538ea6aa4d762f"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#ac323ef232a9e5f4eee406c97a48ca890">handle_ptr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a1affe53fb4a554099a538ea6aa4d762f">_handle</a></td></tr>
 <tr class="separator:a1affe53fb4a554099a538ea6aa4d762f"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:aa07e92e251bcbc93fabf6a429cd66332"><td class="memItemLeft" align="right" valign="top">const <a class="el" href="classsslpkix_1_1CertificateStore.html">CertificateStore</a> &amp;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#aa07e92e251bcbc93fabf6a429cd66332">_store</a></td></tr>
-<tr class="separator:aa07e92e251bcbc93fabf6a429cd66332"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="friends"></a>
 Friends</h2></td></tr>
@@ -141,7 +138,7 @@ Friends</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00126">126</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00127">127</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 </div><h2 class="groupheader">Member Typedef Documentation</h2>
 <a id="ac323ef232a9e5f4eee406c97a48ca890"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#ac323ef232a9e5f4eee406c97a48ca890">&#9670;&nbsp;</a></span>handle_ptr</h2>
@@ -155,7 +152,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00140">140</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00141">141</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
 </div>
 </div>
@@ -171,7 +168,31 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00139">139</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00140">140</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+
+</div>
+</div>
+<a id="a11f4da52d37c7c7d5d343a81539e37d9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a11f4da52d37c7c7d5d343a81539e37d9">&#9670;&nbsp;</a></span>store_ptr</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a11f4da52d37c7c7d5d343a81539e37d9">sslpkix::CertificateStoreContext::store_ptr</a> =  <a class="el" href="classsslpkix_1_1CertificateStore.html#a6cc5bae4498ac1c28b1713f8d1d03213">CertificateStore::handle_ptr</a></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00203">203</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
 </div>
 </div>
@@ -199,10 +220,18 @@ Friends</h2></td></tr>
   </tr>
 </table>
 </div><div class="memdoc">
+<p>Create a context for <code>store</code>.</p>
+<p>The context takes its own reference to the store's <code>X509_STORE</code> (<code>X509_STORE_up_ref</code>), so it stays valid when <code>store</code> is moved or destroyed. Both share that <code>X509_STORE</code>, so certificates trusted through <code>store</code>, or the store it was moved to, are seen here too.</p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="namespacesslpkix_1_1error_1_1cert__store__context.html#a71eec165d1372052d8214dfe63c6e65b">error::cert_store_context::InvalidArgumentError</a></td><td>if <code>store</code> has no handle. </td></tr>
+  </table>
+  </dd>
+</dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00143">143</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00153">153</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00182">_handle</a>, <a class="el" href="cert__store_8h_source.html#l00080">sslpkix::CertificateStore::handle()</a>, and <a class="el" href="cert__store_8h_source.html#l00177">store()</a>.</p>
+<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00207">_handle</a>, <a class="el" href="cert__store_8h_source.html#l00206">_store</a>, <a class="el" href="cert__store_8h_source.html#l00081">sslpkix::CertificateStore::handle()</a>, and <a class="el" href="cert__store_8h_source.html#l00085">sslpkix::CertificateStore::has_handle()</a>.</p>
 
 </div>
 </div>
@@ -307,11 +336,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00168">168</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00188">188</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00182">_handle</a>.</p>
+<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00207">_handle</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00208">sslpkix::CertificateVerifier::verify()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00232">sslpkix::CertificateVerifier::verify()</a>.</p>
 
 </div>
 </div>
@@ -338,9 +367,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00172">172</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00192">192</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00182">_handle</a>.</p>
+<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00207">_handle</a>.</p>
 
 </div>
 </div>
@@ -396,8 +425,8 @@ Friends</h2></td></tr>
 
 </div>
 </div>
-<a id="a802e40162b1c02110763b16715a3367a"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a802e40162b1c02110763b16715a3367a">&#9670;&nbsp;</a></span>store()</h2>
+<a id="aa473561ccb0ce058bd9f2fd1cbbe7ab9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa473561ccb0ce058bd9f2fd1cbbe7ab9">&#9670;&nbsp;</a></span>store_handle()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -406,7 +435,7 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const <a class="el" href="classsslpkix_1_1CertificateStore.html">CertificateStore</a>&amp; sslpkix::CertificateStoreContext::store </td>
+          <td class="memname"><a class="el" href="classsslpkix_1_1CertificateStore.html#a6ff8a3387bcc62ec36ec0bfc523e8f9f">CertificateStore::handle_type</a>* sslpkix::CertificateStoreContext::store_handle </td>
           <td>(</td>
           <td class="paramname"></td><td>)</td>
           <td> const</td>
@@ -419,11 +448,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00177">177</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00198">198</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00183">_store</a>.</p>
+<p class="reference">References <a class="el" href="cert__store_8h_source.html#l00206">_store</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00143">CertificateStoreContext()</a>, and <a class="el" href="cert__store_8h_source.html#l00208">sslpkix::CertificateVerifier::verify()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00232">sslpkix::CertificateVerifier::verify()</a>.</p>
 
 </div>
 </div>
@@ -448,7 +477,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00185">185</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00209">209</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
 </div>
 </div>
@@ -473,14 +502,14 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00182">182</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00207">207</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00143">CertificateStoreContext()</a>, <a class="el" href="cert__store_8h_source.html#l00168">handle()</a>, and <a class="el" href="cert__store_8h_source.html#l00172">has_handle()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00153">CertificateStoreContext()</a>, <a class="el" href="cert__store_8h_source.html#l00188">handle()</a>, and <a class="el" href="cert__store_8h_source.html#l00192">has_handle()</a>.</p>
 
 </div>
 </div>
-<a id="aa07e92e251bcbc93fabf6a429cd66332"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aa07e92e251bcbc93fabf6a429cd66332">&#9670;&nbsp;</a></span>_store</h2>
+<a id="a2695737bc9744f9bf35fdbb0aba34b86"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a2695737bc9744f9bf35fdbb0aba34b86">&#9670;&nbsp;</a></span>_store</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -489,7 +518,7 @@ Friends</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const <a class="el" href="classsslpkix_1_1CertificateStore.html">CertificateStore</a>&amp; sslpkix::CertificateStoreContext::_store</td>
+          <td class="memname"><a class="el" href="classsslpkix_1_1CertificateStoreContext.html#a11f4da52d37c7c7d5d343a81539e37d9">store_ptr</a> sslpkix::CertificateStoreContext::_store</td>
         </tr>
       </table>
   </td>
@@ -499,9 +528,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00183">183</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__store_8h_source.html#l00206">206</a> of file <a class="el" href="cert__store_8h_source.html">cert_store.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00177">store()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__store_8h_source.html#l00153">CertificateStoreContext()</a>, and <a class="el" href="cert__store_8h_source.html#l00198">store_handle()</a>.</p>
 
 </div>
 </div>
@@ -511,7 +540,7 @@ Friends</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 02:43:50 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 02:57:01 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
