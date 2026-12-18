@@ -21,8 +21,14 @@ namespace sslpkix {
 void initialize(void);
 
 /**
- * @brief Seed the PRNG.
+ * @brief Check that OpenSSL's random generator is seeded.
+ * @deprecated There is no need to call this. OpenSSL seeds its random generators itself, from
+ *             the operating system, the first time they are used. This function only asks
+ *             OpenSSL to do that now, and reports whether it succeeded.
+ * @throws exception::RuntimeError if OpenSSL cannot seed its random generator. The reason holds
+ *         OpenSSL's errors.
  */
+[[deprecated("OpenSSL seeds its random generators itself, so there is no need to call seed_prng()")]]
 void seed_prng(void);
 
 /**

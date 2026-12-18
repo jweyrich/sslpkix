@@ -9,9 +9,6 @@
 #include <openssl/rand.h>
 #include <openssl/opensslv.h>
 #include <openssl/x509v3.h>
-#if defined(_WIN32)
-#include <NTSecAPI.h>
-#endif
 
 namespace sslpkix {
 
@@ -39,23 +36,12 @@ void initialize(void) {
 }
 
 void seed_prng(void) {
-#if defined(_WIN32)
-    char buffer[1024];
-    // RtlGenRandom is provided by ADVAPI32.DLL on Windows >= XP.
-    // Windows's rand_s() internally calls RtlGenRandom.
-    // Python's urandom() uses /dev/[u]random on Unix-based systems and CryptGenRandom on Windows systems.
-    // Crypto++ uses RtlGenRandom on Windows.
-    RtlGenRandom(&buffer, sizeof(buffer));
-    RAND_add(buffer, sizeof(buffer), sizeof(buffer));
-#elif defined(__linux__)
-    // Stick to /dev/urandom on Linux, because /dev/random is blocking :-(
-    RAND_load_file("/dev/urandom", 1024);
-#else
-    RAND_load_file("/dev/random", 1024);
-#endif
-    int ok = RAND_status();
-    if (ok != 1) {
-        throw std::runtime_error("Error seeding PRNG: not enough data");
+    // OpenSSL seeds its random generators itself, from the operating system,
+    // the first time they are used. RAND_status() triggers that seeding if it
+    // has not happened yet, and reports whether it succeeded.
+    ERR_clear_error();
+    if (RAND_status() != 1) {
+        throw exception::RuntimeError("Error seeding PRNG: OpenSSL's random generator is not seeded");
     }
 }
 

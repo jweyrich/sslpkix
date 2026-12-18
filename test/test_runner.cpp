@@ -6,7 +6,6 @@
 struct TestRunnerSetup {
     TestRunnerSetup() {
         sslpkix::initialize();
-        sslpkix::seed_prng();
     }
 
     ~TestRunnerSetup() = default;
