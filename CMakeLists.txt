@@ -15,6 +15,15 @@ endif()
 # runtime at load time, so it must never be the default.
 option(SSLPKIX_ENABLE_ASAN "Build the library and tests with AddressSanitizer" OFF)
 
+# The tests are built only when this is the top-level project, so that a
+# project that adds sslpkix with add_subdirectory or FetchContent neither
+# downloads Catch2 nor builds the tests. PROJECT_IS_TOP_LEVEL needs
+# CMake 3.21, so compare the source directories instead.
+string(COMPARE EQUAL "${CMAKE_SOURCE_DIR}" "${PROJECT_SOURCE_DIR}"
+    SSLPKIX_IS_TOP_LEVEL)
+option(SSLPKIX_BUILD_TESTS "Build the tests (downloads Catch2)"
+    ${SSLPKIX_IS_TOP_LEVEL})
+
 # Standard installation directories
 include(GNUInstallDirs)
 
@@ -39,22 +48,6 @@ endif()
 
 find_package(OpenSSL REQUIRED)
 
-# Fetch Catch2 for testing
-include(FetchContent)
-if(TEST_SOURCES OR EXISTS ${CMAKE_CURRENT_SOURCE_DIR}/test)
-    FetchContent_Declare(
-        Catch2
-        GIT_REPOSITORY https://github.com/catchorg/Catch2.git
-        GIT_TAG        v3.4.0  # Use a stable version
-        GIT_SHALLOW    TRUE
-    )
-
-    FetchContent_MakeAvailable(Catch2)
-
-    # Add Catch2's cmake modules to the path
-    list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
-endif()
-
 # Project configuration
 set(LIBNAME "sslpkix")
 set(TESTNAME "run_tests")
@@ -75,8 +68,28 @@ set(LIBRARY_SOURCES
     src/x509/key.cpp
 )
 
-# Collect test files
-file(GLOB_RECURSE TEST_SOURCES "${TEST_DIR}/*.c" "${TEST_DIR}/*.cpp")
+# Collect test files. TEST_SOURCES stays empty when the tests are off, which
+# skips every test target below.
+set(TEST_SOURCES "")
+if(SSLPKIX_BUILD_TESTS)
+    file(GLOB_RECURSE TEST_SOURCES "${TEST_DIR}/*.c" "${TEST_DIR}/*.cpp")
+endif()
+
+# Fetch Catch2 for testing
+if(TEST_SOURCES)
+    include(FetchContent)
+    FetchContent_Declare(
+        Catch2
+        GIT_REPOSITORY https://github.com/catchorg/Catch2.git
+        GIT_TAG        v3.4.0  # Use a stable version
+        GIT_SHALLOW    TRUE
+    )
+
+    FetchContent_MakeAvailable(Catch2)
+
+    # Add Catch2's cmake modules to the path
+    list(APPEND CMAKE_MODULE_PATH ${catch2_SOURCE_DIR}/extras)
+endif()
 
 # Compiler flags
 set(CMAKE_C_STANDARD 17)
@@ -431,6 +444,7 @@ endif()
 message(STATUS "  Version: ${PROJECT_VERSION}")
 message(STATUS "  Build type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "  AddressSanitizer: ${SSLPKIX_ENABLE_ASAN}")
+message(STATUS "  Build tests: ${SSLPKIX_BUILD_TESTS}")
 message(STATUS "  Install prefix: ${CMAKE_INSTALL_PREFIX}")
 message(STATUS "  OpenSSL found: ${OPENSSL_FOUND}")
 if(OPENSSL_FOUND)
@@ -441,7 +455,7 @@ message(STATUS "  Library sources: ${LIBRARY_SOURCES}")
 if(TEST_SOURCES)
     message(STATUS "  Test sources found: YES")
     message(STATUS "  Catch2 will be downloaded automatically")
-else()
+elseif(SSLPKIX_BUILD_TESTS)
     message(STATUS "  Test sources found: NO")
 endif()
 if(DOXYGEN_FOUND)
