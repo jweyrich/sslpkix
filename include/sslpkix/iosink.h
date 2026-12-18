@@ -173,6 +173,9 @@ class MemorySink : public IoSink {
 public:
     MemorySink() = default;
 
+    // Opens a read-only memory BIO over a copy of `buffer`. The sink owns the copy,
+    // so the caller's buffer may be freed or changed as soon as this returns.
+    // With size == -1, `buffer` must be a NUL-terminated string.
     virtual void open_ro(const void* buffer, int size = -1) {
         if (!buffer) {
             throw error::iosink::InvalidArgumentError("Buffer cannot be null on " + source());
@@ -190,15 +193,21 @@ public:
             }
         }
 
+        // BIO_new_mem_buf does not copy the data, so the BIO must read from a buffer
+        // that lives as long as it does. IoSink cannot be moved, so the address of
+        // this allocation stays valid for the BIO's whole life.
+        std::unique_ptr<char[]> owned(new char[actual_size]);
+        std::memcpy(owned.get(), buffer, static_cast<size_t>(actual_size));
+
         ERR_clear_error();
-        // BIO_new_mem_buf expects non-const void*, but it's used read-only
-        BIO* bio = BIO_new_mem_buf(buffer, actual_size);
+        BIO* bio = BIO_new_mem_buf(owned.get(), actual_size);
         if (!bio) {
             throw error::iosink::BadAllocError("Failed to create read-only memory BIO on " + source());
         }
 
+        // Free the old BIO before the old buffer it reads from.
         reset_handle(bio);
-        buffer_ = buffer;
+        buffer_ = std::move(owned);
         size_ = actual_size;
     }
 
@@ -210,7 +219,13 @@ public:
         }
 
         reset_handle(bio);
-        buffer_ = nullptr;
+        buffer_.reset();
+        size_ = 0;
+    }
+
+    void close() noexcept override {
+        IoSink::close();
+        buffer_.reset();
         size_ = 0;
     }
 
@@ -228,12 +243,13 @@ public:
         return "<MemorySink>";
     }
 
-    // Getter methods for buffer info
-    const void* buffer() const noexcept { return buffer_; }
+    // The sink's own copy of the data given to open_ro, or null when the sink
+    // is closed or was opened with open_rw.
+    const void* buffer() const noexcept { return buffer_.get(); }
     int size() const noexcept { return size_; }
 
 private:
-    const void* buffer_ = nullptr;
+    std::unique_ptr<char[]> buffer_;
     int size_ = 0;
 };
 
