@@ -36,6 +36,14 @@ cmake --build build --target test-run
 cd build && ctest --verbose
 ```
 
+Run the formatting and static analysis checks that CI runs. They need [cppcheck](https://cppcheck.sourceforge.io/), and clang-format 18.1.8 or [uv](https://docs.astral.sh/uv/) or [pipx](https://pipx.pypa.io/) to run it:
+
+```bash
+ci/check-quality.sh
+# Reformat the files that fail the formatting check
+ci/check-quality.sh --fix format
+```
+
 # Usage
 
 Call `sslpkix::initialize()` once, before any other sslpkix call. This example

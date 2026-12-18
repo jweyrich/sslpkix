@@ -270,30 +270,18 @@ jobs:
     - name: Checkout code
       uses: actions/checkout@v4
 
+    # ci/check-quality.sh runs both checks, here and locally. It pins the
+    # clang-format version and runs it through pipx, which the runner has.
     - name: Install dependencies
       run: |
         sudo apt-get update
         sudo apt-get install -y cppcheck
-        # Pinned so that a runner image update cannot change the verdict.
-        # Keep in step with the version named in .clang-format.
-        pipx install clang-format==18.1.8
-        clang-format --version
-        cppcheck --version
 
     - name: Check code formatting
-      run: |
-        git ls-files -z -- '*.c' '*.cpp' '*.h' '*.hpp' | \
-          xargs -0 clang-format --dry-run --Werror
+      run: ci/check-quality.sh format
 
     - name: Run static analysis
-      run: |
-        cppcheck --std=c++20 --language=c++ \
-          --enable=warning,performance,portability \
-          -I include \
-          --suppressions-list=ci/cppcheck-suppressions.txt \
-          --inline-suppr \
-          --error-exitcode=1 \
-          src/ include/ test/ ci/
+      run: ci/check-quality.sh cppcheck
 
   documentation:
     name: Generate Documentation
