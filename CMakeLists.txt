@@ -62,20 +62,18 @@ set(TESTNAME "run_tests")
 # Build directories
 set(BUILD_DIR ${CMAKE_CURRENT_BINARY_DIR})
 
-# Source directories
-set(SOURCE_DIRS
-    src
-    src/x509
-)
-
 set(TEST_DIR test)
 
-# Collect source files
-set(LIBRARY_SOURCES)
-foreach(dir ${SOURCE_DIRS})
-    file(GLOB_RECURSE dir_sources "${dir}/*.c" "${dir}/*.cpp")
-    list(APPEND LIBRARY_SOURCES ${dir_sources})
-endforeach()
+# Library sources. List each file here: a glob would also compile any
+# untracked file that happens to sit under src/.
+set(LIBRARY_SOURCES
+    src/error.cpp
+    src/iosink.cpp
+    src/sslpkix.cpp
+    src/x509/cert.cpp
+    src/x509/cert_name.cpp
+    src/x509/key.cpp
+)
 
 # Collect test files
 file(GLOB_RECURSE TEST_SOURCES "${TEST_DIR}/*.c" "${TEST_DIR}/*.cpp")
