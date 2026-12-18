@@ -36,6 +36,42 @@ cmake --build build --target test-run
 cd build && ctest --verbose
 ```
 
+# Usage
+
+Call `sslpkix::initialize()` once, before any other sslpkix call. This example
+creates a self-signed certificate and saves it as PEM:
+
+```cpp
+#include <sslpkix/sslpkix.h>
+
+int main() {
+    sslpkix::initialize(); // Must come before any other sslpkix call.
+
+    auto key = sslpkix::PrivateKey::generate_ec(); // P-256
+
+    sslpkix::CertificateName name;
+    name.set_common_name("example.com");
+
+    sslpkix::Certificate cert;
+    cert.set_version(sslpkix::Certificate::Version::v3);
+    cert.set_serial(1);
+    cert.set_valid_since(0);   // now
+    cert.set_valid_until(365); // a year from now
+    cert.set_subject(name);
+    cert.set_issuer(name);     // self-signed: the issuer is the subject
+    cert.set_pubkey(key);
+    cert.add_extension(NID_basic_constraints, "critical,CA:TRUE");
+    cert.sign(key);            // SHA-256 by default
+
+    sslpkix::FileSink sink;
+    sink.open("cert.pem", "w");
+    cert.save(sink);
+}
+```
+
+Errors are reported by throwing exceptions. In a CMake project, link the
+installed library with `find_package(sslpkix)` and `target_link_libraries(app PRIVATE sslpkix::sslpkix)`.
+
 # Documentation
 
 API documentation is generated using Doxygen. To generate the documentation:
