@@ -280,7 +280,7 @@ if(TEST_SOURCES)
     target_link_libraries(${TESTNAME}
         PRIVATE
             ${LIBNAME}
-            Catch2::Catch2WithMain  # Catch2 v3 provides main automatically
+            Catch2::Catch2  # test/test_runner.cpp defines main
     )
 
     # Add dependency to ensure library is built first
@@ -401,7 +401,7 @@ if(TEST_SOURCES)
     enable_testing()
 
     # Use Catch2's test discovery if available (Catch2 v3)
-    if(TARGET Catch2::Catch2WithMain)
+    if(TARGET Catch2::Catch2)
         include(Catch)
         catch_discover_tests(${TESTNAME})
     else()
