@@ -1,4 +1,4 @@
-# Description
+# sslpkix
 
 A dead simple to use C++ wrapper for handling digital certificates using OpenSSL.
 

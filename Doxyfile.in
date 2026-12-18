@@ -8,7 +8,8 @@ PROJECT_BRIEF         = "SSLPKIX library for certificate and key management"
 OUTPUT_DIRECTORY      = @CMAKE_CURRENT_BINARY_DIR@/docs
 
 # Input settings
-INPUT                 = @CMAKE_CURRENT_SOURCE_DIR@/include @CMAKE_CURRENT_SOURCE_DIR@/src
+INPUT                 = @CMAKE_CURRENT_SOURCE_DIR@/README.md @CMAKE_CURRENT_SOURCE_DIR@/include @CMAKE_CURRENT_SOURCE_DIR@/src
+USE_MDFILE_AS_MAINPAGE = @CMAKE_CURRENT_SOURCE_DIR@/README.md
 INPUT_ENCODING        = UTF-8
 FILE_PATTERNS         = *.h *.hpp *.c *.cpp
 RECURSIVE             = YES
