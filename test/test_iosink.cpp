@@ -3,10 +3,14 @@
 
 #include "sslpkix/iosink.h"
 
+#include <openssl/bio.h>
+
+#include <algorithm>
 #include <fstream>
 #include <filesystem>
 #include <cstring>
 #include <iterator>
+#include <memory>
 #include <random>
 #include <sstream>
 
@@ -524,5 +528,78 @@ TEST_CASE("Stream operators preserve binary data", "[StreamOperators]") {
         std::string result;
         REQUIRE_NOTHROW(sink2 >> result);
         REQUIRE(result == binary);
+    }
+}
+
+namespace {
+
+// A source BIO whose reads first ask the caller to retry a set number of
+// times, then return the payload, then report EOF. A negative retry count
+// asks the caller to retry forever.
+struct RetryBioState {
+    int retries_left = 0;
+    std::string payload;
+    size_t offset = 0;
+};
+
+int retry_bio_read(BIO* bio, char* out, int len) {
+    auto* state = static_cast<RetryBioState*>(BIO_get_data(bio));
+    BIO_clear_retry_flags(bio);
+    if (state->retries_left != 0) {
+        if (state->retries_left > 0) {
+            --state->retries_left;
+        }
+        BIO_set_retry_read(bio);
+        return -1;
+    }
+    const size_t remaining = state->payload.size() - state->offset;
+    const size_t n = std::min(static_cast<size_t>(len), remaining);
+    std::memcpy(out, state->payload.data() + state->offset, n);
+    state->offset += n;
+    return static_cast<int>(n);
+}
+
+int retry_bio_create(BIO* bio) {
+    BIO_set_init(bio, 1);
+    return 1;
+}
+
+struct BioMethodDeleter {
+    void operator()(BIO_METHOD* method) const noexcept { BIO_meth_free(method); }
+};
+
+// Exposes reset_handle so a test can hand a FileSink any BIO.
+class AdoptingFileSink : public FileSink {
+public:
+    void adopt(BIO* bio) { reset_handle(bio); }
+};
+
+} // namespace
+
+TEST_CASE("FileSink::read_all handles retryable BIO errors", "[FileSink]") {
+    // Declared before the sink so the method outlives the BIO that uses it.
+    std::unique_ptr<BIO_METHOD, BioMethodDeleter> method(
+        BIO_meth_new(BIO_get_new_index() | BIO_TYPE_SOURCE_SINK, "retry test BIO"));
+    REQUIRE(method);
+    REQUIRE(BIO_meth_set_read(method.get(), retry_bio_read) == 1);
+    REQUIRE(BIO_meth_set_create(method.get(), retry_bio_create) == 1);
+
+    RetryBioState state;
+    BIO* bio = BIO_new(method.get());
+    REQUIRE(bio != nullptr);
+    BIO_set_data(bio, &state);
+
+    AdoptingFileSink sink;
+    sink.adopt(bio);
+
+    SECTION("up to max_read_retries retries in a row are absorbed") {
+        state.retries_left = FileSink::max_read_retries;
+        state.payload = "data after retries";
+        REQUIRE(sink.read_all() == state.payload);
+    }
+
+    SECTION("endless retries throw instead of spinning forever") {
+        state.retries_left = -1;
+        REQUIRE_THROWS_AS(sink.read_all(), std::runtime_error);
     }
 }

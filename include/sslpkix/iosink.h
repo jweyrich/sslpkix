@@ -76,6 +76,9 @@ private:
 
 class FileSink : public IoSink {
 public:
+    // How many retryable BIO_read failures in a row read_all accepts before it throws.
+    static constexpr int max_read_retries = 16;
+
     FileSink() = default;
 
     virtual void open(const std::string& filename, const std::string& mode) {
@@ -104,11 +107,13 @@ public:
         BIO* bio = handle();
         std::string result;
         char buffer[4096]; // 4KB buffer
+        int retries = 0;
 
         while (true) {
             int bytesRead = BIO_read(bio, buffer, sizeof(buffer));
             if (bytesRead > 0) {
                 result.append(buffer, bytesRead);
+                retries = 0; // Progress was made, so start counting again
             } else if (bytesRead == 0) {
                 break; // EOF
             } else {
@@ -116,7 +121,11 @@ public:
                     // BIO_read failed and it's not a retryable error
                     throw error::iosink::RuntimeError("BIO_should_retry failed on " + source());
                 }
-                // If it's retryable, you might want to add sleep/retry logic
+                // A file BIO should not ask for a retry. Give up after a few
+                // attempts in a row without progress rather than spin forever.
+                if (++retries > max_read_retries) {
+                    throw error::iosink::RuntimeError("Gave up reading " + source() + " after " + std::to_string(max_read_retries) + " retries without progress");
+                }
             }
         }
 
