@@ -171,7 +171,7 @@ Functions</h2></td></tr>
 <tr class="memdesc:ad7ee42fe0895ab8c070b8e9c243a335d"><td class="mdescLeft">&#160;</td><td class="mdescRight">Initialize the SSLPKIX library.  <a href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">More...</a><br /></td></tr>
 <tr class="separator:ad7ee42fe0895ab8c070b8e9c243a335d"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:add45a7c5246d584156bfe3aa83b477a8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">seed_prng</a> (void)</td></tr>
-<tr class="memdesc:add45a7c5246d584156bfe3aa83b477a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seed the PRNG.  <a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">More...</a><br /></td></tr>
+<tr class="memdesc:add45a7c5246d584156bfe3aa83b477a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Check that OpenSSL's random generator is seeded.  <a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">More...</a><br /></td></tr>
 <tr class="separator:add45a7c5246d584156bfe3aa83b477a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:addca37c4abe88cb99970babce7b7029e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">add_custom_object</a> (const char *oid, const char *sn, const char *ln, int alias_nid=0)</td></tr>
 <tr class="memdesc:addca37c4abe88cb99970babce7b7029e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a custom object (OID) with OpenSSL.  <a href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">More...</a><br /></td></tr>
@@ -363,7 +363,7 @@ Functions</h2></td></tr>
 </dl>
 <dl class="section note"><dt>Note</dt><dd>OpenSSL's object table is global to the process. Register custom objects once, before other threads use OpenSSL. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00062">62</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00048">48</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
 
@@ -482,7 +482,7 @@ Calling it more than once is safe: only the first successful call has an effect.
 <dd>
 There is no matching cleanup call. OpenSSL deinitialises itself at process exit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00018">18</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00015">15</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
 
@@ -708,16 +708,23 @@ There is no matching cleanup call. OpenSSL deinitialises itself at process exit.
       </table>
 </div><div class="memdoc">
 
-<p>Seed the PRNG. </p>
+<p>Check that OpenSSL's random generator is seeded. </p>
+<dl class="deprecated"><dt><b><a class="el" href="deprecated.html#_deprecated000001">Deprecated:</a></b></dt><dd>There is no need to call this. OpenSSL seeds its random generators itself, from the operating system, the first time they are used. This function only asks OpenSSL to do that now, and reports whether it succeeded. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">exception::RuntimeError</a></td><td>if OpenSSL cannot seed its random generator. The reason holds OpenSSL's errors. </td></tr>
+  </table>
+  </dd>
+</dl>
 
-<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00041">41</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00038">38</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
 
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 03:26:06 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 03:39:51 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

@@ -87,11 +87,12 @@ $(function() {
 <div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
 <div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;<span class="keywordtype">void</span> <a class="code" href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">initialize</a>(<span class="keywordtype">void</span>);</div>
 <div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160; </div>
-<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;<span class="keywordtype">void</span> <a class="code" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">seed_prng</a>(<span class="keywordtype">void</span>);</div>
-<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160; </div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;<span class="keywordtype">int</span> <a class="code" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">add_custom_object</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* oid, <span class="keyword">const</span> <span class="keywordtype">char</span>* sn, <span class="keyword">const</span> <span class="keywordtype">char</span>* ln, <span class="keywordtype">int</span> alias_nid = NID_undef);</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160; </div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;} <span class="comment">// namespace sslpkix</span></div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;[[deprecated(<span class="stringliteral">&quot;OpenSSL seeds its random generators itself, so there is no need to call seed_prng()&quot;</span>)]]</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;<span class="keywordtype">void</span> <a class="code" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">seed_prng</a>(<span class="keywordtype">void</span>);</div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160; </div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;<span class="keywordtype">int</span> <a class="code" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">add_custom_object</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* oid, <span class="keyword">const</span> <span class="keywordtype">char</span>* sn, <span class="keyword">const</span> <span class="keywordtype">char</span>* ln, <span class="keywordtype">int</span> alias_nid = NID_undef);</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160; </div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;} <span class="comment">// namespace sslpkix</span></div>
 <div class="ttc" id="acert_8h_html"><div class="ttname"><a href="cert_8h.html">cert.h</a></div></div>
 <div class="ttc" id="acert__name_8h_html"><div class="ttname"><a href="cert__name_8h.html">cert_name.h</a></div></div>
 <div class="ttc" id="acert__req_8h_html"><div class="ttname"><a href="cert__req_8h.html">cert_req.h</a></div></div>
@@ -101,13 +102,13 @@ $(function() {
 <div class="ttc" id="aiosink_8h_html"><div class="ttname"><a href="iosink_8h.html">iosink.h</a></div></div>
 <div class="ttc" id="akey_8h_html"><div class="ttname"><a href="key_8h.html">key.h</a></div></div>
 <div class="ttc" id="anamespacesslpkix_html"><div class="ttname"><a href="namespacesslpkix.html">sslpkix</a></div><div class="ttdef"><b>Definition:</b> <a href="bio__wrapper_8h_source.html#l00006">bio_wrapper.h:6</a></div></div>
-<div class="ttc" id="anamespacesslpkix_html_ad7ee42fe0895ab8c070b8e9c243a335d"><div class="ttname"><a href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">sslpkix::initialize</a></div><div class="ttdeci">void initialize(void)</div><div class="ttdoc">Initialize the SSLPKIX library.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00018">sslpkix.cpp:18</a></div></div>
-<div class="ttc" id="anamespacesslpkix_html_add45a7c5246d584156bfe3aa83b477a8"><div class="ttname"><a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">sslpkix::seed_prng</a></div><div class="ttdeci">void seed_prng(void)</div><div class="ttdoc">Seed the PRNG.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00041">sslpkix.cpp:41</a></div></div>
-<div class="ttc" id="anamespacesslpkix_html_addca37c4abe88cb99970babce7b7029e"><div class="ttname"><a href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">sslpkix::add_custom_object</a></div><div class="ttdeci">int add_custom_object(const char *oid, const char *sn, const char *ln, int alias_nid=0)</div><div class="ttdoc">Register a custom object (OID) with OpenSSL.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00062">sslpkix.cpp:62</a></div></div>
+<div class="ttc" id="anamespacesslpkix_html_ad7ee42fe0895ab8c070b8e9c243a335d"><div class="ttname"><a href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">sslpkix::initialize</a></div><div class="ttdeci">void initialize(void)</div><div class="ttdoc">Initialize the SSLPKIX library.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00015">sslpkix.cpp:15</a></div></div>
+<div class="ttc" id="anamespacesslpkix_html_add45a7c5246d584156bfe3aa83b477a8"><div class="ttname"><a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">sslpkix::seed_prng</a></div><div class="ttdeci">void seed_prng(void)</div><div class="ttdoc">Check that OpenSSL's random generator is seeded.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00038">sslpkix.cpp:38</a></div></div>
+<div class="ttc" id="anamespacesslpkix_html_addca37c4abe88cb99970babce7b7029e"><div class="ttname"><a href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">sslpkix::add_custom_object</a></div><div class="ttdeci">int add_custom_object(const char *oid, const char *sn, const char *ln, int alias_nid=0)</div><div class="ttdoc">Register a custom object (OID) with OpenSSL.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00048">sslpkix.cpp:48</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 03:26:06 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 03:39:51 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

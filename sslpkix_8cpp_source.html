@@ -82,104 +82,90 @@ $(function() {
 <div class="line"><a name="l00009"></a><span class="lineno">    9</span>&#160;<span class="preprocessor">#include &lt;openssl/rand.h&gt;</span></div>
 <div class="line"><a name="l00010"></a><span class="lineno">   10</span>&#160;<span class="preprocessor">#include &lt;openssl/opensslv.h&gt;</span></div>
 <div class="line"><a name="l00011"></a><span class="lineno">   11</span>&#160;<span class="preprocessor">#include &lt;openssl/x509v3.h&gt;</span></div>
-<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160;<span class="preprocessor">#if defined(_WIN32)</span></div>
-<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="preprocessor">#include &lt;NTSecAPI.h&gt;</span></div>
-<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00015"></a><span class="lineno">   15</span>&#160; </div>
-<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;<span class="keyword">namespace </span><a class="code" href="namespacesslpkix.html">sslpkix</a> {</div>
-<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160; </div>
-<div class="line"><a name="l00018"></a><span class="lineno"><a class="line" href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">   18</a></span>&#160;<span class="keywordtype">void</span> <a class="code" href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">initialize</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;    <span class="comment">// No cleanup is registered here. OpenSSL installs its own atexit handler</span></div>
-<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    <span class="comment">// when it first initialises, so OPENSSL_cleanup() runs only after every</span></div>
-<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;    <span class="comment">// static object created from then on has been destroyed. The</span></div>
-<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    <span class="comment">// OPENSSL_cleanup man page tells libraries not to call it themselves: the</span></div>
-<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    <span class="comment">// application or another library may still be using OpenSSL, and it</span></div>
-<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    <span class="comment">// cannot be reinitialised afterwards.</span></div>
-<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;    <span class="comment">// The default provider loads on first use, so it is not loaded here.</span></div>
-<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;    <span class="keyword">static</span> std::once_flag once;</div>
-<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;    std::call_once(once, [] {</div>
-<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;        uint64_t opts = OPENSSL_INIT_ADD_ALL_CIPHERS |</div>
-<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;                        OPENSSL_INIT_ADD_ALL_DIGESTS |</div>
-<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;                        OPENSSL_INIT_LOAD_CONFIG |</div>
-<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;                        OPENSSL_INIT_ENGINE_OPENSSL |</div>
-<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;                        OPENSSL_INIT_ENGINE_RDRAND;</div>
-<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;        <span class="keywordtype">int</span> init_result = OPENSSL_init_crypto(opts, NULL);</div>
-<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        <span class="keywordflow">if</span> (init_result != 1) {</div>
-<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;            <span class="comment">// Throwing leaves the once_flag unset, so a later call retries.</span></div>
-<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;            <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Error initializing OpenSSL: &quot;</span> + <a class="code" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee">std::to_string</a>(ERR_get_error()));</div>
-<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160;        }</div>
-<div class="line"><a name="l00038"></a><span class="lineno">   38</span>&#160;    });</div>
-<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;}</div>
-<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160; </div>
-<div class="line"><a name="l00041"></a><span class="lineno"><a class="line" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">   41</a></span>&#160;<span class="keywordtype">void</span> <a class="code" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">seed_prng</a>(<span class="keywordtype">void</span>) {</div>
-<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;<span class="preprocessor">#if defined(_WIN32)</span></div>
-<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    <span class="keywordtype">char</span> buffer[1024];</div>
-<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;    <span class="comment">// RtlGenRandom is provided by ADVAPI32.DLL on Windows &gt;= XP.</span></div>
-<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    <span class="comment">// Windows&#39;s rand_s() internally calls RtlGenRandom.</span></div>
-<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;    <span class="comment">// Python&#39;s urandom() uses /dev/[u]random on Unix-based systems and CryptGenRandom on Windows systems.</span></div>
-<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160;    <span class="comment">// Crypto++ uses RtlGenRandom on Windows.</span></div>
-<div class="line"><a name="l00048"></a><span class="lineno">   48</span>&#160;    RtlGenRandom(&amp;buffer, <span class="keyword">sizeof</span>(buffer));</div>
-<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    RAND_add(buffer, <span class="keyword">sizeof</span>(buffer), <span class="keyword">sizeof</span>(buffer));</div>
-<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;<span class="preprocessor">#elif defined(__linux__)</span></div>
-<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160;    <span class="comment">// Stick to /dev/urandom on Linux, because /dev/random is blocking :-(</span></div>
-<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    RAND_load_file(<span class="stringliteral">&quot;/dev/urandom&quot;</span>, 1024);</div>
-<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;<span class="preprocessor">#else</span></div>
-<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    RAND_load_file(<span class="stringliteral">&quot;/dev/random&quot;</span>, 1024);</div>
-<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;<span class="preprocessor">#endif</span></div>
-<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    <span class="keywordtype">int</span> ok = RAND_status();</div>
-<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    <span class="keywordflow">if</span> (ok != 1) {</div>
-<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Error seeding PRNG: not enough data&quot;</span>);</div>
+<div class="line"><a name="l00012"></a><span class="lineno">   12</span>&#160; </div>
+<div class="line"><a name="l00013"></a><span class="lineno">   13</span>&#160;<span class="keyword">namespace </span><a class="code" href="namespacesslpkix.html">sslpkix</a> {</div>
+<div class="line"><a name="l00014"></a><span class="lineno">   14</span>&#160; </div>
+<div class="line"><a name="l00015"></a><span class="lineno"><a class="line" href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">   15</a></span>&#160;<span class="keywordtype">void</span> <a class="code" href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">initialize</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a name="l00016"></a><span class="lineno">   16</span>&#160;    <span class="comment">// No cleanup is registered here. OpenSSL installs its own atexit handler</span></div>
+<div class="line"><a name="l00017"></a><span class="lineno">   17</span>&#160;    <span class="comment">// when it first initialises, so OPENSSL_cleanup() runs only after every</span></div>
+<div class="line"><a name="l00018"></a><span class="lineno">   18</span>&#160;    <span class="comment">// static object created from then on has been destroyed. The</span></div>
+<div class="line"><a name="l00019"></a><span class="lineno">   19</span>&#160;    <span class="comment">// OPENSSL_cleanup man page tells libraries not to call it themselves: the</span></div>
+<div class="line"><a name="l00020"></a><span class="lineno">   20</span>&#160;    <span class="comment">// application or another library may still be using OpenSSL, and it</span></div>
+<div class="line"><a name="l00021"></a><span class="lineno">   21</span>&#160;    <span class="comment">// cannot be reinitialised afterwards.</span></div>
+<div class="line"><a name="l00022"></a><span class="lineno">   22</span>&#160;    <span class="comment">// The default provider loads on first use, so it is not loaded here.</span></div>
+<div class="line"><a name="l00023"></a><span class="lineno">   23</span>&#160;    <span class="keyword">static</span> std::once_flag once;</div>
+<div class="line"><a name="l00024"></a><span class="lineno">   24</span>&#160;    std::call_once(once, [] {</div>
+<div class="line"><a name="l00025"></a><span class="lineno">   25</span>&#160;        uint64_t opts = OPENSSL_INIT_ADD_ALL_CIPHERS |</div>
+<div class="line"><a name="l00026"></a><span class="lineno">   26</span>&#160;                        OPENSSL_INIT_ADD_ALL_DIGESTS |</div>
+<div class="line"><a name="l00027"></a><span class="lineno">   27</span>&#160;                        OPENSSL_INIT_LOAD_CONFIG |</div>
+<div class="line"><a name="l00028"></a><span class="lineno">   28</span>&#160;                        OPENSSL_INIT_ENGINE_OPENSSL |</div>
+<div class="line"><a name="l00029"></a><span class="lineno">   29</span>&#160;                        OPENSSL_INIT_ENGINE_RDRAND;</div>
+<div class="line"><a name="l00030"></a><span class="lineno">   30</span>&#160;        <span class="keywordtype">int</span> init_result = OPENSSL_init_crypto(opts, NULL);</div>
+<div class="line"><a name="l00031"></a><span class="lineno">   31</span>&#160;        <span class="keywordflow">if</span> (init_result != 1) {</div>
+<div class="line"><a name="l00032"></a><span class="lineno">   32</span>&#160;            <span class="comment">// Throwing leaves the once_flag unset, so a later call retries.</span></div>
+<div class="line"><a name="l00033"></a><span class="lineno">   33</span>&#160;            <span class="keywordflow">throw</span> std::runtime_error(<span class="stringliteral">&quot;Error initializing OpenSSL: &quot;</span> + <a class="code" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee">std::to_string</a>(ERR_get_error()));</div>
+<div class="line"><a name="l00034"></a><span class="lineno">   34</span>&#160;        }</div>
+<div class="line"><a name="l00035"></a><span class="lineno">   35</span>&#160;    });</div>
+<div class="line"><a name="l00036"></a><span class="lineno">   36</span>&#160;}</div>
+<div class="line"><a name="l00037"></a><span class="lineno">   37</span>&#160; </div>
+<div class="line"><a name="l00038"></a><span class="lineno"><a class="line" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">   38</a></span>&#160;<span class="keywordtype">void</span> <a class="code" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">seed_prng</a>(<span class="keywordtype">void</span>) {</div>
+<div class="line"><a name="l00039"></a><span class="lineno">   39</span>&#160;    <span class="comment">// OpenSSL seeds its random generators itself, from the operating system,</span></div>
+<div class="line"><a name="l00040"></a><span class="lineno">   40</span>&#160;    <span class="comment">// the first time they are used. RAND_status() triggers that seeding if it</span></div>
+<div class="line"><a name="l00041"></a><span class="lineno">   41</span>&#160;    <span class="comment">// has not happened yet, and reports whether it succeeded.</span></div>
+<div class="line"><a name="l00042"></a><span class="lineno">   42</span>&#160;    ERR_clear_error();</div>
+<div class="line"><a name="l00043"></a><span class="lineno">   43</span>&#160;    <span class="keywordflow">if</span> (RAND_status() != 1) {</div>
+<div class="line"><a name="l00044"></a><span class="lineno">   44</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">exception::RuntimeError</a>(<span class="stringliteral">&quot;Error seeding PRNG: OpenSSL&#39;s random generator is not seeded&quot;</span>);</div>
+<div class="line"><a name="l00045"></a><span class="lineno">   45</span>&#160;    }</div>
+<div class="line"><a name="l00046"></a><span class="lineno">   46</span>&#160;}</div>
+<div class="line"><a name="l00047"></a><span class="lineno">   47</span>&#160; </div>
+<div class="line"><a name="l00048"></a><span class="lineno"><a class="line" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">   48</a></span>&#160;<span class="keywordtype">int</span> <a class="code" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">add_custom_object</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* oid, <span class="keyword">const</span> <span class="keywordtype">char</span>* sn, <span class="keyword">const</span> <span class="keywordtype">char</span>* ln, <span class="keywordtype">int</span> alias_nid) {</div>
+<div class="line"><a name="l00049"></a><span class="lineno">   49</span>&#160;    <span class="keyword">using</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">exception::InvalidArgumentError</a>;</div>
+<div class="line"><a name="l00050"></a><span class="lineno">   50</span>&#160;    <span class="keyword">using</span> <a class="code" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">exception::RuntimeError</a>;</div>
+<div class="line"><a name="l00051"></a><span class="lineno">   51</span>&#160; </div>
+<div class="line"><a name="l00052"></a><span class="lineno">   52</span>&#160;    <span class="comment">// OBJ_create accepts a null OID or name, and then registers an object</span></div>
+<div class="line"><a name="l00053"></a><span class="lineno">   53</span>&#160;    <span class="comment">// without it, so check the arguments here.</span></div>
+<div class="line"><a name="l00054"></a><span class="lineno">   54</span>&#160;    <span class="keywordflow">if</span> (oid == <span class="keyword">nullptr</span> || *oid == <span class="charliteral">&#39;\0&#39;</span>) {</div>
+<div class="line"><a name="l00055"></a><span class="lineno">   55</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: the OID is null or empty&quot;</span>);</div>
+<div class="line"><a name="l00056"></a><span class="lineno">   56</span>&#160;    }</div>
+<div class="line"><a name="l00057"></a><span class="lineno">   57</span>&#160;    <span class="keywordflow">if</span> (sn == <span class="keyword">nullptr</span> || *sn == <span class="charliteral">&#39;\0&#39;</span>) {</div>
+<div class="line"><a name="l00058"></a><span class="lineno">   58</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: the short name is null or empty&quot;</span>);</div>
 <div class="line"><a name="l00059"></a><span class="lineno">   59</span>&#160;    }</div>
-<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;}</div>
-<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160; </div>
-<div class="line"><a name="l00062"></a><span class="lineno"><a class="line" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">   62</a></span>&#160;<span class="keywordtype">int</span> <a class="code" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">add_custom_object</a>(<span class="keyword">const</span> <span class="keywordtype">char</span>* oid, <span class="keyword">const</span> <span class="keywordtype">char</span>* sn, <span class="keyword">const</span> <span class="keywordtype">char</span>* ln, <span class="keywordtype">int</span> alias_nid) {</div>
-<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160;    <span class="keyword">using</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">exception::InvalidArgumentError</a>;</div>
-<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    <span class="keyword">using</span> <a class="code" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">exception::RuntimeError</a>;</div>
+<div class="line"><a name="l00060"></a><span class="lineno">   60</span>&#160;    <span class="keywordflow">if</span> (ln == <span class="keyword">nullptr</span> || *ln == <span class="charliteral">&#39;\0&#39;</span>) {</div>
+<div class="line"><a name="l00061"></a><span class="lineno">   61</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: the long name is null or empty&quot;</span>);</div>
+<div class="line"><a name="l00062"></a><span class="lineno">   62</span>&#160;    }</div>
+<div class="line"><a name="l00063"></a><span class="lineno">   63</span>&#160; </div>
+<div class="line"><a name="l00064"></a><span class="lineno">   64</span>&#160;    ERR_clear_error();</div>
 <div class="line"><a name="l00065"></a><span class="lineno">   65</span>&#160; </div>
-<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    <span class="comment">// OBJ_create accepts a null OID or name, and then registers an object</span></div>
-<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    <span class="comment">// without it, so check the arguments here.</span></div>
-<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    <span class="keywordflow">if</span> (oid == <span class="keyword">nullptr</span> || *oid == <span class="charliteral">&#39;\0&#39;</span>) {</div>
-<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: the OID is null or empty&quot;</span>);</div>
+<div class="line"><a name="l00066"></a><span class="lineno">   66</span>&#160;    <span class="comment">// Check the alias before creating the object, because OpenSSL cannot</span></div>
+<div class="line"><a name="l00067"></a><span class="lineno">   67</span>&#160;    <span class="comment">// remove an object once it is registered.</span></div>
+<div class="line"><a name="l00068"></a><span class="lineno">   68</span>&#160;    <span class="keywordflow">if</span> (alias_nid != NID_undef &amp;&amp; X509V3_EXT_get_nid(alias_nid) == <span class="keyword">nullptr</span>) {</div>
+<div class="line"><a name="l00069"></a><span class="lineno">   69</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: NID &quot;</span> + <a class="code" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee">std::to_string</a>(alias_nid) + <span class="stringliteral">&quot; is not an extension OpenSSL handles&quot;</span>);</div>
 <div class="line"><a name="l00070"></a><span class="lineno">   70</span>&#160;    }</div>
-<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160;    <span class="keywordflow">if</span> (sn == <span class="keyword">nullptr</span> || *sn == <span class="charliteral">&#39;\0&#39;</span>) {</div>
-<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: the short name is null or empty&quot;</span>);</div>
-<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    }</div>
-<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;    <span class="keywordflow">if</span> (ln == <span class="keyword">nullptr</span> || *ln == <span class="charliteral">&#39;\0&#39;</span>) {</div>
-<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: the long name is null or empty&quot;</span>);</div>
-<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    }</div>
-<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160; </div>
-<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    ERR_clear_error();</div>
-<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160; </div>
-<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;    <span class="comment">// Check the alias before creating the object, because OpenSSL cannot</span></div>
-<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160;    <span class="comment">// remove an object once it is registered.</span></div>
-<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;    <span class="keywordflow">if</span> (alias_nid != NID_undef &amp;&amp; X509V3_EXT_get_nid(alias_nid) == <span class="keyword">nullptr</span>) {</div>
-<div class="line"><a name="l00083"></a><span class="lineno">   83</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">InvalidArgumentError</a>(<span class="stringliteral">&quot;add_custom_object: NID &quot;</span> + <a class="code" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee">std::to_string</a>(alias_nid) + <span class="stringliteral">&quot; is not an extension OpenSSL handles&quot;</span>);</div>
-<div class="line"><a name="l00084"></a><span class="lineno">   84</span>&#160;    }</div>
-<div class="line"><a name="l00085"></a><span class="lineno">   85</span>&#160; </div>
-<div class="line"><a name="l00086"></a><span class="lineno">   86</span>&#160;    <span class="keywordtype">int</span> nid = OBJ_create(oid, sn, ln);</div>
-<div class="line"><a name="l00087"></a><span class="lineno">   87</span>&#160;    <span class="keywordflow">if</span> (nid == NID_undef) {</div>
-<div class="line"><a name="l00088"></a><span class="lineno">   88</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">RuntimeError</a>(<span class="stringliteral">&quot;Error creating object: &quot;</span> + std::string(oid) + <span class="stringliteral">&quot;, &quot;</span> + std::string(sn) + <span class="stringliteral">&quot;, &quot;</span> + std::string(ln));</div>
-<div class="line"><a name="l00089"></a><span class="lineno">   89</span>&#160;    }</div>
-<div class="line"><a name="l00090"></a><span class="lineno">   90</span>&#160;    <span class="keywordflow">if</span> (alias_nid != NID_undef &amp;&amp; X509V3_EXT_add_alias(nid, alias_nid) != 1) {</div>
-<div class="line"><a name="l00091"></a><span class="lineno">   91</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">RuntimeError</a>(<span class="stringliteral">&quot;Error adding NID &quot;</span> + <a class="code" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee">std::to_string</a>(alias_nid) + <span class="stringliteral">&quot; as an extension alias of object &quot;</span> + std::string(oid));</div>
-<div class="line"><a name="l00092"></a><span class="lineno">   92</span>&#160;    }</div>
-<div class="line"><a name="l00093"></a><span class="lineno">   93</span>&#160;    <span class="keywordflow">return</span> nid;</div>
-<div class="line"><a name="l00094"></a><span class="lineno">   94</span>&#160;}</div>
-<div class="line"><a name="l00095"></a><span class="lineno">   95</span>&#160; </div>
-<div class="line"><a name="l00096"></a><span class="lineno">   96</span>&#160;} <span class="comment">// namespace sslpkix</span></div>
+<div class="line"><a name="l00071"></a><span class="lineno">   71</span>&#160; </div>
+<div class="line"><a name="l00072"></a><span class="lineno">   72</span>&#160;    <span class="keywordtype">int</span> nid = OBJ_create(oid, sn, ln);</div>
+<div class="line"><a name="l00073"></a><span class="lineno">   73</span>&#160;    <span class="keywordflow">if</span> (nid == NID_undef) {</div>
+<div class="line"><a name="l00074"></a><span class="lineno">   74</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">RuntimeError</a>(<span class="stringliteral">&quot;Error creating object: &quot;</span> + std::string(oid) + <span class="stringliteral">&quot;, &quot;</span> + std::string(sn) + <span class="stringliteral">&quot;, &quot;</span> + std::string(ln));</div>
+<div class="line"><a name="l00075"></a><span class="lineno">   75</span>&#160;    }</div>
+<div class="line"><a name="l00076"></a><span class="lineno">   76</span>&#160;    <span class="keywordflow">if</span> (alias_nid != NID_undef &amp;&amp; X509V3_EXT_add_alias(nid, alias_nid) != 1) {</div>
+<div class="line"><a name="l00077"></a><span class="lineno">   77</span>&#160;        <span class="keywordflow">throw</span> <a class="code" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">RuntimeError</a>(<span class="stringliteral">&quot;Error adding NID &quot;</span> + <a class="code" href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee">std::to_string</a>(alias_nid) + <span class="stringliteral">&quot; as an extension alias of object &quot;</span> + std::string(oid));</div>
+<div class="line"><a name="l00078"></a><span class="lineno">   78</span>&#160;    }</div>
+<div class="line"><a name="l00079"></a><span class="lineno">   79</span>&#160;    <span class="keywordflow">return</span> nid;</div>
+<div class="line"><a name="l00080"></a><span class="lineno">   80</span>&#160;}</div>
+<div class="line"><a name="l00081"></a><span class="lineno">   81</span>&#160; </div>
+<div class="line"><a name="l00082"></a><span class="lineno">   82</span>&#160;} <span class="comment">// namespace sslpkix</span></div>
 <div class="ttc" id="aexception_8h_html"><div class="ttname"><a href="exception_8h.html">exception.h</a></div></div>
 <div class="ttc" id="anamespacesslpkix_1_1error_html_a277c99b4d4c994945f4f9951074fc6ee"><div class="ttname"><a href="namespacesslpkix_1_1error.html#a277c99b4d4c994945f4f9951074fc6ee">sslpkix::error::to_string</a></div><div class="ttdeci">std::string to_string(const std::vector&lt; OpenSSLError &gt; &amp;errors)</div><div class="ttdoc">Joins the text of each error with &quot;; &quot;.</div><div class="ttdef"><b>Definition:</b> <a href="error_8cpp_source.html#l00043">error.cpp:43</a></div></div>
 <div class="ttc" id="anamespacesslpkix_1_1exception_html_a29b1cf39b82899f36afecbc3a079ed3a"><div class="ttname"><a href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">sslpkix::exception::InvalidArgumentError</a></div><div class="ttdeci">BaseException&lt; std::invalid_argument &gt; InvalidArgumentError</div><div class="ttdef"><b>Definition:</b> <a href="exception_8h_source.html#l00182">exception.h:182</a></div></div>
 <div class="ttc" id="anamespacesslpkix_1_1exception_html_abb2e6232495b42c30414b28f138a5197"><div class="ttname"><a href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">sslpkix::exception::RuntimeError</a></div><div class="ttdeci">BaseException&lt; std::runtime_error &gt; RuntimeError</div><div class="ttdef"><b>Definition:</b> <a href="exception_8h_source.html#l00188">exception.h:188</a></div></div>
 <div class="ttc" id="anamespacesslpkix_html"><div class="ttname"><a href="namespacesslpkix.html">sslpkix</a></div><div class="ttdef"><b>Definition:</b> <a href="bio__wrapper_8h_source.html#l00006">bio_wrapper.h:6</a></div></div>
-<div class="ttc" id="anamespacesslpkix_html_ad7ee42fe0895ab8c070b8e9c243a335d"><div class="ttname"><a href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">sslpkix::initialize</a></div><div class="ttdeci">void initialize(void)</div><div class="ttdoc">Initialize the SSLPKIX library.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00018">sslpkix.cpp:18</a></div></div>
-<div class="ttc" id="anamespacesslpkix_html_add45a7c5246d584156bfe3aa83b477a8"><div class="ttname"><a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">sslpkix::seed_prng</a></div><div class="ttdeci">void seed_prng(void)</div><div class="ttdoc">Seed the PRNG.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00041">sslpkix.cpp:41</a></div></div>
-<div class="ttc" id="anamespacesslpkix_html_addca37c4abe88cb99970babce7b7029e"><div class="ttname"><a href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">sslpkix::add_custom_object</a></div><div class="ttdeci">int add_custom_object(const char *oid, const char *sn, const char *ln, int alias_nid=0)</div><div class="ttdoc">Register a custom object (OID) with OpenSSL.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00062">sslpkix.cpp:62</a></div></div>
+<div class="ttc" id="anamespacesslpkix_html_ad7ee42fe0895ab8c070b8e9c243a335d"><div class="ttname"><a href="namespacesslpkix.html#ad7ee42fe0895ab8c070b8e9c243a335d">sslpkix::initialize</a></div><div class="ttdeci">void initialize(void)</div><div class="ttdoc">Initialize the SSLPKIX library.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00015">sslpkix.cpp:15</a></div></div>
+<div class="ttc" id="anamespacesslpkix_html_add45a7c5246d584156bfe3aa83b477a8"><div class="ttname"><a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">sslpkix::seed_prng</a></div><div class="ttdeci">void seed_prng(void)</div><div class="ttdoc">Check that OpenSSL's random generator is seeded.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00038">sslpkix.cpp:38</a></div></div>
+<div class="ttc" id="anamespacesslpkix_html_addca37c4abe88cb99970babce7b7029e"><div class="ttname"><a href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">sslpkix::add_custom_object</a></div><div class="ttdeci">int add_custom_object(const char *oid, const char *sn, const char *ln, int alias_nid=0)</div><div class="ttdoc">Register a custom object (OID) with OpenSSL.</div><div class="ttdef"><b>Definition:</b> <a href="sslpkix_8cpp_source.html#l00048">sslpkix.cpp:48</a></div></div>
 <div class="ttc" id="asslpkix_8h_html"><div class="ttname"><a href="sslpkix_8h.html">sslpkix.h</a></div></div>
 </div><!-- fragment --></div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 03:26:06 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 03:39:51 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
