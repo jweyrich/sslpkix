@@ -887,6 +887,59 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateStore keeps OpenSSL's verif
     }
 }
 
+TEST_CASE_METHOD(CertificateTestFixture, "CertificateStoreContext holds its own reference to the store", "[certificate][store]") {
+    Certificate root;
+    root.set_version(Certificate::Version::v3);
+    root.set_serial(1);
+    root.set_valid_since(0);
+    root.set_valid_until(365);
+    root.set_pubkey(*test_public_key);
+    root.set_subject(*test_issuer);
+    root.set_issuer(*test_issuer);
+    root.add_extension(NID_basic_constraints, "critical,CA:TRUE");
+    root.sign(*test_private_key);
+
+    // Run X509_verify_cert on the context and return the error it reports.
+    auto verify_error = [](CertificateStoreContext& ctx, Certificate& cert) {
+        X509_STORE_CTX_set_cert(ctx.handle(), cert.handle());
+        const int ret = X509_verify_cert(ctx.handle());
+        const int err = X509_STORE_CTX_get_error(ctx.handle());
+        REQUIRE((ret == 1) == (err == X509_V_OK));
+        return err;
+    };
+
+    SECTION("The context outlives the store it was built from") {
+        std::optional<CertificateStoreContext> ctx;
+        {
+            CertificateStore store;
+            REQUIRE(store.add_trusted_cert(root));
+            ctx.emplace(store);
+        }
+        REQUIRE(X509_STORE_CTX_get0_store(ctx->handle()) != nullptr);
+        REQUIRE(verify_error(*ctx, root) == X509_V_OK);
+    }
+
+    SECTION("Moving the store leaves the context on the same X509_STORE") {
+        CertificateStore store;
+        CertificateStoreContext ctx(store);
+        X509_STORE* const handle = store.handle();
+
+        CertificateStore moved(std::move(store));
+        REQUIRE(moved.handle() == handle);
+        REQUIRE(X509_STORE_CTX_get0_store(ctx.handle()) == handle);
+
+        // A certificate trusted through the moved-to store is seen by the context.
+        REQUIRE(moved.add_trusted_cert(root));
+        REQUIRE(verify_error(ctx, root) == X509_V_OK);
+    }
+
+    SECTION("Throws for a store with a null handle") {
+        CertificateStore store;
+        CertificateStore other(std::move(store)); // leaves `store` with a null handle
+        REQUIRE_THROWS_AS(CertificateStoreContext{store}, std::invalid_argument);
+    }
+}
+
 // Signing Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][signing]") {
 
