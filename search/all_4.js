@@ -11,5 +11,5 @@ var searchData=
   ['dispatch_5fkey_5ftraits_65',['dispatch_key_traits',['../namespacesslpkix_1_1traits.html#ac06a779f5ad25000a316d5892764a98d',1,'sslpkix::traits']]],
   ['domainerror_66',['DomainError',['../namespacesslpkix_1_1exception.html#a8043e0bffb257baf61617ebb3a3f3543',1,'sslpkix::exception']]],
   ['dsa_67',['DSA',['../namespacesslpkix.html#aa210abacbd2dd86a46fffe41c3b03167a89320dbd4e0a792bc1676fde2d5bccfc',1,'sslpkix::DSA()'],['../structsslpkix_1_1traits_1_1DSA.html',1,'sslpkix::traits::DSA']]],
-  ['duplicate_5funsigned_68',['duplicate_unsigned',['../classsslpkix_1_1Certificate.html#aae683866ee033cdb11dcb795844b4e58',1,'sslpkix::Certificate']]]
+  ['duplicate_5funsigned_68',['duplicate_unsigned',['../classsslpkix_1_1CertificateRequest.html#a87ff5779789ef151024fac2a7eeaa02c',1,'sslpkix::CertificateRequest::duplicate_unsigned()'],['../classsslpkix_1_1Certificate.html#aae683866ee033cdb11dcb795844b4e58',1,'sslpkix::Certificate::duplicate_unsigned()']]]
 ];
