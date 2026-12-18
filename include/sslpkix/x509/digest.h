@@ -10,46 +10,55 @@ namespace sslpkix {
 class Digest {
 public:
     typedef EVP_MD handle_type;
+    /**
+     * Digest algorithms.
+     *
+     * Each enumerator has a fixed value that does not depend on which
+     * algorithms the OpenSSL headers disable (OPENSSL_NO_*). Code built
+     * against a different OpenSSL configuration therefore agrees on what
+     * each value means. Never renumber an enumerator, and give a new one
+     * the next unused value.
+     */
     typedef enum {
         TYPE_NULL = 0,
 #ifndef OPENSSL_NO_MD2
-        TYPE_MD2,
+        TYPE_MD2 = 1,
 #endif
 #ifndef OPENSSL_NO_MD4
-        TYPE_MD4,
+        TYPE_MD4 = 2,
 #endif
 #ifndef OPENSSL_NO_MD5
-        TYPE_MD5,
-        TYPE_MD5_SHA1,
+        TYPE_MD5 = 3,
+        TYPE_MD5_SHA1 = 4,
 #endif
 #ifndef OPENSSL_NO_BLAKE2
-        TYPE_BLAKE2B512,
-        TYPE_BLAKE2S256,
+        TYPE_BLAKE2B512 = 5,
+        TYPE_BLAKE2S256 = 6,
 #endif
-        TYPE_SHA1,
-        TYPE_SHA224,
-        TYPE_SHA256,
-        TYPE_SHA384,
-        TYPE_SHA512,
-        TYPE_SHA512_224,
-        TYPE_SHA512_256,
-        TYPE_SHA3_224,
-        TYPE_SHA3_256,
-        TYPE_SHA3_384,
-        TYPE_SHA3_512,
-        TYPE_SHAKE128,
-        TYPE_SHAKE256,
+        TYPE_SHA1 = 7,
+        TYPE_SHA224 = 8,
+        TYPE_SHA256 = 9,
+        TYPE_SHA384 = 10,
+        TYPE_SHA512 = 11,
+        TYPE_SHA512_224 = 12,
+        TYPE_SHA512_256 = 13,
+        TYPE_SHA3_224 = 14,
+        TYPE_SHA3_256 = 15,
+        TYPE_SHA3_384 = 16,
+        TYPE_SHA3_512 = 17,
+        TYPE_SHAKE128 = 18,
+        TYPE_SHAKE256 = 19,
 #ifndef OPENSSL_NO_MDC2
-        TYPE_MDC2,
+        TYPE_MDC2 = 20,
 #endif
 #ifndef OPENSSL_NO_RMD160
-        TYPE_RIPEMD160,
+        TYPE_RIPEMD160 = 21,
 #endif
 #ifndef OPENSSL_NO_WHIRLPOOL
-        TYPE_WHIRLPOOL,
+        TYPE_WHIRLPOOL = 22,
 #endif
 #ifndef OPENSSL_NO_SM3
-        TYPE_SM3,
+        TYPE_SM3 = 23,
 #endif
     } type_e;
 public:
