@@ -12,6 +12,7 @@ namespace error {
 namespace cert_store {
 using BadAllocError = exception::BadAllocError;
 using RuntimeError = exception::RuntimeError;
+using LogicError = exception::LogicError;
 } // namespace cert_store
 
 namespace cert_store_context {
@@ -86,9 +87,20 @@ public:
         return _handle.get() != nullptr;
     }
 
+    /**
+     * @brief Sets the verification flags (`X509_V_FLAG_*`) of the store.
+     *
+     * @throws error::cert_store::LogicError if the store has no handle (for example, after a move).
+     * @throws error::cert_store::RuntimeError if OpenSSL fails to set the flags.
+     */
     void set_flags(long flags) {
-        if (_handle) {
-            X509_STORE_set_flags(_handle.get(), flags);
+        if (!_handle) {
+            throw error::cert_store::LogicError("Certificate store handle is null");
+        }
+
+        ERR_clear_error();
+        if (X509_STORE_set_flags(_handle.get(), flags) != 1) {
+            throw error::cert_store::RuntimeError("Failed to set certificate store flags");
         }
     }
 

@@ -940,6 +940,22 @@ TEST_CASE_METHOD(CertificateTestFixture, "CertificateStoreContext holds its own 
     }
 }
 
+TEST_CASE("CertificateStore::set_flags", "[certificate][store]") {
+    SECTION("Sets the flags on the store") {
+        CertificateStore store;
+        store.set_flags(X509_V_FLAG_PARTIAL_CHAIN);
+        const X509_VERIFY_PARAM* param = X509_STORE_get0_param(store.handle());
+        REQUIRE(param != nullptr);
+        REQUIRE((X509_VERIFY_PARAM_get_flags(param) & X509_V_FLAG_PARTIAL_CHAIN) != 0);
+    }
+
+    SECTION("Throws when the store has no handle") {
+        CertificateStore moved_from;
+        CertificateStore other(std::move(moved_from)); // leaves `moved_from` with a null handle
+        REQUIRE_THROWS_AS(moved_from.set_flags(X509_V_FLAG_PARTIAL_CHAIN), std::logic_error);
+    }
+}
+
 // Signing Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Signing", "[certificate][signing]") {
 
