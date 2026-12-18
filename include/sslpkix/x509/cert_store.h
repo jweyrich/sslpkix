@@ -27,7 +27,8 @@ public:
         : ::sslpkix::exception::RuntimeError(msg, make_error_string(ctx)) {}
 
 private:
-    std::string make_error_string(const X509_STORE_CTX* ctx) const {
+    // Static: it is called from the base-class initializer, before the object exists.
+    static std::string make_error_string(const X509_STORE_CTX* ctx) {
         int err = X509_STORE_CTX_get_error(ctx);
         return X509_verify_cert_error_string(err);
     }
