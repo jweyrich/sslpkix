@@ -98,11 +98,14 @@ Functions</h2></td></tr>
 <tr class="memitem:a17bef5ba3728cbcc8469bdbb02fb12dc"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a17bef5ba3728cbcc8469bdbb02fb12dc">get_algorithm_type</a> (EVP_PKEY *pkey)</td></tr>
 <tr class="memdesc:a17bef5ba3728cbcc8469bdbb02fb12dc"><td class="mdescLeft">&#160;</td><td class="mdescRight">Get the algorithm type object.  <a href="namespacesslpkix_1_1detail.html#a17bef5ba3728cbcc8469bdbb02fb12dc">More...</a><br /></td></tr>
 <tr class="separator:a17bef5ba3728cbcc8469bdbb02fb12dc"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a94a7e7e913f4b7e1ad97848ba2a6e1c6"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a94a7e7e913f4b7e1ad97848ba2a6e1c6">has_key_component</a> (const EVP_PKEY *key, int selection, std::initializer_list&lt; const char * &gt; names) noexcept</td></tr>
+<tr class="memdesc:a94a7e7e913f4b7e1ad97848ba2a6e1c6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if exporting <code>selection</code> from <code>key</code> yields one of <code>names</code>.  <a href="namespacesslpkix_1_1detail.html#a94a7e7e913f4b7e1ad97848ba2a6e1c6">More...</a><br /></td></tr>
+<tr class="separator:a94a7e7e913f4b7e1ad97848ba2a6e1c6"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:aa9d5ebf038974c4ebfee97f55cac2585"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#aa9d5ebf038974c4ebfee97f55cac2585">has_public_key</a> (const EVP_PKEY *key) noexcept</td></tr>
-<tr class="memdesc:aa9d5ebf038974c4ebfee97f55cac2585"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the key has a public key.  <a href="namespacesslpkix_1_1detail.html#aa9d5ebf038974c4ebfee97f55cac2585">More...</a><br /></td></tr>
+<tr class="memdesc:aa9d5ebf038974c4ebfee97f55cac2585"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the key has a public part.  <a href="namespacesslpkix_1_1detail.html#aa9d5ebf038974c4ebfee97f55cac2585">More...</a><br /></td></tr>
 <tr class="separator:aa9d5ebf038974c4ebfee97f55cac2585"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7befea4c91631779e5477234866744a7"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a7befea4c91631779e5477234866744a7">has_private_key</a> (const EVP_PKEY *key) noexcept</td></tr>
-<tr class="memdesc:a7befea4c91631779e5477234866744a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the informed key has a private key.  <a href="namespacesslpkix_1_1detail.html#a7befea4c91631779e5477234866744a7">More...</a><br /></td></tr>
+<tr class="memdesc:a7befea4c91631779e5477234866744a7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns true if the key has a private part.  <a href="namespacesslpkix_1_1detail.html#a7befea4c91631779e5477234866744a7">More...</a><br /></td></tr>
 <tr class="separator:a7befea4c91631779e5477234866744a7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab47cdb5e416797d21b374d64bb01e2fc"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1detail.html#a574b7064c1e8c199d2c3c4f328cbe197">handle_ptr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#ab47cdb5e416797d21b374d64bb01e2fc">generate_key_ex</a> (const char *key_type, const OSSL_PARAM *params=nullptr)</td></tr>
 <tr class="separator:ab47cdb5e416797d21b374d64bb01e2fc"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -122,7 +125,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00053">53</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00057">57</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
 </div>
 </div>
@@ -138,7 +141,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00052">52</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00056">56</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
 </div>
 </div>
@@ -297,9 +300,58 @@ Functions</h2></td></tr>
 <p>Get the algorithm type object. </p>
 <dl class="section return"><dt>Returns</dt><dd>int The algorithm type (EVP_PKEY_RSA, EVP_PKEY_EC etc, or EVP_PKEY_NONE if the key is invalid) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00059">59</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00063">63</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00175">sslpkix::PublicKey::algorithm()</a>.</p>
+
+</div>
+</div>
+<a id="a94a7e7e913f4b7e1ad97848ba2a6e1c6"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a94a7e7e913f4b7e1ad97848ba2a6e1c6">&#9670;&nbsp;</a></span>has_key_component()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">bool sslpkix::detail::has_key_component </td>
+          <td>(</td>
+          <td class="paramtype">const EVP_PKEY *&#160;</td>
+          <td class="paramname"><em>key</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>selection</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">std::initializer_list&lt; const char * &gt;&#160;</td>
+          <td class="paramname"><em>names</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns true if exporting <code>selection</code> from <code>key</code> yields one of <code>names</code>. </p>
+<p>It only looks for the components. It does not validate them, so a malformed key still has the parts it carries. The export runs the provider's export function, or the legacy method's for a legacy key, and copies nothing out of the callback. Any error the export raises is popped from the OpenSSL error queue. </p>
+
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00076">76</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="key__details_8h_source.html#l00123">has_private_key()</a>, and <a class="el" href="key__details_8h_source.html#l00111">has_public_key()</a>.</p>
 
 </div>
 </div>
@@ -327,9 +379,12 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns true if the informed key has a private key. </p>
+<p>Returns true if the key has a private part. </p>
+<p>It looks for the RSA private exponent (<code>d</code>) or the private key (<code>priv</code>) of the other key types. It does not validate the key. Every key type in OpenSSL's own providers uses one of these names. A key type from another provider that names its private key differently is reported as having no private part. </p>
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00077">77</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00123">123</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+
+<p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00338">sslpkix::PrivateKey::wrap()</a>.</p>
 
@@ -359,9 +414,12 @@ Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p>Returns true if the key has a public key. </p>
+<p>Returns true if the key has a public part. </p>
+<p>It looks for the RSA modulus (<code>n</code>) or the public key (<code>pub</code>) of the other key types. It does not validate the key. Every key type in OpenSSL's own providers uses one of these names. A key type from another provider that names its public key differently is reported as having no public part. </p>
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00067">67</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00111">111</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+
+<p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00071">sslpkix::PublicKey::wrap()</a>.</p>
 
@@ -370,7 +428,7 @@ Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 01:29:48 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 01:45:52 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
