@@ -224,16 +224,10 @@ target_link_libraries(${LIBNAME}
         OpenSSL::Crypto
 )
 
-# Platform-specific linker flags
-if(CMAKE_SYSTEM_NAME STREQUAL "Linux")
-    set_target_properties(${LIBNAME} PROPERTIES
-        LINK_FLAGS "-Wl,-soname,${LIBNAME}.so.${PROJECT_VERSION_MAJOR}"
-    )
-elseif(APPLE)
-    set_target_properties(${LIBNAME} PROPERTIES
-        LINK_FLAGS "-headerpad_max_install_names -flat_namespace"
-    )
-elseif(WIN32)
+# Platform-specific linker flags. Linux and macOS need none: SOVERSION gives
+# the soname and install name, and CMake already passes
+# -headerpad_max_install_names on macOS.
+if(WIN32)
     if(MINGW)
         # MinGW-specific linker flags
         set_target_properties(${LIBNAME} PROPERTIES
