@@ -22,7 +22,8 @@ var searchData=
   ['close_51',['close',['../classsslpkix_1_1IoSink.html#a8f8da5b6f5a0c43ca862f5b284224097',1,'sslpkix::IoSink']]],
   ['code_52',['code',['../structsslpkix_1_1error_1_1OpenSSLError.html#a7b24acbb9bef2ee2a294baa3ac8bba87',1,'sslpkix::error::OpenSSLError']]],
   ['common_5fname_53',['common_name',['../classsslpkix_1_1CertificateName.html#a02f2dd6dde9aecbb13a8f34954d439c1',1,'sslpkix::CertificateName']]],
-  ['compose_5fwhat_54',['compose_what',['../namespacesslpkix_1_1exception_1_1detail.html#a7a4c42c663cdd96486054363390e90fe',1,'sslpkix::exception::detail']]],
-  ['copy_5fof_55',['copy_of',['../classsslpkix_1_1CertificateName.html#aad8f7eeae31b244b2d4f887bf3bfe74f',1,'sslpkix::CertificateName']]],
-  ['country_56',['country',['../classsslpkix_1_1CertificateName.html#aaf34b5ce6258ff4f44a392641072cffc',1,'sslpkix::CertificateName']]]
+  ['compare_54',['compare',['../classsslpkix_1_1CertificateName.html#a4eba51ecbe7f1b43552bc18e88a07838',1,'sslpkix::CertificateName']]],
+  ['compose_5fwhat_55',['compose_what',['../namespacesslpkix_1_1exception_1_1detail.html#a7a4c42c663cdd96486054363390e90fe',1,'sslpkix::exception::detail']]],
+  ['copy_5fof_56',['copy_of',['../classsslpkix_1_1CertificateName.html#aad8f7eeae31b244b2d4f887bf3bfe74f',1,'sslpkix::CertificateName']]],
+  ['country_57',['country',['../classsslpkix_1_1CertificateName.html#aaf34b5ce6258ff4f44a392641072cffc',1,'sslpkix::CertificateName']]]
 ];

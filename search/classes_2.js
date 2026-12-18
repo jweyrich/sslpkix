@@ -1,8 +1,8 @@
 var searchData=
 [
-  ['deleter_347',['Deleter',['../structsslpkix_1_1Certificate_1_1Deleter.html',1,'sslpkix::Certificate::Deleter'],['../structsslpkix_1_1CertificateName_1_1Deleter.html',1,'sslpkix::CertificateName::Deleter'],['../structsslpkix_1_1CertificateRequest_1_1Deleter.html',1,'sslpkix::CertificateRequest::Deleter'],['../structsslpkix_1_1CertificateStore_1_1Deleter.html',1,'sslpkix::CertificateStore::Deleter'],['../structsslpkix_1_1CertificateStoreContext_1_1Deleter.html',1,'sslpkix::CertificateStoreContext::Deleter'],['../structsslpkix_1_1IoSink_1_1Deleter.html',1,'sslpkix::IoSink::Deleter']]],
-  ['details_348',['Details',['../structsslpkix_1_1exception_1_1detail_1_1Details.html',1,'sslpkix::exception::detail']]],
-  ['dh_349',['DH',['../structsslpkix_1_1traits_1_1DH.html',1,'sslpkix::traits']]],
-  ['digest_350',['Digest',['../classsslpkix_1_1Digest.html',1,'sslpkix']]],
-  ['dsa_351',['DSA',['../structsslpkix_1_1traits_1_1DSA.html',1,'sslpkix::traits']]]
+  ['deleter_348',['Deleter',['../structsslpkix_1_1Certificate_1_1Deleter.html',1,'sslpkix::Certificate::Deleter'],['../structsslpkix_1_1CertificateName_1_1Deleter.html',1,'sslpkix::CertificateName::Deleter'],['../structsslpkix_1_1CertificateRequest_1_1Deleter.html',1,'sslpkix::CertificateRequest::Deleter'],['../structsslpkix_1_1CertificateStore_1_1Deleter.html',1,'sslpkix::CertificateStore::Deleter'],['../structsslpkix_1_1CertificateStoreContext_1_1Deleter.html',1,'sslpkix::CertificateStoreContext::Deleter'],['../structsslpkix_1_1IoSink_1_1Deleter.html',1,'sslpkix::IoSink::Deleter']]],
+  ['details_349',['Details',['../structsslpkix_1_1exception_1_1detail_1_1Details.html',1,'sslpkix::exception::detail']]],
+  ['dh_350',['DH',['../structsslpkix_1_1traits_1_1DH.html',1,'sslpkix::traits']]],
+  ['digest_351',['Digest',['../classsslpkix_1_1Digest.html',1,'sslpkix']]],
+  ['dsa_352',['DSA',['../structsslpkix_1_1traits_1_1DSA.html',1,'sslpkix::traits']]]
 ];

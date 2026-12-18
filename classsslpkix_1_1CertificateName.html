@@ -74,6 +74,7 @@ $(function() {
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
 <a href="#pro-methods">Protected Member Functions</a> &#124;
 <a href="#pri-methods">Private Member Functions</a> &#124;
+<a href="#pri-static-methods">Static Private Member Functions</a> &#124;
 <a href="#pri-attribs">Private Attributes</a> &#124;
 <a href="#pri-static-attribs">Static Private Attributes</a> &#124;
 <a href="#friends">Friends</a> &#124;
@@ -218,6 +219,12 @@ Private Member Functions</h2></td></tr>
 <tr class="memdesc:a27f43808b9d5d3cd93b972db379c5bcb"><td class="mdescLeft">&#160;</td><td class="mdescRight">Converts the value of the first entry with <code>nid</code> to UTF-8, whatever its ASN.1 string type.  <a href="classsslpkix_1_1CertificateName.html#a27f43808b9d5d3cd93b972db379c5bcb">More...</a><br /></td></tr>
 <tr class="separator:a27f43808b9d5d3cd93b972db379c5bcb"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-static-methods"></a>
+Static Private Member Functions</h2></td></tr>
+<tr class="memitem:a4eba51ecbe7f1b43552bc18e88a07838"><td class="memItemLeft" align="right" valign="top">static int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateName.html#a4eba51ecbe7f1b43552bc18e88a07838">compare</a> (const X509_NAME *lhs, const X509_NAME *rhs)</td></tr>
+<tr class="memdesc:a4eba51ecbe7f1b43552bc18e88a07838"><td class="mdescLeft">&#160;</td><td class="mdescRight">Compare two non-null names with X509_NAME_cmp.  <a href="classsslpkix_1_1CertificateName.html#a4eba51ecbe7f1b43552bc18e88a07838">More...</a><br /></td></tr>
+<tr class="separator:a4eba51ecbe7f1b43552bc18e88a07838"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
 <tr class="memitem:a76523b2982a38935bb8b87c9dda9e353"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1CertificateName.html#a1f9acf003c8279d55d986413fe2a9833">handle_ptr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateName.html#a76523b2982a38935bb8b87c9dda9e353">handle_</a></td></tr>
@@ -333,7 +340,7 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00095">95</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00517">reset()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00477">reset()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00112">copy_of()</a>.</p>
 
@@ -365,7 +372,7 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00125">125</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>, and <a class="el" href="cert__name_8h_source.html#l00517">reset()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>, and <a class="el" href="cert__name_8h_source.html#l00477">reset()</a>.</p>
 
 </div>
 </div>
@@ -656,6 +663,53 @@ Friends</h2></td></tr>
 <p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00380">380</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 <p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+
+</div>
+</div>
+<a id="a4eba51ecbe7f1b43552bc18e88a07838"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a4eba51ecbe7f1b43552bc18e88a07838">&#9670;&nbsp;</a></span>compare()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static int sslpkix::CertificateName::compare </td>
+          <td>(</td>
+          <td class="paramtype">const X509_NAME *&#160;</td>
+          <td class="paramname"><em>lhs</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const X509_NAME *&#160;</td>
+          <td class="paramname"><em>rhs</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span><span class="mlabel">private</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Compare two non-null names with X509_NAME_cmp. </p>
+<dl class="section return"><dt>Returns</dt><dd>-1, 0 or 1 when lhs sorts before, equal to or after rhs </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">RuntimeError</td><td>if the names cannot be compared </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00424">424</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -1179,7 +1233,7 @@ Friends</h2></td></tr>
 
 <p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00517">reset()</a>, <a class="el" href="cert_8h_source.html#l00477">sslpkix::Certificate::set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00454">sslpkix::Certificate::set_subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00237">sslpkix::CertificateRequest::set_subject()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00477">reset()</a>, <a class="el" href="cert_8h_source.html#l00477">sslpkix::Certificate::set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00454">sslpkix::Certificate::set_subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00237">sslpkix::CertificateRequest::set_subject()</a>.</p>
 
 </div>
 </div>
@@ -1589,7 +1643,7 @@ Friends</h2></td></tr>
 
 <p>Reset with new handle (takes ownership) </p>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00517">517</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00477">477</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 <p class="reference">References <a class="el" href="cert__name_8h_source.html#l00159">handle()</a>, and <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
 
@@ -1897,7 +1951,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00521">521</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00481">481</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -1921,7 +1975,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00522">522</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00482">482</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -1959,7 +2013,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00453">453</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00405">405</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -1997,7 +2051,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00457">457</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00409">409</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -2088,7 +2142,7 @@ Friends</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00041">41</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00125">CertificateName()</a>, <a class="el" href="cert__name_8h_source.html#l00054">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00237">entry_count()</a>, <a class="el" href="cert__name_8h_source.html#l00076">entry_value_to_utf8()</a>, <a class="el" href="cert__name_8h_source.html#l00245">find_entry_by_nid()</a>, <a class="el" href="cert__name_8h_source.html#l00258">get_entry()</a>, <a class="el" href="cert__name_8h_source.html#l00159">handle()</a>, <a class="el" href="cert__name_8h_source.html#l00167">has_handle()</a>, <a class="el" href="cert__name_8h_source.html#l00355">print_ex()</a>, <a class="el" href="cert__name_8h_source.html#l00517">reset()</a>, and <a class="el" href="cert__name_8h_source.html#l00330">to_string()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00125">CertificateName()</a>, <a class="el" href="cert__name_8h_source.html#l00054">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00237">entry_count()</a>, <a class="el" href="cert__name_8h_source.html#l00076">entry_value_to_utf8()</a>, <a class="el" href="cert__name_8h_source.html#l00245">find_entry_by_nid()</a>, <a class="el" href="cert__name_8h_source.html#l00258">get_entry()</a>, <a class="el" href="cert__name_8h_source.html#l00159">handle()</a>, <a class="el" href="cert__name_8h_source.html#l00167">has_handle()</a>, <a class="el" href="cert__name_8h_source.html#l00355">print_ex()</a>, <a class="el" href="cert__name_8h_source.html#l00477">reset()</a>, and <a class="el" href="cert__name_8h_source.html#l00330">to_string()</a>.</p>
 
 </div>
 </div>
@@ -2098,7 +2152,7 @@ Friends</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 02:25:09 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 02:39:25 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
