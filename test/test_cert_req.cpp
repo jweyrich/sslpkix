@@ -198,6 +198,22 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Subject Oper
         CertificateName mutable_subject = req.subject();
         REQUIRE(mutable_subject.handle() != subject_copy.handle());
     }
+
+    SECTION("Set subject from a const name") {
+        const CertificateName subject = create_certificate_name();
+
+        CertificateRequest req;
+        REQUIRE_NOTHROW(req.set_subject(subject));
+        REQUIRE(req.subject() == subject);
+    }
+
+    SECTION("Set subject from a moved-from name throws") {
+        CertificateName subject = create_certificate_name();
+        CertificateName other(std::move(subject));
+
+        CertificateRequest req;
+        REQUIRE_THROWS_AS(req.set_subject(subject), std::invalid_argument);
+    }
 }
 
 TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Signing Operations", "[certificate_request][signing]") {
@@ -505,5 +521,11 @@ TEST_CASE("CertificateRequest accessors throw on a null handle", "[certificate_r
         CertificateRequest req(nullptr);
         MemorySink sink;
         REQUIRE_THROWS_AS(req.load(sink), std::invalid_argument);
+    }
+
+    SECTION("Save to a sink that is not open throws") {
+        CertificateRequest req;
+        MemorySink sink;
+        REQUIRE_THROWS_AS(req.save(sink), std::invalid_argument);
     }
 }

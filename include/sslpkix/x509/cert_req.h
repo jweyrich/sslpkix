@@ -150,7 +150,6 @@ public:
             default:
                 return Version::invalid;
         }
-        return static_cast<Version>(version);
     }
 
     /**
@@ -216,9 +215,18 @@ public:
         }
     }
 
-    // Set subject
-    void set_subject(CertificateName& subject) {
+    /**
+     * @brief Sets the request's subject name. `X509_REQ_set_subject_name` copies `subject`.
+     *
+     * @throws error::cert_req::LogicError if the certificate request handle is null.
+     * @throws error::cert_req::InvalidArgumentError if `subject` was moved from.
+     * @throws error::cert_req::RuntimeError if setting the subject name fails.
+     */
+    void set_subject(const CertificateName& subject) {
         auto* req = checked();
+        if (!subject.has_handle()) {
+            throw error::cert_req::InvalidArgumentError("Invalid subject");
+        }
 
         ERR_clear_error();
         if (X509_REQ_set_subject_name(req, subject.handle()) == 0) {
@@ -307,6 +315,9 @@ public:
     // Save to IoSink
     virtual void save(IoSink& sink) const {
         auto* req = checked();
+        if (!sink.is_open()) {
+            throw error::cert_req::InvalidArgumentError("IoSink is not open");
+        }
 
         // Write only the PEM encoding, so the output is a valid PEM file. print_ex() provides the text dump.
         ERR_clear_error();
