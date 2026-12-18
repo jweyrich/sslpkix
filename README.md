@@ -19,6 +19,8 @@ cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug
 # Or for debugging with AddressSanitizer (GCC or Clang only).
 # Do not install this build: the library then needs the ASan runtime.
 cmake -B build -S . -DCMAKE_BUILD_TYPE=Debug -DSSLPKIX_ENABLE_ASAN=ON
+# Or build only the library, without downloading Catch2
+cmake -B build -S . -DSSLPKIX_BUILD_TESTS=OFF
 
 # Build library and tests
 cmake --build build
