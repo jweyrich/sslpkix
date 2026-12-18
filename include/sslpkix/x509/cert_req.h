@@ -57,35 +57,47 @@ public:
         : _handle(nullptr, Deleter{}) {
     }
 
-    // Copy constructor
+    /**
+     * @brief Copy constructor. Makes a deep copy of the certificate request.
+     *
+     * Any request can be copied, including one that is unsigned or has no public key.
+     * A request with a null handle (constructed from nullptr, or moved from) copies to
+     * another request with a null handle.
+     *
+     * A request that can be DER-encoded is copied by encoding and decoding it, which
+     * keeps a signed request byte for byte. An unsigned request cannot be encoded
+     * (its signature algorithm is empty), so it is copied field by field instead.
+     * See `duplicate_unsigned()`.
+     *
+     * @throws `error::cert_req::RuntimeError` if the duplication fails.
+     */
     CertificateRequest(const CertificateRequest& other)
         : _handle(nullptr, Deleter{}) {
-        if (other._handle) {
-            ERR_clear_error();
-            auto other_handle = other._handle.get();
-
-            // NOTE: X509_REQ_get0_pubkey does not create a new key nor increments the reference count.
-            EVP_PKEY* test_pkey = X509_REQ_get0_pubkey(other_handle);
-            if (!test_pkey) {
-                throw error::cert_req::RuntimeError("X509_REQ_get_pubkey failed during copy construction");
-            }
-
-            // IMPORTANT: This is a workaround to avoid a bug in OpenSSL.
-            // X509_REQ_dup is not working as expected in OpenSSL 3.5.0 8 Apr 2025
-            // auto* dup_handle = X509_REQ_dup(other_handle);
-            X509_REQ* dup_handle = nullptr;
-            {
-                unsigned char* buf = nullptr;
-                int len = i2d_X509_REQ(other_handle, &buf);
-                const unsigned char* p = buf;
-                dup_handle = d2i_X509_REQ(nullptr, &p, len);
-                OPENSSL_free(buf);
-            }
-            if (!dup_handle) {
-                throw error::cert_req::RuntimeError("Failed to duplicate certificate request during copy construction");
-            }
-            _handle.reset(dup_handle);
+        if (!other._handle) {
+            return;
         }
+        ERR_clear_error();
+        auto* src = other._handle.get();
+
+        // X509_REQ_dup would do the same, since it also encodes and decodes the request.
+        unsigned char* der = nullptr;
+        ERR_set_mark();
+        const int length = i2d_X509_REQ(src, &der);
+        std::unique_ptr<unsigned char, void (*)(unsigned char*)> der_guard(der, [](unsigned char* ptr) { OPENSSL_free(ptr); });
+        if (length <= 0) {
+            // The request cannot be encoded. The mark discards the encoder's errors.
+            ERR_pop_to_mark();
+            _handle.reset(duplicate_unsigned(src));
+            return;
+        }
+        ERR_clear_last_mark();
+
+        const unsigned char* p = der;
+        auto* duplicated = d2i_X509_REQ(nullptr, &p, length);
+        if (!duplicated) {
+            throw error::cert_req::RuntimeError("Failed to duplicate certificate request during copy construction");
+        }
+        _handle.reset(duplicated);
     }
 
     // Move constructor
@@ -339,6 +351,66 @@ private:
             throw error::cert_req::LogicError("Certificate request handle is null");
         }
         return _handle.get();
+    }
+
+    /**
+     * @brief Copies an unsigned certificate request field by field.
+     *
+     * An unsigned request cannot be DER-encoded, because its signature algorithm is empty.
+     * A request that cannot be encoded is always unsigned, since signing encodes the same
+     * fields, so there is no signature to copy. This copies every field the library can
+     * set: version, subject, public key and attributes, which hold the requested extensions.
+     *
+     * @throws `error::cert_req::BadAllocError` if a new X509_REQ cannot be created.
+     * @throws `error::cert_req::RuntimeError` if a field cannot be copied.
+     *
+     * `src` is not const because in OpenSSL 3.0 `X509_REQ_get0_pubkey` and
+     * `X509_REQ_get_X509_PUBKEY` take a non-const pointer. Both only read from it.
+     */
+    static handle_type* duplicate_unsigned(handle_type* src) {
+        unique_ptr_type dst(X509_REQ_new(), Deleter{});
+        if (!dst) {
+            throw error::cert_req::BadAllocError("Failed to create certificate request");
+        }
+        auto fail = [](const std::string& what) {
+            throw error::cert_req::RuntimeError("Failed to duplicate certificate request: " + what);
+        };
+
+        // A new request has an empty version, for which X509_REQ_get_version returns -1.
+        // The copy then keeps an empty version too.
+        const long version = X509_REQ_get_version(src);
+        if (version >= 0 && X509_REQ_set_version(dst.get(), version) != 1) {
+            fail("version");
+        }
+        if (X509_REQ_set_subject_name(dst.get(), X509_REQ_get_subject_name(src)) != 1) {
+            fail("subject");
+        }
+
+        // A request without a public key is valid here. X509_REQ_get0_pubkey then
+        // returns null and may queue an error, which the mark discards.
+        ERR_set_mark();
+        EVP_PKEY* pubkey = X509_REQ_get0_pubkey(src);
+        ERR_pop_to_mark();
+        if (pubkey) {
+            if (X509_REQ_set_pubkey(dst.get(), pubkey) != 1) {
+                fail("public key");
+            }
+        } else {
+            ASN1_OBJECT* key_alg = nullptr;
+            X509_PUBKEY_get0_param(&key_alg, nullptr, nullptr, nullptr, X509_REQ_get_X509_PUBKEY(src));
+            if (key_alg && OBJ_obj2nid(key_alg) != NID_undef) {
+                fail("public key cannot be decoded");
+            }
+        }
+
+        const int attr_count = X509_REQ_get_attr_count(src);
+        for (int i = 0; i < attr_count; ++i) {
+            if (X509_REQ_add1_attr(dst.get(), X509_REQ_get_attr(src, i)) != 1) {
+                fail("attribute " + std::to_string(i));
+            }
+        }
+
+        return dst.release();
     }
 
     unique_ptr_type _handle;

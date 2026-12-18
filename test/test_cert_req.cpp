@@ -11,6 +11,7 @@
 #include <openssl/pem.h>
 #include <openssl/x509.h>
 #include <sstream>
+#include <algorithm> // For std::equal
 #include <memory> // For std::unique_ptr
 #include <optional>
 
@@ -97,6 +98,71 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest Copy Operati
         REQUIRE(copy.handle() != nullptr);
         REQUIRE(copy.handle() != original.handle()); // Should be different handles
         REQUIRE(copy.version() == original.version());
+    }
+
+    SECTION("Copy constructor without a public key") {
+        CertificateRequest empty;
+        CertificateRequest empty_copy(empty);
+        REQUIRE(empty_copy);
+        REQUIRE(empty_copy.handle() != empty.handle());
+
+        CertificateRequest unsigned_req;
+        REQUIRE_NOTHROW(unsigned_req.set_subject(subject));
+        CertificateRequest unsigned_copy(unsigned_req);
+        REQUIRE(unsigned_copy);
+        REQUIRE(unsigned_copy.handle() != unsigned_req.handle());
+        REQUIRE(unsigned_copy.subject() == unsigned_req.subject());
+    }
+
+    SECTION("Copy constructor of an unsigned request") {
+        CertificateRequest unsigned_req;
+        REQUIRE(unsigned_req.set_version(CertificateRequest::Version::v1));
+        REQUIRE_NOTHROW(unsigned_req.set_subject(subject));
+        REQUIRE_NOTHROW(unsigned_req.set_pubkey(*public_key));
+        STACK_OF(X509_EXTENSION)* exts = sk_X509_EXTENSION_new_null();
+        REQUIRE(exts != nullptr);
+        X509_EXTENSION* ext = X509V3_EXT_conf_nid(nullptr, nullptr, NID_basic_constraints, "CA:FALSE");
+        REQUIRE(ext != nullptr);
+        sk_X509_EXTENSION_push(exts, ext);
+        REQUIRE_NOTHROW(unsigned_req.add_extensions(exts));
+        sk_X509_EXTENSION_pop_free(exts, X509_EXTENSION_free);
+
+        CertificateRequest copy(unsigned_req);
+        REQUIRE(copy.handle() != unsigned_req.handle());
+        REQUIRE(copy.version() == CertificateRequest::Version::v1);
+        REQUIRE(copy.subject() == unsigned_req.subject());
+        REQUIRE(copy.pubkey() == *public_key);
+        STACK_OF(X509_EXTENSION)* copy_exts = X509_REQ_get_extensions(copy.handle());
+        REQUIRE(copy_exts != nullptr);
+        REQUIRE(sk_X509_EXTENSION_num(copy_exts) == 1);
+        REQUIRE(OBJ_obj2nid(X509_EXTENSION_get_object(sk_X509_EXTENSION_value(copy_exts, 0))) == NID_basic_constraints);
+        sk_X509_EXTENSION_pop_free(copy_exts, X509_EXTENSION_free);
+
+        // The copy can be signed on its own, and the original stays unsigned.
+        REQUIRE_NOTHROW(copy.sign(*private_key, Digest::TYPE_SHA256));
+        REQUIRE(copy.verify_signature(*public_key));
+        unsigned char* der = nullptr;
+        REQUIRE(i2d_X509_REQ(unsigned_req.handle(), &der) < 0);
+        OPENSSL_free(der);
+    }
+
+    SECTION("Copy constructor of a null request") {
+        CertificateRequest null_req(nullptr);
+        CertificateRequest copy(null_req);
+        REQUIRE_FALSE(copy);
+    }
+
+    SECTION("Copy keeps a signed request byte for byte") {
+        CertificateRequest copy(original);
+        unsigned char* original_der = nullptr;
+        unsigned char* copy_der = nullptr;
+        const int original_len = i2d_X509_REQ(original.handle(), &original_der);
+        const int copy_len = i2d_X509_REQ(copy.handle(), &copy_der);
+        REQUIRE(original_len > 0);
+        REQUIRE(copy_len == original_len);
+        REQUIRE(std::equal(original_der, original_der + original_len, copy_der));
+        OPENSSL_free(original_der);
+        OPENSSL_free(copy_der);
     }
 
     SECTION("Copy assignment operator") {
