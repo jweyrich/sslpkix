@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['reason_617',['reason',['../structsslpkix_1_1exception_1_1detail_1_1Details.html#adf6e2317ac252fe02aa532b5bc6ec9a4',1,'sslpkix::exception::detail::Details']]]
+  ['max_5fread_5fretries_618',['max_read_retries',['../classsslpkix_1_1FileSink.html#a0cfb1b082ff08b85cfb8dec1ab9b44d0',1,'sslpkix::FileSink']]]
 ];

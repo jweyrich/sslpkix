@@ -1,5 +1,5 @@
 var searchData=
 [
-  ['rsa_379',['RSA',['../structsslpkix_1_1traits_1_1RSA.html',1,'sslpkix::traits']]],
-  ['runtimeerror_380',['RuntimeError',['../classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html',1,'sslpkix::error::cert_verifier']]]
+  ['rsa_380',['RSA',['../structsslpkix_1_1traits_1_1RSA.html',1,'sslpkix::traits']]],
+  ['runtimeerror_381',['RuntimeError',['../classsslpkix_1_1error_1_1cert__verifier_1_1RuntimeError.html',1,'sslpkix::error::cert_verifier']]]
 ];

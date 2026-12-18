@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['what_620',['what',['../structsslpkix_1_1exception_1_1detail_1_1Details.html#aafe700ea72a0cb4db83bb76866d2f140',1,'sslpkix::exception::detail::Details']]]
+  ['text_621',['text',['../structsslpkix_1_1error_1_1OpenSSLError.html#ac8024d5feefd6d1f81cb73e644d03a08',1,'sslpkix::error::OpenSSLError']]]
 ];

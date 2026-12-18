@@ -1,4 +1,4 @@
 var searchData=
 [
-  ['text_619',['text',['../structsslpkix_1_1error_1_1OpenSSLError.html#ac8024d5feefd6d1f81cb73e644d03a08',1,'sslpkix::error::OpenSSLError']]]
+  ['size_5f_620',['size_',['../classsslpkix_1_1MemorySink.html#a4f29a942ebe72c5e980f5b32b95ac447',1,'sslpkix::MemorySink']]]
 ];
