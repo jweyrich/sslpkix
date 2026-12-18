@@ -124,8 +124,7 @@ public:
                 // A file BIO should not ask for a retry. Give up after a few
                 // attempts in a row without progress rather than spin forever.
                 if (++retries > max_read_retries) {
-                    throw error::iosink::RuntimeError("Gave up reading " + source() + " after "
-                        + std::to_string(max_read_retries) + " retries without progress");
+                    throw error::iosink::RuntimeError("Gave up reading " + source() + " after " + std::to_string(max_read_retries) + " retries without progress");
                 }
             }
         }
