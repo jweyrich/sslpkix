@@ -103,7 +103,13 @@ Classes</h2></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1traits_1_1ED.html">ED</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1traits_1_1key__type__traits_3_01traits_1_1ED_01_4.html">key_type_traits&lt; traits::ED &gt;</a></td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1traits_1_1ED25519.html">ED25519</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1traits_1_1key__type__traits_3_01traits_1_1ED25519_01_4.html">key_type_traits&lt; traits::ED25519 &gt;</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1traits_1_1ED448.html">ED448</a></td></tr>
+<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1traits_1_1key__type__traits_3_01traits_1_1ED448_01_4.html">key_type_traits&lt; traits::ED448 &gt;</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1traits_1_1X25519.html">X25519</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -118,8 +124,8 @@ Classes</h2></td></tr>
 Typedefs</h2></td></tr>
 <tr class="memitem:aca9a9f0a9e4647f98bec1f3662ee1ae4"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1traits.html#aca9a9f0a9e4647f98bec1f3662ee1ae4">ossl_param_ptr</a> = std::unique_ptr&lt; OSSL_PARAM, decltype(&amp;OSSL_PARAM_free)&gt;</td></tr>
 <tr class="separator:aca9a9f0a9e4647f98bec1f3662ee1ae4"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ad102d04438052772a07c49f785b8d93c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1traits.html#ad102d04438052772a07c49f785b8d93c">key_traits_variant</a> = std::variant&lt; <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1RSA.html">traits::RSA</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1DSA.html">traits::DSA</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1DH.html">traits::DH</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1EC.html">traits::EC</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1ED.html">traits::ED</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1X25519.html">traits::X25519</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1X448.html">traits::X448</a> &gt; &gt;</td></tr>
-<tr class="separator:ad102d04438052772a07c49f785b8d93c"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1279825d4f3a644cf5b4a9f0929b7e3c"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1traits.html#a1279825d4f3a644cf5b4a9f0929b7e3c">key_traits_variant</a> = std::variant&lt; <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1RSA.html">traits::RSA</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1DSA.html">traits::DSA</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1DH.html">traits::DH</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1EC.html">traits::EC</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1ED25519.html">traits::ED25519</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1ED448.html">traits::ED448</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1X25519.html">traits::X25519</a> &gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt; <a class="el" href="structsslpkix_1_1traits_1_1X448.html">traits::X448</a> &gt; &gt;</td></tr>
+<tr class="separator:a1279825d4f3a644cf5b4a9f0929b7e3c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
@@ -130,7 +136,7 @@ Functions</h2></td></tr>
 <tr class="separator:a5c502b2969ee83bd69f184071309bbbd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a99568b8a0355ebf8662f601bd8e022e1"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1traits.html#aca9a9f0a9e4647f98bec1f3662ee1ae4">ossl_param_ptr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1traits.html#a99568b8a0355ebf8662f601bd8e022e1">extract_pubkey_parameters</a> (const char *key_type_name, EVP_PKEY *pkey, OSSL_PARAM_BLD *params_builder)</td></tr>
 <tr class="separator:a99568b8a0355ebf8662f601bd8e022e1"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ac3611e9dd4c635172aa9a8174b0718cd"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="namespacesslpkix_1_1traits.html#ad102d04438052772a07c49f785b8d93c">key_traits_variant</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1traits.html#ac3611e9dd4c635172aa9a8174b0718cd">lookup_key_traits</a> (const char *key_type_name)</td></tr>
+<tr class="memitem:ac3611e9dd4c635172aa9a8174b0718cd"><td class="memItemLeft" align="right" valign="top">std::optional&lt; <a class="el" href="namespacesslpkix_1_1traits.html#a1279825d4f3a644cf5b4a9f0929b7e3c">key_traits_variant</a> &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1traits.html#ac3611e9dd4c635172aa9a8174b0718cd">lookup_key_traits</a> (const char *key_type_name)</td></tr>
 <tr class="separator:ac3611e9dd4c635172aa9a8174b0718cd"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ac06a779f5ad25000a316d5892764a98d"><td class="memTemplParams" colspan="2">template&lt;typename Visitor &gt; </td></tr>
 <tr class="memitem:ac06a779f5ad25000a316d5892764a98d"><td class="memTemplItemLeft" align="right" valign="top">decltype(auto)&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1traits.html#ac06a779f5ad25000a316d5892764a98d">dispatch_key_traits</a> (const char *key_type_name, Visitor &amp;&amp;visitor)</td></tr>
@@ -143,19 +149,19 @@ Variables</h2></td></tr>
 <tr class="separator:a5aa266f8919cf598a5fd1eab89732799"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Typedef Documentation</h2>
-<a id="ad102d04438052772a07c49f785b8d93c"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#ad102d04438052772a07c49f785b8d93c">&#9670;&nbsp;</a></span>key_traits_variant</h2>
+<a id="a1279825d4f3a644cf5b4a9f0929b7e3c"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1279825d4f3a644cf5b4a9f0929b7e3c">&#9670;&nbsp;</a></span>key_traits_variant</h2>
 
 <div class="memitem">
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="namespacesslpkix_1_1traits.html#ad102d04438052772a07c49f785b8d93c">sslpkix::traits::key_traits_variant</a> = typedef std::variant&lt; <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1RSA.html">traits::RSA</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1DSA.html">traits::DSA</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1DH.html">traits::DH</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1EC.html">traits::EC</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1ED.html">traits::ED</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1X25519.html">traits::X25519</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1X448.html">traits::X448</a>&gt; &gt;</td>
+          <td class="memname">using <a class="el" href="namespacesslpkix_1_1traits.html#a1279825d4f3a644cf5b4a9f0929b7e3c">sslpkix::traits::key_traits_variant</a> = typedef std::variant&lt; <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1RSA.html">traits::RSA</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1DSA.html">traits::DSA</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1DH.html">traits::DH</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1EC.html">traits::EC</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1ED25519.html">traits::ED25519</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1ED448.html">traits::ED448</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1X25519.html">traits::X25519</a>&gt;, <a class="el" href="structsslpkix_1_1traits_1_1key__type__traits.html">key_type_traits</a>&lt;<a class="el" href="structsslpkix_1_1traits_1_1X448.html">traits::X448</a>&gt; &gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__traits_8h_source.html#l00404">404</a> of file <a class="el" href="key__traits_8h_source.html">key_traits.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__traits_8h_source.html#l00439">439</a> of file <a class="el" href="key__traits_8h_source.html">key_traits.h</a>.</p>
 
 </div>
 </div>
@@ -194,7 +200,7 @@ Variables</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="key_8cpp_source.html#l00014">14</a> of file <a class="el" href="key_8cpp_source.html">key.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00067">sslpkix::traits::RSA::extract_pubkey_params()</a>, <a class="el" href="key__traits_8h_source.html#l00119">sslpkix::traits::DSA::extract_pubkey_params()</a>, <a class="el" href="key__traits_8h_source.html#l00193">sslpkix::traits::DH::extract_pubkey_params()</a>, <a class="el" href="key__traits_8h_source.html#l00256">sslpkix::traits::EC::extract_pubkey_params()</a>, and <a class="el" href="key__traits_8h_source.html#l00311">sslpkix::traits::ED::extract_pubkey_params()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00067">sslpkix::traits::RSA::extract_pubkey_params()</a>, <a class="el" href="key__traits_8h_source.html#l00119">sslpkix::traits::DSA::extract_pubkey_params()</a>, <a class="el" href="key__traits_8h_source.html#l00193">sslpkix::traits::DH::extract_pubkey_params()</a>, <a class="el" href="key__traits_8h_source.html#l00256">sslpkix::traits::EC::extract_pubkey_params()</a>, and <a class="el" href="key__traits_8h_source.html#l00313">sslpkix::traits::ED::extract_pubkey_params()</a>.</p>
 
 </div>
 </div>
@@ -226,7 +232,7 @@ template&lt;typename Visitor &gt; </div>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__traits_8h_source.html#l00421">421</a> of file <a class="el" href="key__traits_8h_source.html">key_traits.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__traits_8h_source.html#l00457">457</a> of file <a class="el" href="key__traits_8h_source.html">key_traits.h</a>.</p>
 
 <p class="reference">References <a class="el" href="key_8cpp_source.html#l00022">lookup_key_traits()</a>.</p>
 
@@ -260,7 +266,7 @@ template&lt;typename KeyType , typename... Args, std::enable_if_t&lt; std::is_in
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__traits_8h_source.html#l00395">395</a> of file <a class="el" href="key__traits_8h_source.html">key_traits.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__traits_8h_source.html#l00430">430</a> of file <a class="el" href="key__traits_8h_source.html">key_traits.h</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="key_8cpp_source.html#l00060">sslpkix::PrivateKey::public_key()</a>.</p>
 
@@ -300,7 +306,7 @@ template&lt;typename KeyType , typename... Args, std::enable_if_t&lt; std::is_in
 
 <p class="definition">Definition at line <a class="el" href="key_8cpp_source.html#l00042">42</a> of file <a class="el" href="key_8cpp_source.html">key.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="key__traits_8h_source.html#l00421">dispatch_key_traits()</a>.</p>
+<p class="reference">References <a class="el" href="key__traits_8h_source.html#l00457">dispatch_key_traits()</a>.</p>
 
 </div>
 </div>
@@ -311,7 +317,7 @@ template&lt;typename KeyType , typename... Args, std::enable_if_t&lt; std::is_in
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">std::optional&lt; <a class="el" href="namespacesslpkix_1_1traits.html#ad102d04438052772a07c49f785b8d93c">key_traits_variant</a> &gt; sslpkix::traits::lookup_key_traits </td>
+          <td class="memname">std::optional&lt; <a class="el" href="namespacesslpkix_1_1traits.html#a1279825d4f3a644cf5b4a9f0929b7e3c">key_traits_variant</a> &gt; sslpkix::traits::lookup_key_traits </td>
           <td>(</td>
           <td class="paramtype">const char *&#160;</td>
           <td class="paramname"><em>key_type_name</em></td><td>)</td>
@@ -322,7 +328,7 @@ template&lt;typename KeyType , typename... Args, std::enable_if_t&lt; std::is_in
 
 <p class="definition">Definition at line <a class="el" href="key_8cpp_source.html#l00022">22</a> of file <a class="el" href="key_8cpp_source.html">key.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00421">dispatch_key_traits()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00457">dispatch_key_traits()</a>.</p>
 
 </div>
 </div>
@@ -356,7 +362,7 @@ template&lt;typename T &gt; </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Thu Dec 17 2026 05:08:03 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 01:22:53 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
