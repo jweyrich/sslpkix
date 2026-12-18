@@ -10,7 +10,7 @@ enum class key_capabilities : unsigned int {
     Unknown = 0,
     KeyExchange = 1 << 0,
     Signature = 1 << 1,
-    Encryption = 1 << 3,
+    Encryption = 1 << 2,
 };
 
 inline constexpr key_capabilities operator&(key_capabilities lhs, key_capabilities rhs) noexcept {
