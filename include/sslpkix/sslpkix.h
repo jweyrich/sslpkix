@@ -8,6 +8,7 @@
 #include "sslpkix/x509/cert_store.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
+#include <openssl/obj_mac.h>
 
 namespace sslpkix {
 
@@ -25,13 +26,25 @@ void initialize(void);
 void seed_prng(void);
 
 /**
- * @brief Add a custom object to the SSLPKIX library.
- * @param oid The OID of the custom object.
+ * @brief Register a custom object (OID) with OpenSSL.
+ * @param oid The OID of the custom object, in dotted numeric form, such as "1.2.3.4".
  * @param sn The short name of the custom object.
  * @param ln The long name of the custom object.
- * @param alias_nid The NID of the alias for the custom object. If 0 (NID_undef), no alias is added.
+ * @param alias_nid The NID of an X.509v3 extension that OpenSSL already handles. If given,
+ *        OpenSSL handles an extension with the new OID the way it handles that extension,
+ *        so it can parse and print it. NID_undef, the default, adds no alias, which suits an
+ *        OID used for anything other than an extension, such as a name attribute.
  * @return The NID of the registered custom object.
+ * @throws exception::InvalidArgumentError if `oid`, `sn` or `ln` is null or empty, or if
+ *         `alias_nid` is not NID_undef and not an extension OpenSSL handles. Nothing is
+ *         registered then.
+ * @throws exception::RuntimeError if OpenSSL cannot create the object, for example because
+ *         the OID is malformed or a name is already registered, or cannot add the alias. The
+ *         reason holds OpenSSL's errors. If adding the alias fails, the object stays
+ *         registered, because OpenSSL cannot remove it.
+ * @note OpenSSL's object table is global to the process. Register custom objects once, before
+ *       other threads use OpenSSL.
  */
-int add_custom_object(const char* oid, const char* sn, const char* ln, int alias_nid = NID_netscape_comment);
+int add_custom_object(const char* oid, const char* sn, const char* ln, int alias_nid = NID_undef);
 
 } // namespace sslpkix

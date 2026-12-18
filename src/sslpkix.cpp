@@ -1,10 +1,14 @@
 #include "sslpkix/sslpkix.h"
+#include "sslpkix/exception.h"
 #include <cstdint>
 #include <iostream>
 #include <mutex>
+#include <string>
 #include <openssl/err.h>
+#include <openssl/objects.h>
 #include <openssl/rand.h>
 #include <openssl/opensslv.h>
+#include <openssl/x509v3.h>
 #if defined(_WIN32)
 #include <NTSecAPI.h>
 #endif
@@ -56,12 +60,35 @@ void seed_prng(void) {
 }
 
 int add_custom_object(const char* oid, const char* sn, const char* ln, int alias_nid) {
+    using exception::InvalidArgumentError;
+    using exception::RuntimeError;
+
+    // OBJ_create accepts a null OID or name, and then registers an object
+    // without it, so check the arguments here.
+    if (oid == nullptr || *oid == '\0') {
+        throw InvalidArgumentError("add_custom_object: the OID is null or empty");
+    }
+    if (sn == nullptr || *sn == '\0') {
+        throw InvalidArgumentError("add_custom_object: the short name is null or empty");
+    }
+    if (ln == nullptr || *ln == '\0') {
+        throw InvalidArgumentError("add_custom_object: the long name is null or empty");
+    }
+
+    ERR_clear_error();
+
+    // Check the alias before creating the object, because OpenSSL cannot
+    // remove an object once it is registered.
+    if (alias_nid != NID_undef && X509V3_EXT_get_nid(alias_nid) == nullptr) {
+        throw InvalidArgumentError("add_custom_object: NID " + std::to_string(alias_nid) + " is not an extension OpenSSL handles");
+    }
+
     int nid = OBJ_create(oid, sn, ln);
     if (nid == NID_undef) {
-        throw std::runtime_error("Error creating object: " + std::string(oid) + ", " + std::string(sn) + ", " + std::string(ln));
+        throw RuntimeError("Error creating object: " + std::string(oid) + ", " + std::string(sn) + ", " + std::string(ln));
     }
-    if (alias_nid != NID_undef) {
-        X509V3_EXT_add_alias(nid, alias_nid);
+    if (alias_nid != NID_undef && X509V3_EXT_add_alias(nid, alias_nid) != 1) {
+        throw RuntimeError("Error adding NID " + std::to_string(alias_nid) + " as an extension alias of object " + std::string(oid));
     }
     return nid;
 }
