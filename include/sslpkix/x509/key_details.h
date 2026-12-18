@@ -104,7 +104,9 @@ inline bool has_key_component(const EVP_PKEY* key, int selection, std::initializ
  * @brief Returns true if the key has a public part.
  *
  * It looks for the RSA modulus (`n`) or the public key (`pub`) of the other key types. It
- * does not validate the key.
+ * does not validate the key. Every key type in OpenSSL's own providers uses one of these
+ * names. A key type from another provider that names its public key differently is
+ * reported as having no public part.
  */
 inline bool has_public_key(const EVP_PKEY* key) noexcept {
     return has_key_component(key, EVP_PKEY_PUBLIC_KEY, {OSSL_PKEY_PARAM_RSA_N, OSSL_PKEY_PARAM_PUB_KEY});
@@ -114,7 +116,9 @@ inline bool has_public_key(const EVP_PKEY* key) noexcept {
  * @brief Returns true if the key has a private part.
  *
  * It looks for the RSA private exponent (`d`) or the private key (`priv`) of the other key
- * types. It does not validate the key.
+ * types. It does not validate the key. Every key type in OpenSSL's own providers uses one
+ * of these names. A key type from another provider that names its private key differently
+ * is reported as having no private part.
  */
 inline bool has_private_key(const EVP_PKEY* key) noexcept {
     // EVP_PKEY_PRIVATE_KEY alone makes the EC export fail. The key pair includes the
