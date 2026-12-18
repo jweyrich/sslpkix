@@ -564,7 +564,7 @@ public:
         _handle.reset(cert);
     }
 
-    virtual void save(const IoSink& sink) const {
+    virtual void save(IoSink& sink) const {
         auto* x509 = checked();
         if (!sink.is_open()) {
             throw error::cert::InvalidArgumentError("IoSink is not open");
