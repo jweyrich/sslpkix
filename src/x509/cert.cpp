@@ -24,8 +24,7 @@ time_t asn1_time_to_time_t(const ASN1_TIME* time) {
     if (!date.ok()) {
         return static_cast<time_t>(-1);
     }
-    const sys_seconds instant = sys_days{date}
-        + hours{tm.tm_hour} + minutes{tm.tm_min} + seconds{tm.tm_sec};
+    const sys_seconds instant = sys_days{date} + hours{tm.tm_hour} + minutes{tm.tm_min} + seconds{tm.tm_sec};
     const auto count = instant.time_since_epoch().count();
 
     // A 32-bit time_t cannot hold dates past 2038.
