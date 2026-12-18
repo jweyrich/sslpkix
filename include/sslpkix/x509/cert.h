@@ -7,6 +7,7 @@
 #include "sslpkix/exception.h"
 #include <cstddef>
 #include <cstdint>
+#include <cstring> // For std::memcmp
 #include <limits>
 #include <memory> // For std::unique_ptr and std::move
 #include <string>
@@ -580,16 +581,21 @@ public:
         }
     }
 
-    // Equality operators
-    friend bool operator==(const Certificate& lhs, const Certificate& rhs) {
-        // Handle null cases
+    /**
+     * @brief Two certificates are equal when every field has the same value, signed or not.
+     *
+     * Names are compared byte for byte, so names that differ only in case are not equal.
+     * `X509_cmp` is not used. It compares a SHA-1 hash that OpenSSL computes the first time
+     * it needs it and never updates. The hash cannot be computed for an unsigned certificate,
+     * so `X509_cmp` finds any two unsigned certificates equal. Two certificates compared
+     * before signing still compare equal after it, and a certificate changed after a
+     * comparison keeps its old hash.
+     */
+    friend bool operator==(const Certificate& lhs, const Certificate& rhs) noexcept {
         if (!lhs._handle && !rhs._handle) return true;
         if (!lhs._handle || !rhs._handle) return false;
-
-        // TODO(jweyrich): Do we need to REALLY compare anything besides the handle?
-        return X509_cmp(lhs._handle.get(), rhs._handle.get()) == 0 &&
-               lhs.subject() == rhs.subject() &&
-               lhs.issuer() == rhs.issuer();
+        if (lhs._handle == rhs._handle) return true;
+        return same_fields(lhs._handle.get(), rhs._handle.get());
     }
 
     friend bool operator!=(const Certificate& lhs, const Certificate& rhs) {
@@ -619,6 +625,108 @@ private:
             throw error::cert::LogicError("Certificate handle is null");
         }
         return _handle.get();
+    }
+
+    /**
+     * @brief Compares every field of two certificates: those of the TBSCertificate, the
+     * signature algorithm and the signature. It reads the fields, never a cached encoding
+     * or hash, so it is right for unsigned certificates and for ones changed after signing.
+     *
+     * This is a query: it leaves the OpenSSL error queue as it was.
+     */
+    static bool same_fields(const handle_type* a, const handle_type* b) noexcept {
+        // Encoding a name can queue an OpenSSL error. Drop such errors on every return.
+        struct ErrorMark {
+            ErrorMark() { ERR_set_mark(); }
+            ~ErrorMark() { ERR_pop_to_mark(); }
+        } error_mark;
+
+        // ASN1_STRING_cmp and X509_ALGOR_cmp do not accept null.
+        auto same_string = [](const ASN1_STRING* x, const ASN1_STRING* y) {
+            if (!x || !y) return x == y;
+            return ASN1_STRING_cmp(x, y) == 0;
+        };
+        auto same_algorithm = [](const X509_ALGOR* x, const X509_ALGOR* y) {
+            if (!x || !y) return x == y;
+            return X509_ALGOR_cmp(x, y) == 0;
+        };
+        auto same_bytes = [](const unsigned char* x, size_t x_len, const unsigned char* y, size_t y_len) {
+            return x_len == y_len && (x_len == 0 || std::memcmp(x, y, x_len) == 0);
+        };
+        // X509_NAME_cmp ignores case in some attributes, so compare the DER encodings instead.
+        // X509_NAME_get0_der encodes the name again if it has changed.
+        auto same_name = [&](const X509_NAME* x, const X509_NAME* y) {
+            const unsigned char* x_der = nullptr;
+            const unsigned char* y_der = nullptr;
+            size_t x_len = 0;
+            size_t y_len = 0;
+            if (X509_NAME_get0_der(x, &x_der, &x_len) != 1 || X509_NAME_get0_der(y, &y_der, &y_len) != 1) {
+                return false;
+            }
+            return same_bytes(x_der, x_len, y_der, y_len);
+        };
+        auto same_pubkey = [&](const X509_PUBKEY* x, const X509_PUBKEY* y) {
+            if (!x || !y) return x == y;
+            const unsigned char* x_bits = nullptr;
+            const unsigned char* y_bits = nullptr;
+            int x_len = 0;
+            int y_len = 0;
+            X509_ALGOR* x_alg = nullptr;
+            X509_ALGOR* y_alg = nullptr;
+            if (X509_PUBKEY_get0_param(nullptr, &x_bits, &x_len, &x_alg, x) != 1
+                || X509_PUBKEY_get0_param(nullptr, &y_bits, &y_len, &y_alg, y) != 1) {
+                return false;
+            }
+            return same_algorithm(x_alg, y_alg)
+                && same_bytes(x_bits, static_cast<size_t>(x_len), y_bits, static_cast<size_t>(y_len));
+        };
+
+        if (X509_get_version(a) != X509_get_version(b)
+            || !same_string(X509_get0_serialNumber(a), X509_get0_serialNumber(b))
+            || !same_algorithm(X509_get0_tbs_sigalg(a), X509_get0_tbs_sigalg(b))
+            || !same_name(X509_get_issuer_name(a), X509_get_issuer_name(b))
+            || !same_string(X509_get0_notBefore(a), X509_get0_notBefore(b))
+            || !same_string(X509_get0_notAfter(a), X509_get0_notAfter(b))
+            || !same_name(X509_get_subject_name(a), X509_get_subject_name(b))
+            || !same_pubkey(X509_get_X509_PUBKEY(a), X509_get_X509_PUBKEY(b))) {
+            return false;
+        }
+
+        const ASN1_BIT_STRING* a_issuer_uid = nullptr;
+        const ASN1_BIT_STRING* a_subject_uid = nullptr;
+        const ASN1_BIT_STRING* b_issuer_uid = nullptr;
+        const ASN1_BIT_STRING* b_subject_uid = nullptr;
+        X509_get0_uids(a, &a_issuer_uid, &a_subject_uid);
+        X509_get0_uids(b, &b_issuer_uid, &b_subject_uid);
+        if (!same_string(a_issuer_uid, b_issuer_uid) || !same_string(a_subject_uid, b_subject_uid)) {
+            return false;
+        }
+
+        const int ext_count = X509_get_ext_count(a);
+        if (ext_count != X509_get_ext_count(b)) {
+            return false;
+        }
+        for (int i = 0; i < ext_count; ++i) {
+            // X509_get_ext returns a const pointer from OpenSSL 4 on, and a mutable one before.
+            auto* a_ext = X509_get_ext(a, i);
+            auto* b_ext = X509_get_ext(b, i);
+            if (!a_ext || !b_ext) {
+                return false;
+            }
+            if (OBJ_cmp(X509_EXTENSION_get_object(a_ext), X509_EXTENSION_get_object(b_ext)) != 0
+                || X509_EXTENSION_get_critical(a_ext) != X509_EXTENSION_get_critical(b_ext)
+                || !same_string(X509_EXTENSION_get_data(a_ext), X509_EXTENSION_get_data(b_ext))) {
+                return false;
+            }
+        }
+
+        const ASN1_BIT_STRING* a_signature = nullptr;
+        const ASN1_BIT_STRING* b_signature = nullptr;
+        const X509_ALGOR* a_signature_alg = nullptr;
+        const X509_ALGOR* b_signature_alg = nullptr;
+        X509_get0_signature(&a_signature, &a_signature_alg, a);
+        X509_get0_signature(&b_signature, &b_signature_alg, b);
+        return same_algorithm(a_signature_alg, b_signature_alg) && same_string(a_signature, b_signature);
     }
 
     /**
