@@ -673,22 +673,22 @@ private:
             int y_len = 0;
             X509_ALGOR* x_alg = nullptr;
             X509_ALGOR* y_alg = nullptr;
-            if (X509_PUBKEY_get0_param(nullptr, &x_bits, &x_len, &x_alg, x) != 1
-                || X509_PUBKEY_get0_param(nullptr, &y_bits, &y_len, &y_alg, y) != 1) {
+            if (X509_PUBKEY_get0_param(nullptr, &x_bits, &x_len, &x_alg, x) != 1 ||
+                X509_PUBKEY_get0_param(nullptr, &y_bits, &y_len, &y_alg, y) != 1) {
                 return false;
             }
-            return same_algorithm(x_alg, y_alg)
-                && same_bytes(x_bits, static_cast<size_t>(x_len), y_bits, static_cast<size_t>(y_len));
+            return same_algorithm(x_alg, y_alg) &&
+                   same_bytes(x_bits, static_cast<size_t>(x_len), y_bits, static_cast<size_t>(y_len));
         };
 
-        if (X509_get_version(a) != X509_get_version(b)
-            || !same_string(X509_get0_serialNumber(a), X509_get0_serialNumber(b))
-            || !same_algorithm(X509_get0_tbs_sigalg(a), X509_get0_tbs_sigalg(b))
-            || !same_name(X509_get_issuer_name(a), X509_get_issuer_name(b))
-            || !same_string(X509_get0_notBefore(a), X509_get0_notBefore(b))
-            || !same_string(X509_get0_notAfter(a), X509_get0_notAfter(b))
-            || !same_name(X509_get_subject_name(a), X509_get_subject_name(b))
-            || !same_pubkey(X509_get_X509_PUBKEY(a), X509_get_X509_PUBKEY(b))) {
+        if (X509_get_version(a) != X509_get_version(b) ||
+            !same_string(X509_get0_serialNumber(a), X509_get0_serialNumber(b)) ||
+            !same_algorithm(X509_get0_tbs_sigalg(a), X509_get0_tbs_sigalg(b)) ||
+            !same_name(X509_get_issuer_name(a), X509_get_issuer_name(b)) ||
+            !same_string(X509_get0_notBefore(a), X509_get0_notBefore(b)) ||
+            !same_string(X509_get0_notAfter(a), X509_get0_notAfter(b)) ||
+            !same_name(X509_get_subject_name(a), X509_get_subject_name(b)) ||
+            !same_pubkey(X509_get_X509_PUBKEY(a), X509_get_X509_PUBKEY(b))) {
             return false;
         }
 
@@ -713,9 +713,9 @@ private:
             if (!a_ext || !b_ext) {
                 return false;
             }
-            if (OBJ_cmp(X509_EXTENSION_get_object(a_ext), X509_EXTENSION_get_object(b_ext)) != 0
-                || X509_EXTENSION_get_critical(a_ext) != X509_EXTENSION_get_critical(b_ext)
-                || !same_string(X509_EXTENSION_get_data(a_ext), X509_EXTENSION_get_data(b_ext))) {
+            if (OBJ_cmp(X509_EXTENSION_get_object(a_ext), X509_EXTENSION_get_object(b_ext)) != 0 ||
+                X509_EXTENSION_get_critical(a_ext) != X509_EXTENSION_get_critical(b_ext) ||
+                !same_string(X509_EXTENSION_get_data(a_ext), X509_EXTENSION_get_data(b_ext))) {
                 return false;
             }
         }
