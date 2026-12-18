@@ -104,6 +104,8 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a28d73fd5c69b47c4b5d251760d1bc58c"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a17c2ff6e074c027e7b3330ec2941156d"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1MemorySink.html#a17c2ff6e074c027e7b3330ec2941156d">open_rw</a> ()</td></tr>
 <tr class="separator:a17c2ff6e074c027e7b3330ec2941156d"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ad9be4d59f5a3276efd94a88b7b80c6a9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1MemorySink.html#ad9be4d59f5a3276efd94a88b7b80c6a9">close</a> () noexcept override</td></tr>
+<tr class="separator:ad9be4d59f5a3276efd94a88b7b80c6a9"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a88b4ff51f9dc8cf8adb6277316caf033"><td class="memItemLeft" align="right" valign="top">virtual std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1MemorySink.html#a88b4ff51f9dc8cf8adb6277316caf033">read_all</a> () const override</td></tr>
 <tr class="separator:a88b4ff51f9dc8cf8adb6277316caf033"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ab6a94459387ef80da6657a228e0f3bdf"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1MemorySink.html#ab6a94459387ef80da6657a228e0f3bdf">source</a> () const noexcept override</td></tr>
@@ -127,15 +129,13 @@ Public Member Functions</h2></td></tr>
 <tr class="separator:a8c110316ceba353d64fb705b35876bd8 inherit pub_methods_classsslpkix_1_1IoSink"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:acd6bcb7dde2fb0cafcc61b76e5a6f3d9 inherit pub_methods_classsslpkix_1_1IoSink"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1IoSink.html#a7528d8a4bced0baff2745a1ed9d4dfe9">handle_type</a> *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1IoSink.html#acd6bcb7dde2fb0cafcc61b76e5a6f3d9">handle</a> () const noexcept</td></tr>
 <tr class="separator:acd6bcb7dde2fb0cafcc61b76e5a6f3d9 inherit pub_methods_classsslpkix_1_1IoSink"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a8f8da5b6f5a0c43ca862f5b284224097 inherit pub_methods_classsslpkix_1_1IoSink"><td class="memItemLeft" align="right" valign="top">virtual void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1IoSink.html#a8f8da5b6f5a0c43ca862f5b284224097">close</a> () noexcept</td></tr>
-<tr class="separator:a8f8da5b6f5a0c43ca862f5b284224097 inherit pub_methods_classsslpkix_1_1IoSink"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af86cc55509fd98bacbaf2d621e8bd6b6 inherit pub_methods_classsslpkix_1_1IoSink"><td class="memItemLeft" align="right" valign="top">bool&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1IoSink.html#af86cc55509fd98bacbaf2d621e8bd6b6">is_open</a> () const noexcept</td></tr>
 <tr class="separator:af86cc55509fd98bacbaf2d621e8bd6b6 inherit pub_methods_classsslpkix_1_1IoSink"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-attribs"></a>
 Private Attributes</h2></td></tr>
-<tr class="memitem:aadcf4fe74d47f5c1c495570004e849a4"><td class="memItemLeft" align="right" valign="top">const void *&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1MemorySink.html#aadcf4fe74d47f5c1c495570004e849a4">buffer_</a> = nullptr</td></tr>
-<tr class="separator:aadcf4fe74d47f5c1c495570004e849a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aa7393f82576562d878a46c7176284c67"><td class="memItemLeft" align="right" valign="top">std::unique_ptr&lt; char[]&gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1MemorySink.html#aa7393f82576562d878a46c7176284c67">buffer_</a></td></tr>
+<tr class="separator:aa7393f82576562d878a46c7176284c67"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a4f29a942ebe72c5e980f5b32b95ac447"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1MemorySink.html#a4f29a942ebe72c5e980f5b32b95ac447">size_</a> = 0</td></tr>
 <tr class="separator:a4f29a942ebe72c5e980f5b32b95ac447"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -203,11 +203,42 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00232">232</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00248">248</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00236">buffer_</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00252">buffer_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00176">open_ro()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00179">open_ro()</a>.</p>
+
+</div>
+</div>
+<a id="ad9be4d59f5a3276efd94a88b7b80c6a9"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ad9be4d59f5a3276efd94a88b7b80c6a9">&#9670;&nbsp;</a></span>close()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sslpkix::MemorySink::close </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">override</span><span class="mlabel">virtual</span><span class="mlabel">noexcept</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Reimplemented from <a class="el" href="classsslpkix_1_1IoSink.html#a8f8da5b6f5a0c43ca862f5b284224097">sslpkix::IoSink</a>.</p>
+
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00226">226</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00252">buffer_</a>, <a class="el" href="iosink_8h_source.html#l00052">sslpkix::IoSink::close()</a>, and <a class="el" href="iosink_8h_source.html#l00253">size_</a>.</p>
 
 </div>
 </div>
@@ -245,9 +276,9 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00176">176</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00179">179</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00232">buffer()</a>, <a class="el" href="iosink_8h_source.html#l00236">buffer_</a>, <a class="el" href="iosink_8h_source.html#l00069">sslpkix::IoSink::reset_handle()</a>, <a class="el" href="iosink_8h_source.html#l00233">size()</a>, <a class="el" href="iosink_8h_source.html#l00237">size_</a>, and <a class="el" href="iosink_8h_source.html#l00227">source()</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00248">buffer()</a>, <a class="el" href="iosink_8h_source.html#l00252">buffer_</a>, <a class="el" href="iosink_8h_source.html#l00069">sslpkix::IoSink::reset_handle()</a>, <a class="el" href="iosink_8h_source.html#l00249">size()</a>, <a class="el" href="iosink_8h_source.html#l00253">size_</a>, and <a class="el" href="iosink_8h_source.html#l00242">source()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00309">sslpkix::PublicKey::open_memory_sink()</a>.</p>
 
@@ -276,9 +307,9 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00205">205</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00214">214</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00236">buffer_</a>, <a class="el" href="iosink_8h_source.html#l00069">sslpkix::IoSink::reset_handle()</a>, <a class="el" href="iosink_8h_source.html#l00237">size_</a>, and <a class="el" href="iosink_8h_source.html#l00227">source()</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00252">buffer_</a>, <a class="el" href="iosink_8h_source.html#l00069">sslpkix::IoSink::reset_handle()</a>, <a class="el" href="iosink_8h_source.html#l00253">size_</a>, and <a class="el" href="iosink_8h_source.html#l00242">source()</a>.</p>
 
 </div>
 </div>
@@ -307,9 +338,9 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classsslpkix_1_1IoSink.html#ac8c75b547fd9b2c4b4a8f28e825c6fcd">sslpkix::IoSink</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00217">217</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00232">232</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00048">sslpkix::IoSink::handle()</a>, <a class="el" href="iosink_8h_source.html#l00056">sslpkix::IoSink::is_open()</a>, and <a class="el" href="iosink_8h_source.html#l00227">source()</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00048">sslpkix::IoSink::handle()</a>, <a class="el" href="iosink_8h_source.html#l00056">sslpkix::IoSink::is_open()</a>, and <a class="el" href="iosink_8h_source.html#l00242">source()</a>.</p>
 
 </div>
 </div>
@@ -336,11 +367,11 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00233">233</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00249">249</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00237">size_</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00253">size_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00176">open_ro()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00179">open_ro()</a>.</p>
 
 </div>
 </div>
@@ -369,15 +400,15 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Reimplemented from <a class="el" href="classsslpkix_1_1IoSink.html#a3cce7c7b8578c2d0d4f86765e9e7d793">sslpkix::IoSink</a>.</p>
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00227">227</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00242">242</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00176">open_ro()</a>, <a class="el" href="iosink_8h_source.html#l00205">open_rw()</a>, and <a class="el" href="iosink_8h_source.html#l00217">read_all()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00179">open_ro()</a>, <a class="el" href="iosink_8h_source.html#l00214">open_rw()</a>, and <a class="el" href="iosink_8h_source.html#l00232">read_all()</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Data Documentation</h2>
-<a id="aadcf4fe74d47f5c1c495570004e849a4"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#aadcf4fe74d47f5c1c495570004e849a4">&#9670;&nbsp;</a></span>buffer_</h2>
+<a id="aa7393f82576562d878a46c7176284c67"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aa7393f82576562d878a46c7176284c67">&#9670;&nbsp;</a></span>buffer_</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -386,7 +417,7 @@ Additional Inherited Members</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">const void* sslpkix::MemorySink::buffer_ = nullptr</td>
+          <td class="memname">std::unique_ptr&lt;char[]&gt; sslpkix::MemorySink::buffer_</td>
         </tr>
       </table>
   </td>
@@ -396,9 +427,9 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00236">236</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00252">252</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00232">buffer()</a>, <a class="el" href="iosink_8h_source.html#l00176">open_ro()</a>, and <a class="el" href="iosink_8h_source.html#l00205">open_rw()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00248">buffer()</a>, <a class="el" href="iosink_8h_source.html#l00226">close()</a>, <a class="el" href="iosink_8h_source.html#l00179">open_ro()</a>, and <a class="el" href="iosink_8h_source.html#l00214">open_rw()</a>.</p>
 
 </div>
 </div>
@@ -422,9 +453,9 @@ Additional Inherited Members</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00237">237</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="iosink_8h_source.html#l00253">253</a> of file <a class="el" href="iosink_8h_source.html">iosink.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00176">open_ro()</a>, <a class="el" href="iosink_8h_source.html#l00205">open_rw()</a>, and <a class="el" href="iosink_8h_source.html#l00233">size()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="iosink_8h_source.html#l00226">close()</a>, <a class="el" href="iosink_8h_source.html#l00179">open_ro()</a>, <a class="el" href="iosink_8h_source.html#l00214">open_rw()</a>, and <a class="el" href="iosink_8h_source.html#l00249">size()</a>.</p>
 
 </div>
 </div>
@@ -434,7 +465,7 @@ Additional Inherited Members</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 03:18:05 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 03:23:24 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
