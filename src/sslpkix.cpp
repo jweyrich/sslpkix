@@ -20,13 +20,13 @@ void initialize(void) {
     // application or another library may still be using OpenSSL, and it
     // cannot be reinitialised afterwards.
     // The default provider loads on first use, so it is not loaded here.
+    // No OPENSSL_INIT_ENGINE_* flag is passed: the ENGINE API is deprecated
+    // since OpenSSL 3.0, and OpenSSL 4 removed it along with those flags.
     static std::once_flag once;
     std::call_once(once, [] {
         uint64_t opts = OPENSSL_INIT_ADD_ALL_CIPHERS |
                         OPENSSL_INIT_ADD_ALL_DIGESTS |
-                        OPENSSL_INIT_LOAD_CONFIG |
-                        OPENSSL_INIT_ENGINE_OPENSSL |
-                        OPENSSL_INIT_ENGINE_RDRAND;
+                        OPENSSL_INIT_LOAD_CONFIG;
         int init_result = OPENSSL_init_crypto(opts, NULL);
         if (init_result != 1) {
             // Throwing leaves the once_flag unset, so a later call retries.
