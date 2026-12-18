@@ -1,6 +1,6 @@
 # sslpkix
 
-A dead simple to use C++ wrapper for handling digital certificates using OpenSSL.
+A dead-simple C++ wrapper over OpenSSL 3 for X.509 certificates, CSRs and keys.
 
 # Dependencies
 
