@@ -77,7 +77,7 @@ public:
             return;
         }
         ERR_clear_error();
-        const auto* src = other._handle.get();
+        auto* src = other._handle.get();
 
         // X509_REQ_dup would do the same, since it also encodes and decodes the request.
         unsigned char* der = nullptr;
@@ -363,8 +363,11 @@ private:
      *
      * @throws `error::cert_req::BadAllocError` if a new X509_REQ cannot be created.
      * @throws `error::cert_req::RuntimeError` if a field cannot be copied.
+     *
+     * `src` is not const because in OpenSSL 3.0 `X509_REQ_get0_pubkey` and
+     * `X509_REQ_get_X509_PUBKEY` take a non-const pointer. Both only read from it.
      */
-    static handle_type* duplicate_unsigned(const handle_type* src) {
+    static handle_type* duplicate_unsigned(handle_type* src) {
         unique_ptr_type dst(X509_REQ_new(), Deleter{});
         if (!dst) {
             throw error::cert_req::BadAllocError("Failed to create certificate request");
@@ -394,9 +397,7 @@ private:
             }
         } else {
             ASN1_OBJECT* key_alg = nullptr;
-            // X509_REQ_get_X509_PUBKEY takes a non-const pointer, but only reads from it.
-            X509_PUBKEY_get0_param(&key_alg, nullptr, nullptr, nullptr,
-                                   X509_REQ_get_X509_PUBKEY(const_cast<handle_type*>(src)));
+            X509_PUBKEY_get0_param(&key_alg, nullptr, nullptr, nullptr, X509_REQ_get_X509_PUBKEY(src));
             if (key_alg && OBJ_obj2nid(key_alg) != NID_undef) {
                 fail("public key cannot be decoded");
             }
