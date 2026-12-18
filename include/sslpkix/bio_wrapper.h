@@ -1,22 +1,29 @@
 #pragma once
 
+#include <memory>
 #include <openssl/bio.h>
 
 namespace sslpkix {
 
+/**
+ * @brief Frees a BIO. Shared by `BioWrapper` and `IoSink`.
+ */
+struct BioDeleter {
+    void operator()(BIO* bio) const noexcept {
+        if (bio) {
+            BIO_free(bio);
+        }
+    }
+};
+
 class BioWrapper {
 public:
     explicit BioWrapper(BIO* bio) : _bio(bio) {}
-    ~BioWrapper() {
-        if (_bio != nullptr) {
-            BIO_free(_bio);
-        }
-    }
     BioWrapper(const BioWrapper&) = delete;
     BioWrapper& operator=(const BioWrapper&) = delete;
 
-    [[nodiscard]] BIO* get() const noexcept { return _bio; }
-    [[nodiscard]] explicit operator BIO*() const noexcept { return _bio; }
+    [[nodiscard]] BIO* get() const noexcept { return _bio.get(); }
+    [[nodiscard]] explicit operator BIO*() const noexcept { return _bio.get(); }
     [[nodiscard]] explicit operator bool() const noexcept { return _bio != nullptr; }
 
     bool operator==(const BioWrapper& other) const noexcept {
@@ -24,7 +31,7 @@ public:
     }
 
     bool operator==(const BIO* other) const noexcept {
-        return _bio == other;
+        return _bio.get() == other;
     }
 
     bool operator!=(const BioWrapper& other) const noexcept {
@@ -32,11 +39,11 @@ public:
     }
 
     bool operator!=(const BIO* other) const noexcept {
-        return _bio != other;
+        return _bio.get() != other;
     }
 
 private:
-    BIO* _bio;
+    std::unique_ptr<BIO, BioDeleter> _bio;
 };
 
 } // namespace sslpkix

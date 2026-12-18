@@ -13,6 +13,7 @@
 #include <memory>
 #include <random>
 #include <sstream>
+#include <type_traits>
 
 using namespace sslpkix;
 
@@ -44,6 +45,9 @@ public:
 
     const std::string temp_filename;
 };
+
+// IoSink and BioWrapper free their BIO with the same deleter.
+static_assert(std::is_same_v<IoSink::Deleter, BioDeleter>);
 
 TEST_CASE("IoSink Base Class", "[IoSink]") {
     class TestableIoSink : public IoSink {

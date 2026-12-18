@@ -223,10 +223,14 @@ public:
 
     /**
      * @brief Prints the public part of the key.
+     * @return 0 if the output BIO cannot be created, otherwise the result of `print_ex`.
      * @throws `error::key::LogicError` if the key was moved from.
      */
     int print(FILE* stream = stdout) const {
         auto bio_out = BioWrapper(BIO_new_fp(stream, BIO_NOCLOSE));
+        if (!bio_out) {
+            return 0;
+        }
         return print_ex(bio_out.get());
     }
 
@@ -480,10 +484,14 @@ public:
 
     /**
      * @brief Prints the key, including its private part, to `stream`.
+     * @return 0 if the output BIO cannot be created, otherwise the result of `print_private_ex`.
      * @throws `error::key::LogicError` if the key was moved from.
      */
     int print_private(FILE* stream) const {
         auto bio_out = BioWrapper(BIO_new_fp(stream, BIO_NOCLOSE));
+        if (!bio_out) {
+            return 0;
+        }
         return print_private_ex(bio_out.get());
     }
 
