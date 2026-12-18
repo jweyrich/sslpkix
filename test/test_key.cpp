@@ -7,6 +7,7 @@
 #include <openssl/evp.h>
 #include <openssl/bio.h>
 #include <openssl/err.h>
+#include <openssl/objects.h>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -15,6 +16,7 @@
 #include <random>
 #include <string>
 #include <type_traits>
+#include <variant>
 #include <vector>
 
 using namespace sslpkix;
@@ -101,6 +103,8 @@ TEST_CASE("PrivateKey generators", "[PrivateKey][generate]") {
 
     SECTION("Generic generate<traits::T>") {
         REQUIRE(PrivateKey::generate<traits::X25519>().algorithm() == KeyType::X25519);
+        REQUIRE(PrivateKey::generate<traits::ED25519>().algorithm() == KeyType::ED25519);
+        REQUIRE(PrivateKey::generate<traits::ED448>().algorithm() == KeyType::ED448);
     }
 
     SECTION("generate_key_ex rejects a null key type") {
@@ -496,13 +500,31 @@ TEST_CASE("lookup_key_traits", "[traits][lookup]") {
         REQUIRE(rsa.has_value());
         REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::RSA>>(*rsa));
 
+        auto ed25519 = lookup_key_traits("ED25519");
+        REQUIRE(ed25519.has_value());
+        REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::ED25519>>(*ed25519));
+
         auto ed448 = lookup_key_traits("ED448");
         REQUIRE(ed448.has_value());
-        REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::ED>>(*ed448));
+        REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::ED448>>(*ed448));
 
         auto x448 = lookup_key_traits("X448");
         REQUIRE(x448.has_value());
         REQUIRE(std::holds_alternative<key_type_traits<sslpkix::traits::X448>>(*x448));
+    }
+
+    SECTION("returns traits whose key type matches the name") {
+        for (const char* name : {"ED25519", "ED448", "X25519", "X448"}) {
+            CAPTURE(name);
+            const int expected_type = OBJ_sn2nid(name);
+            REQUIRE(expected_type != NID_undef);
+            auto key_traits = lookup_key_traits(name);
+            REQUIRE(key_traits.has_value());
+            std::visit([expected_type](const auto& t) {
+                REQUIRE(t.evp_pkey_type == expected_type);
+                REQUIRE(static_cast<int>(t.key_type) == expected_type);
+            }, *key_traits);
+        }
     }
 
     SECTION("returns nullopt for null or unknown key type names") {

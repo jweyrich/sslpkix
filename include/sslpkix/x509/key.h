@@ -432,7 +432,7 @@ public:
 #endif
 
     static PrivateKey generate_ed(traits::ED::KeyGroup group = traits::ED::KeyGroup::ED25519) {
-        return generate<traits::ED>(group);
+        return PrivateKey(traits::ED::generate_key(group));
     }
 
     static PrivateKey generate_x25519() {
