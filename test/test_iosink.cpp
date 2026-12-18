@@ -235,7 +235,9 @@ TEST_CASE("MemorySink", "[MemorySink]") {
         MemorySink sink;
         REQUIRE_NOTHROW(sink.open_ro(test_data, test_size));
         REQUIRE(sink.is_open());
-        REQUIRE(sink.buffer() == test_data);
+        REQUIRE(sink.buffer() != nullptr);
+        REQUIRE(sink.buffer() != test_data); // the sink keeps its own copy
+        REQUIRE(std::memcmp(sink.buffer(), test_data, test_size) == 0);
         REQUIRE(sink.size() == test_size);
 
         std::string content = sink.read_all();
@@ -243,6 +245,27 @@ TEST_CASE("MemorySink", "[MemorySink]") {
 
         sink.close();
         REQUIRE_FALSE(sink.is_open());
+        REQUIRE(sink.buffer() == nullptr);
+        REQUIRE(sink.size() == 0);
+    }
+
+    SECTION("Read-only memory sink does not depend on the caller's buffer") {
+        char source_data[] = "original contents";
+        const int source_size = static_cast<int>(std::strlen(source_data));
+
+        MemorySink sink;
+        sink.open_ro(source_data, source_size);
+
+        // Overwrite the caller's buffer: the sink must still read what it was given.
+        std::memset(source_data, 'X', source_size);
+        REQUIRE(sink.read_all() == "original contents");
+    }
+
+    SECTION("Read-only memory sink outlives a temporary std::string") {
+        MemorySink sink;
+        sink.open_ro(std::string("temporary string contents").c_str());
+        // The temporary is destroyed at the end of the full expression above.
+        REQUIRE(sink.read_all() == "temporary string contents");
     }
 
     SECTION("Read-only memory sink with automatic size calculation") {
@@ -251,8 +274,9 @@ TEST_CASE("MemorySink", "[MemorySink]") {
         MemorySink sink;
         REQUIRE_NOTHROW(sink.open_ro(test_data));
         REQUIRE(sink.is_open());
-        REQUIRE(sink.buffer() == test_data);
+        REQUIRE(sink.buffer() != test_data); // the sink keeps its own copy
         REQUIRE(sink.size() == static_cast<int>(std::strlen(test_data)));
+        REQUIRE(std::memcmp(sink.buffer(), test_data, sink.size()) == 0);
 
         std::string content = sink.read_all();
         REQUIRE(content == std::string(test_data));
