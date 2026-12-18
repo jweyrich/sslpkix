@@ -170,9 +170,9 @@ Functions</h2></td></tr>
 <tr class="memitem:add45a7c5246d584156bfe3aa83b477a8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">seed_prng</a> (void)</td></tr>
 <tr class="memdesc:add45a7c5246d584156bfe3aa83b477a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seed the PRNG.  <a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">More...</a><br /></td></tr>
 <tr class="separator:add45a7c5246d584156bfe3aa83b477a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a269b7cf216a6dac2a01810eb63325bf6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#a269b7cf216a6dac2a01810eb63325bf6">add_custom_object</a> (const char *oid, const char *sn, const char *ln, int alias_nid=78)</td></tr>
-<tr class="memdesc:a269b7cf216a6dac2a01810eb63325bf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a custom object to the SSLPKIX library.  <a href="namespacesslpkix.html#a269b7cf216a6dac2a01810eb63325bf6">More...</a><br /></td></tr>
-<tr class="separator:a269b7cf216a6dac2a01810eb63325bf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:addca37c4abe88cb99970babce7b7029e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">add_custom_object</a> (const char *oid, const char *sn, const char *ln, int alias_nid=0)</td></tr>
+<tr class="memdesc:addca37c4abe88cb99970babce7b7029e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a custom object (OID) with OpenSSL.  <a href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">More...</a><br /></td></tr>
+<tr class="separator:addca37c4abe88cb99970babce7b7029e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a5487c25d177ada239b889a02621a65ed"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="namespacesslpkix.html#aa421faf4b039e8c29235e61ae8468c96">key_capabilities</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#a5487c25d177ada239b889a02621a65ed">operator&amp;</a> (<a class="el" href="namespacesslpkix.html#aa421faf4b039e8c29235e61ae8468c96">key_capabilities</a> lhs, <a class="el" href="namespacesslpkix.html#aa421faf4b039e8c29235e61ae8468c96">key_capabilities</a> rhs) noexcept</td></tr>
 <tr class="separator:a5487c25d177ada239b889a02621a65ed"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a0437c581283b50a65f510c42b9075b1d"><td class="memItemLeft" align="right" valign="top">constexpr <a class="el" href="namespacesslpkix.html#aa421faf4b039e8c29235e61ae8468c96">key_capabilities</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#a0437c581283b50a65f510c42b9075b1d">operator|</a> (<a class="el" href="namespacesslpkix.html#aa421faf4b039e8c29235e61ae8468c96">key_capabilities</a> lhs, <a class="el" href="namespacesslpkix.html#aa421faf4b039e8c29235e61ae8468c96">key_capabilities</a> rhs) noexcept</td></tr>
@@ -302,8 +302,8 @@ Functions</h2></td></tr>
 </div>
 </div>
 <h2 class="groupheader">Function Documentation</h2>
-<a id="a269b7cf216a6dac2a01810eb63325bf6"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a269b7cf216a6dac2a01810eb63325bf6">&#9670;&nbsp;</a></span>add_custom_object()</h2>
+<a id="addca37c4abe88cb99970babce7b7029e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#addca37c4abe88cb99970babce7b7029e">&#9670;&nbsp;</a></span>add_custom_object()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -330,7 +330,7 @@ Functions</h2></td></tr>
           <td class="paramkey"></td>
           <td></td>
           <td class="paramtype">int&#160;</td>
-          <td class="paramname"><em>alias_nid</em> = <code>78</code>&#160;</td>
+          <td class="paramname"><em>alias_nid</em> = <code>0</code>&#160;</td>
         </tr>
         <tr>
           <td></td>
@@ -340,19 +340,29 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p>Add a custom object to the SSLPKIX library. </p>
+<p>Register a custom object (OID) with OpenSSL. </p>
 <dl class="params"><dt>Parameters</dt><dd>
   <table class="params">
-    <tr><td class="paramname">oid</td><td>The OID of the custom object. </td></tr>
+    <tr><td class="paramname">oid</td><td>The OID of the custom object, in dotted numeric form, such as "1.2.3.4". </td></tr>
     <tr><td class="paramname">sn</td><td>The short name of the custom object. </td></tr>
     <tr><td class="paramname">ln</td><td>The long name of the custom object. </td></tr>
-    <tr><td class="paramname">alias_nid</td><td>The NID of the alias for the custom object. If 0 (NID_undef), no alias is added. </td></tr>
+    <tr><td class="paramname">alias_nid</td><td>The NID of an X.509v3 extension that OpenSSL already handles. If given, OpenSSL handles an extension with the new OID the way it handles that extension, so it can parse and print it. NID_undef, the default, adds no alias, which suits an OID used for anything other than an extension, such as a name attribute. </td></tr>
   </table>
   </dd>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The NID of the registered custom object. </dd></dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname"><a class="el" href="namespacesslpkix_1_1exception.html#a29b1cf39b82899f36afecbc3a079ed3a">exception::InvalidArgumentError</a></td><td>if <code>oid</code>, <code>sn</code> or <code>ln</code> is null or empty, or if <code>alias_nid</code> is not NID_undef and not an extension OpenSSL handles. Nothing is registered then. </td></tr>
+    <tr><td class="paramname"><a class="el" href="namespacesslpkix_1_1exception.html#abb2e6232495b42c30414b28f138a5197">exception::RuntimeError</a></td><td>if OpenSSL cannot create the object, for example because the OID is malformed or a name is already registered, or cannot add the alias. The reason holds OpenSSL's errors. If adding the alias fails, the object stays registered, because OpenSSL cannot remove it. </td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="section note"><dt>Note</dt><dd>OpenSSL's object table is global to the process. Register custom objects once, before other threads use OpenSSL. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00058">58</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00062">62</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
+
+<p class="reference">References <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
 
 </div>
 </div>
@@ -469,7 +479,7 @@ Calling it more than once is safe: only the first successful call has an effect.
 <dd>
 There is no matching cleanup call. OpenSSL deinitialises itself at process exit. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00014">14</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00018">18</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
 
 <p class="reference">References <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
 
@@ -697,14 +707,14 @@ There is no matching cleanup call. OpenSSL deinitialises itself at process exit.
 
 <p>Seed the PRNG. </p>
 
-<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00037">37</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
+<p class="definition">Definition at line <a class="el" href="sslpkix_8cpp_source.html#l00041">41</a> of file <a class="el" href="sslpkix_8cpp_source.html">sslpkix.cpp</a>.</p>
 
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 01:22:53 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 01:29:48 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

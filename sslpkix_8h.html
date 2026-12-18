@@ -82,52 +82,54 @@ $(function() {
 <code>#include &quot;<a class="el" href="cert__store_8h_source.html">sslpkix/x509/cert_store.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="digest_8h_source.html">sslpkix/x509/digest.h</a>&quot;</code><br />
 <code>#include &quot;<a class="el" href="key_8h_source.html">sslpkix/x509/key.h</a>&quot;</code><br />
+<code>#include &lt;openssl/obj_mac.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for sslpkix.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="sslpkix_8h__incl.png" border="0" usemap="#asslpkix_8h" alt=""/></div>
 <map name="asslpkix_8h" id="asslpkix_8h">
-<area shape="rect" title=" " alt="" coords="705,5,785,32"/>
-<area shape="rect" href="error_8h.html" title=" " alt="" coords="397,528,512,555"/>
-<area shape="rect" href="iosink_8h.html" title=" " alt="" coords="448,304,571,331"/>
-<area shape="rect" href="cert_8h.html" title=" " alt="" coords="803,155,949,181"/>
-<area shape="rect" href="digest_8h.html" title=" " alt="" coords="2628,229,2788,256"/>
-<area shape="rect" href="key_8h.html" title=" " alt="" coords="1504,229,1645,256"/>
-<area shape="rect" href="cert__name_8h.html" title=" " alt="" coords="496,229,685,256"/>
-<area shape="rect" href="cert__req_8h.html" title=" " alt="" coords="1324,155,1497,181"/>
-<area shape="rect" href="cert__store_8h.html" title=" " alt="" coords="502,80,687,107"/>
-<area shape="rect" title=" " alt="" coords="1660,603,1721,629"/>
-<area shape="rect" title=" " alt="" coords="425,603,484,629"/>
-<area shape="rect" title=" " alt="" coords="227,603,290,629"/>
-<area shape="rect" href="exception_8h.html" title=" " alt="" coords="529,453,677,480"/>
-<area shape="rect" title=" " alt="" coords="1128,528,1205,555"/>
-<area shape="rect" title=" " alt="" coords="397,379,464,405"/>
-<area shape="rect" title=" " alt="" coords="885,379,965,405"/>
-<area shape="rect" title=" " alt="" coords="590,379,677,405"/>
-<area shape="rect" title=" " alt="" coords="753,379,861,405"/>
-<area shape="rect" title=" " alt="" coords="990,379,1095,405"/>
-<area shape="rect" title=" " alt="" coords="587,528,637,555"/>
-<area shape="rect" title=" " alt="" coords="2891,528,2978,555"/>
-<area shape="rect" title=" " alt="" coords="1341,528,1433,555"/>
-<area shape="rect" title=" " alt="" coords="789,528,849,555"/>
-<area shape="rect" href="bio__wrapper_8h.html" title=" " alt="" coords="992,304,1155,331"/>
-<area shape="rect" title=" " alt="" coords="1331,304,1389,331"/>
-<area shape="rect" title=" " alt="" coords="939,229,1010,256"/>
-<area shape="rect" title=" " alt="" coords="405,229,472,256"/>
-<area shape="rect" title=" " alt="" coords="709,229,813,256"/>
-<area shape="rect" title=" " alt="" coords="1187,229,1323,256"/>
-<area shape="rect" href="key__details_8h.html" title=" " alt="" coords="2409,379,2604,405"/>
-<area shape="rect" title=" " alt="" coords="2589,453,2701,480"/>
-<area shape="rect" title=" " alt="" coords="2746,304,2891,331"/>
-<area shape="rect" href="key__capabilities_8h.html" title=" " alt="" coords="1533,379,1758,405"/>
-<area shape="rect" href="key__traits_8h.html" title=" " alt="" coords="2016,304,2200,331"/>
-<area shape="rect" title=" " alt="" coords="1717,304,1835,331"/>
-<area shape="rect" title=" " alt="" coords="848,304,968,331"/>
-<area shape="rect" title=" " alt="" coords="1833,379,1999,405"/>
-<area shape="rect" title=" " alt="" coords="2023,379,2193,405"/>
-<area shape="rect" title=" " alt="" coords="2217,379,2292,405"/>
-<area shape="rect" title=" " alt="" coords="2317,379,2385,405"/>
-<area shape="rect" title=" " alt="" coords="457,155,602,181"/>
+<area shape="rect" title=" " alt="" coords="1067,5,1147,32"/>
+<area shape="rect" href="error_8h.html" title=" " alt="" coords="195,528,309,555"/>
+<area shape="rect" href="iosink_8h.html" title=" " alt="" coords="473,304,596,331"/>
+<area shape="rect" href="cert_8h.html" title=" " alt="" coords="833,155,978,181"/>
+<area shape="rect" href="digest_8h.html" title=" " alt="" coords="2795,229,2955,256"/>
+<area shape="rect" href="key_8h.html" title=" " alt="" coords="1508,229,1649,256"/>
+<area shape="rect" href="cert__name_8h.html" title=" " alt="" coords="636,229,825,256"/>
+<area shape="rect" href="cert__req_8h.html" title=" " alt="" coords="1020,155,1193,181"/>
+<area shape="rect" href="cert__store_8h.html" title=" " alt="" coords="1171,80,1357,107"/>
+<area shape="rect" title=" " alt="" coords="2037,80,2179,107"/>
+<area shape="rect" title=" " alt="" coords="1735,603,1796,629"/>
+<area shape="rect" title=" " alt="" coords="492,603,551,629"/>
+<area shape="rect" title=" " alt="" coords="75,603,138,629"/>
+<area shape="rect" href="exception_8h.html" title=" " alt="" coords="559,453,707,480"/>
+<area shape="rect" title=" " alt="" coords="1427,528,1504,555"/>
+<area shape="rect" title=" " alt="" coords="423,379,489,405"/>
+<area shape="rect" title=" " alt="" coords="911,379,991,405"/>
+<area shape="rect" title=" " alt="" coords="615,379,702,405"/>
+<area shape="rect" title=" " alt="" coords="778,379,886,405"/>
+<area shape="rect" title=" " alt="" coords="1145,379,1250,405"/>
+<area shape="rect" title=" " alt="" coords="559,528,609,555"/>
+<area shape="rect" title=" " alt="" coords="2765,528,2851,555"/>
+<area shape="rect" title=" " alt="" coords="1182,528,1274,555"/>
+<area shape="rect" title=" " alt="" coords="961,528,1021,555"/>
+<area shape="rect" href="bio__wrapper_8h.html" title=" " alt="" coords="772,304,935,331"/>
+<area shape="rect" title=" " alt="" coords="1407,304,1465,331"/>
+<area shape="rect" title=" " alt="" coords="541,229,611,256"/>
+<area shape="rect" title=" " alt="" coords="321,229,388,256"/>
+<area shape="rect" title=" " alt="" coords="412,229,516,256"/>
+<area shape="rect" title=" " alt="" coords="1052,229,1188,256"/>
+<area shape="rect" href="key__details_8h.html" title=" " alt="" coords="1828,379,2023,405"/>
+<area shape="rect" title=" " alt="" coords="2581,453,2693,480"/>
+<area shape="rect" title=" " alt="" coords="2846,304,2991,331"/>
+<area shape="rect" href="key__capabilities_8h.html" title=" " alt="" coords="1578,379,1803,405"/>
+<area shape="rect" href="key__traits_8h.html" title=" " alt="" coords="2131,304,2315,331"/>
+<area shape="rect" title=" " alt="" coords="1692,304,1809,331"/>
+<area shape="rect" title=" " alt="" coords="1060,304,1180,331"/>
+<area shape="rect" title=" " alt="" coords="2139,379,2306,405"/>
+<area shape="rect" title=" " alt="" coords="2330,379,2499,405"/>
+<area shape="rect" title=" " alt="" coords="2524,379,2599,405"/>
+<area shape="rect" title=" " alt="" coords="2047,379,2115,405"/>
+<area shape="rect" title=" " alt="" coords="1218,155,1363,181"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -155,14 +157,14 @@ Functions</h2></td></tr>
 <tr class="memitem:add45a7c5246d584156bfe3aa83b477a8"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">sslpkix::seed_prng</a> (void)</td></tr>
 <tr class="memdesc:add45a7c5246d584156bfe3aa83b477a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Seed the PRNG.  <a href="namespacesslpkix.html#add45a7c5246d584156bfe3aa83b477a8">More...</a><br /></td></tr>
 <tr class="separator:add45a7c5246d584156bfe3aa83b477a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a269b7cf216a6dac2a01810eb63325bf6"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#a269b7cf216a6dac2a01810eb63325bf6">sslpkix::add_custom_object</a> (const char *oid, const char *sn, const char *ln, int alias_nid=78)</td></tr>
-<tr class="memdesc:a269b7cf216a6dac2a01810eb63325bf6"><td class="mdescLeft">&#160;</td><td class="mdescRight">Add a custom object to the SSLPKIX library.  <a href="namespacesslpkix.html#a269b7cf216a6dac2a01810eb63325bf6">More...</a><br /></td></tr>
-<tr class="separator:a269b7cf216a6dac2a01810eb63325bf6"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:addca37c4abe88cb99970babce7b7029e"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">sslpkix::add_custom_object</a> (const char *oid, const char *sn, const char *ln, int alias_nid=0)</td></tr>
+<tr class="memdesc:addca37c4abe88cb99970babce7b7029e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Register a custom object (OID) with OpenSSL.  <a href="namespacesslpkix.html#addca37c4abe88cb99970babce7b7029e">More...</a><br /></td></tr>
+<tr class="separator:addca37c4abe88cb99970babce7b7029e"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 01:22:53 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Fri Dec 18 2026 01:29:48 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
