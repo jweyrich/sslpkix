@@ -495,6 +495,47 @@ TEST_CASE_METHOD(CertificateTestFixture, "Certificate Validity Period", "[certif
     }
 }
 
+TEST_CASE("asn1_time_to_time_t reads the time as UTC", "[certificate][validity]") {
+    // ASN1_TIME_set_string picks UTCTime for 13 characters and
+    // GeneralizedTime for 15.
+    auto convert = [](const char* text) {
+        std::unique_ptr<ASN1_TIME, decltype(&ASN1_TIME_free)> time(ASN1_TIME_new(), ASN1_TIME_free);
+        REQUIRE(time != nullptr);
+        REQUIRE(ASN1_TIME_set_string(time.get(), text) == 1);
+        return detail::asn1_time_to_time_t(time.get());
+    };
+
+    SECTION("UTCTime") {
+        REQUIRE(convert("700101000000Z") == 0);
+        REQUIRE(convert("250101000000Z") == 1735689600);
+        REQUIRE(convert("240229123456Z") == 1709210096);
+        REQUIRE(convert("500101000000Z") == -631152000);
+    }
+
+    SECTION("GeneralizedTime") {
+        REQUIRE(convert("19700101000000Z") == 0);
+        REQUIRE(convert("19500101000000Z") == -631152000);
+    }
+
+    SECTION("Dates past 2038 when time_t is 64-bit") {
+        if constexpr (sizeof(time_t) >= 8) {
+            REQUIRE(convert("491231235959Z") == 2524607999);
+            REQUIRE(convert("20500101000000Z") == 2524608000);
+            REQUIRE(convert("99991231235959Z") == 253402300799);
+        } else {
+            REQUIRE(convert("20500101000000Z") == -1);
+        }
+    }
+
+    SECTION("An invalid time gives -1") {
+        std::unique_ptr<ASN1_TIME, decltype(&ASN1_TIME_free)> time(ASN1_TIME_new(), ASN1_TIME_free);
+        REQUIRE(time != nullptr);
+        REQUIRE(ASN1_STRING_set(time.get(), "not a time", -1) == 1);
+        REQUIRE(detail::asn1_time_to_time_t(time.get()) == -1);
+        ERR_clear_error();
+    }
+}
+
 // Public Key Tests
 TEST_CASE_METHOD(CertificateTestFixture, "Certificate Public Key", "[certificate][pubkey]") {
 
