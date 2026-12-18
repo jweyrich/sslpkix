@@ -542,12 +542,15 @@ public:
     }
 
     /**
+     * @return false if the output BIO cannot be created or printing fails.
      * @throws `error::cert::LogicError` if the certificate handle is null.
      */
     bool print(FILE* stream = stdout) const {
         auto bio_out = BioWrapper(BIO_new_fp(stream, BIO_NOCLOSE));
-        const auto ret = print_ex(bio_out.get());
-        return ret;
+        if (!bio_out) {
+            return false;
+        }
+        return print_ex(bio_out.get());
     }
 
     virtual void load(IoSink& sink) {

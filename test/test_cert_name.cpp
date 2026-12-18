@@ -8,6 +8,9 @@
 #include <openssl/x509.h>
 #include <openssl/x509.h>
 #include <openssl/bio.h>
+#include <cstdio>
+#include <memory>
+#include <string>
 #include <unordered_set>
 #include <unordered_map>
 
@@ -397,6 +400,21 @@ TEST_CASE_METHOD(CertificateNameTestFixture, "CertificateName BIO operations", "
 
     SECTION("Print with null BIO fails") {
         REQUIRE_FALSE(name.print_ex(nullptr));
+    }
+
+    SECTION("Print to FILE stream") {
+        std::unique_ptr<FILE, int (*)(FILE*)> stream(std::tmpfile(), &std::fclose);
+        REQUIRE(stream != nullptr);
+
+        REQUIRE(name.print(stream.get()));
+        // The BIO uses BIO_NOCLOSE, so the stream stays open and holds the output.
+        REQUIRE(std::fflush(stream.get()) == 0);
+        std::rewind(stream.get());
+        std::string output;
+        for (int c = std::fgetc(stream.get()); c != EOF; c = std::fgetc(stream.get())) {
+            output.push_back(static_cast<char>(c));
+        }
+        REQUIRE(output.find("Test User") != std::string::npos);
     }
 }
 

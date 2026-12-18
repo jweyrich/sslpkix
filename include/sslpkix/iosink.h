@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sslpkix/bio_wrapper.h"
 #include "sslpkix/exception.h"
 #include <cstring>
 #include <iostream>
@@ -25,14 +26,7 @@ class IoSink {
 public:
     using handle_type = BIO;
 
-    // Custom deleter for BIO handles
-    struct Deleter {
-        void operator()(BIO* bio) const noexcept {
-            if (bio) {
-                BIO_free(bio);
-            }
-        }
-    };
+    using Deleter = BioDeleter;
 
     using handle_ptr = std::unique_ptr<BIO, Deleter>;
 
