@@ -82,7 +82,9 @@ installed library with `find_package(sslpkix)` and `target_link_libraries(app PR
 
 # Documentation
 
-API documentation is generated using Doxygen. To generate the documentation:
+The API documentation for the master branch is published at <https://jweyrich.github.io/sslpkix/>.
+
+It is generated using Doxygen. To generate it locally:
 
 ```bash
 # Install Doxygen (if not already installed)
