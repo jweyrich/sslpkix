@@ -1,4 +1,4 @@
-# Checked in CI with clang-format 18 (see .github/workflows/makefile.yml).
+# Checked with clang-format 18.1.8 by ci/check-quality.sh, locally and in CI.
 BasedOnStyle: LLVM
 IndentWidth: 4
 ContinuationIndentWidth: 4

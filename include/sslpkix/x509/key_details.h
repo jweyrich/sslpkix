@@ -80,8 +80,8 @@ inline bool has_key_component(const EVP_PKEY* key, int selection, std::initializ
     }
     struct Probe {
         std::initializer_list<const char*> names;
-        bool found;
-    } probe{names, false};
+        bool found = false;
+    } probe{names};
     auto callback = [](const OSSL_PARAM params[], void* arg) -> int {
         auto* probe = static_cast<Probe*>(arg);
         for (const char* name : probe->names) {
