@@ -29,8 +29,8 @@ std::optional<key_traits_variant> lookup_key_traits(const char* key_type_name) {
         {"DSA", key_type_traits<DSA>{}},
         {"DH", key_type_traits<DH>{}},
         {"EC", key_type_traits<EC>{}},
-        {"ED25519", key_type_traits<ED>{}},
-        {"ED448", key_type_traits<ED>{}},
+        {"ED25519", key_type_traits<ED25519>{}},
+        {"ED448", key_type_traits<ED448>{}},
         {"X25519", key_type_traits<X25519>{}},
         {"X448", key_type_traits<X448>{}},
     };

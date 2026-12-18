@@ -296,6 +296,8 @@ struct key_type_traits<traits::EC> {
 };
 #endif
 
+// Helpers shared by the Edwards-curve key types. ED has no key_type_traits of its own,
+// because ED25519 and ED448 are different key types: use traits::ED25519 or traits::ED448.
 struct ED {
     // Edwards curves
     enum class KeyGroup {
@@ -327,17 +329,50 @@ struct ED {
     }
 };
 
-// ED key traits specialization
+struct ED25519 {
+    static inline detail::handle_ptr generate_key() {
+        return traits::ED::generate_key(traits::ED::KeyGroup::ED25519);
+    }
+
+    static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
+        return traits::ED::extract_pubkey_params(pkey, params_builder);
+    }
+};
+
+// ED25519 key traits specialization
 template <>
-struct key_type_traits<traits::ED> {
+struct key_type_traits<traits::ED25519> {
     static constexpr KeyType key_type = KeyType::ED25519;
     static constexpr int evp_pkey_type = EVP_PKEY_ED25519;
-    // NOTE: ED keys do not support digest selection
+    // NOTE: ED25519 keys do not support digest selection
     static constexpr bool can_select_digest = false;
-    // NOTE: ED keys are primarily used for digital signatures (except X25519 and X448)
+    // NOTE: ED25519 keys are used for digital signatures
     static constexpr key_capabilities capabilities = key_capabilities::Signature;
-    static constexpr auto generate_func = traits::ED::generate_key;
-    static constexpr auto extract_pubkey_params_func = traits::ED::extract_pubkey_params;
+    static constexpr auto generate_func = traits::ED25519::generate_key;
+    static constexpr auto extract_pubkey_params_func = traits::ED25519::extract_pubkey_params;
+};
+
+struct ED448 {
+    static inline detail::handle_ptr generate_key() {
+        return traits::ED::generate_key(traits::ED::KeyGroup::ED448);
+    }
+
+    static ossl_param_ptr extract_pubkey_params(EVP_PKEY* pkey, OSSL_PARAM_BLD* params_builder) {
+        return traits::ED::extract_pubkey_params(pkey, params_builder);
+    }
+};
+
+// ED448 key traits specialization
+template <>
+struct key_type_traits<traits::ED448> {
+    static constexpr KeyType key_type = KeyType::ED448;
+    static constexpr int evp_pkey_type = EVP_PKEY_ED448;
+    // NOTE: ED448 keys do not support digest selection
+    static constexpr bool can_select_digest = false;
+    // NOTE: ED448 keys are used for digital signatures
+    static constexpr key_capabilities capabilities = key_capabilities::Signature;
+    static constexpr auto generate_func = traits::ED448::generate_key;
+    static constexpr auto extract_pubkey_params_func = traits::ED448::extract_pubkey_params;
 };
 
 struct X25519 {
@@ -406,7 +441,8 @@ using key_traits_variant = std::variant<
     key_type_traits<traits::DSA>,
     key_type_traits<traits::DH>,
     key_type_traits<traits::EC>,
-    key_type_traits<traits::ED>,
+    key_type_traits<traits::ED25519>,
+    key_type_traits<traits::ED448>,
     key_type_traits<traits::X25519>,
     key_type_traits<traits::X448>>;
 
