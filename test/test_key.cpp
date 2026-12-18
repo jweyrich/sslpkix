@@ -8,6 +8,10 @@
 #include <openssl/bio.h>
 #include <openssl/err.h>
 #include <openssl/objects.h>
+#include <openssl/bn.h>
+#include <openssl/core_names.h>
+#include <openssl/param_build.h>
+#include <openssl/rsa.h>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -219,6 +223,81 @@ TEST_CASE("wrap borrows a handle by incrementing its reference count", "[Key][wr
         REQUIRE_THROWS_AS(PrivateKey::wrap(public_only.handle()), error::key::InvalidArgumentError);
         REQUIRE_NOTHROW(PublicKey::wrap(public_only.handle()));
     }
+}
+
+#ifndef OPENSSL_NO_RSA
+TEST_CASE("Presence checks do not validate the key", "[Key][presence]") {
+    // An RSA key with an even modulus and d = 3 is malformed: OpenSSL's public and
+    // private checks reject it. Its components are still there.
+    std::unique_ptr<BIGNUM, decltype(&BN_free)> n(BN_new(), BN_free);
+    std::unique_ptr<BIGNUM, decltype(&BN_free)> e(BN_new(), BN_free);
+    std::unique_ptr<BIGNUM, decltype(&BN_free)> d(BN_new(), BN_free);
+    REQUIRE((n && e && d));
+    REQUIRE(BN_set_bit(n.get(), 511) == 1);
+    REQUIRE(BN_set_bit(n.get(), 1) == 1);
+    REQUIRE(BN_set_word(e.get(), RSA_F4) == 1);
+    REQUIRE(BN_set_word(d.get(), 3) == 1);
+
+    auto make_rsa = [&](int selection) {
+        std::unique_ptr<OSSL_PARAM_BLD, decltype(&OSSL_PARAM_BLD_free)> bld(OSSL_PARAM_BLD_new(), OSSL_PARAM_BLD_free);
+        REQUIRE(bld);
+        REQUIRE(OSSL_PARAM_BLD_push_BN(bld.get(), OSSL_PKEY_PARAM_RSA_N, n.get()) == 1);
+        REQUIRE(OSSL_PARAM_BLD_push_BN(bld.get(), OSSL_PKEY_PARAM_RSA_E, e.get()) == 1);
+        if (selection == EVP_PKEY_KEYPAIR) {
+            REQUIRE(OSSL_PARAM_BLD_push_BN(bld.get(), OSSL_PKEY_PARAM_RSA_D, d.get()) == 1);
+        }
+        std::unique_ptr<OSSL_PARAM, decltype(&OSSL_PARAM_free)> params(OSSL_PARAM_BLD_to_param(bld.get()), OSSL_PARAM_free);
+        std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)> ctx(
+            EVP_PKEY_CTX_new_from_name(nullptr, "RSA", nullptr), EVP_PKEY_CTX_free);
+        REQUIRE((params && ctx));
+        REQUIRE(EVP_PKEY_fromdata_init(ctx.get()) == 1);
+        EVP_PKEY* raw = nullptr;
+        REQUIRE(EVP_PKEY_fromdata(ctx.get(), &raw, selection, params.get()) == 1);
+        return detail::handle_ptr(raw);
+    };
+
+    ERR_clear_error();
+
+    SECTION("A malformed key pair has both parts") {
+        auto key = make_rsa(EVP_PKEY_KEYPAIR);
+        REQUIRE(detail::has_public_key(key.get()));
+        REQUIRE(detail::has_private_key(key.get()));
+        REQUIRE_NOTHROW(PrivateKey::wrap(key.get()));
+    }
+
+    SECTION("A malformed public key has only the public part") {
+        auto key = make_rsa(EVP_PKEY_PUBLIC_KEY);
+        REQUIRE(detail::has_public_key(key.get()));
+        REQUIRE_FALSE(detail::has_private_key(key.get()));
+        REQUIRE_NOTHROW(PublicKey::wrap(key.get()));
+    }
+
+    REQUIRE(ERR_peek_error() == 0);
+}
+#endif
+
+TEST_CASE("Presence checks leave no OpenSSL error queued", "[Key][presence]") {
+    ERR_clear_error();
+
+    SECTION("A key with no private part") {
+        auto key = PrivateKey::generate_ec().public_key();
+        REQUIRE(detail::has_public_key(key.handle()));
+        REQUIRE_FALSE(detail::has_private_key(key.handle()));
+    }
+
+    SECTION("An EVP_PKEY with no key material") {
+        detail::handle_ptr empty(EVP_PKEY_new());
+        REQUIRE(empty);
+        REQUIRE_FALSE(detail::has_public_key(empty.get()));
+        REQUIRE_FALSE(detail::has_private_key(empty.get()));
+    }
+
+    SECTION("A null key") {
+        REQUIRE_FALSE(detail::has_public_key(nullptr));
+        REQUIRE_FALSE(detail::has_private_key(nullptr));
+    }
+
+    REQUIRE(ERR_peek_error() == 0);
 }
 
 TEST_CASE("PrivateKey::public_key holds only the public part", "[PrivateKey][public_key]") {

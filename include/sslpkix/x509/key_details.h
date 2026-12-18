@@ -1,8 +1,12 @@
 #pragma once
 
 #include "sslpkix/exception.h"
+#include <initializer_list>
 #include <memory> // For std::unique_ptr
+#include <openssl/core_names.h> // For OSSL_PKEY_PARAM_*
+#include <openssl/err.h> // For ERR_set_mark, ERR_pop_to_mark
 #include <openssl/evp.h> // For EVP_PKEY
+#include <openssl/params.h> // For OSSL_PARAM_locate_const
 
 namespace sslpkix {
 
@@ -62,23 +66,60 @@ inline int get_algorithm_type(EVP_PKEY* pkey) {
 }
 
 /**
- * @brief Returns true if the key has a public key.
+ * @brief Returns true if exporting `selection` from `key` yields one of `names`.
+ *
+ * It only looks for the components. It does not validate them, so a malformed key still
+ * has the parts it carries. The export runs the provider's export function, or the legacy
+ * method's for a legacy key, and copies nothing out of the callback. Any error the export
+ * raises is popped from the OpenSSL error queue.
  */
-inline bool has_public_key(const EVP_PKEY* key) noexcept {
-    auto ctx = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>(
-        EVP_PKEY_CTX_new_from_pkey(NULL, const_cast<EVP_PKEY*>(key), NULL),
-        EVP_PKEY_CTX_free);
-    return ctx && EVP_PKEY_public_check_quick(ctx.get()) == 1;
+inline bool has_key_component(const EVP_PKEY* key, int selection, std::initializer_list<const char*> names) noexcept {
+    // An EVP_PKEY with no key material has neither a provider nor a legacy key to export.
+    if (!key || EVP_PKEY_get_id(key) == EVP_PKEY_NONE) {
+        return false;
+    }
+    struct Probe {
+        std::initializer_list<const char*> names;
+        bool found;
+    } probe{names, false};
+    auto callback = [](const OSSL_PARAM params[], void* arg) -> int {
+        auto* probe = static_cast<Probe*>(arg);
+        for (const char* name : probe->names) {
+            if (OSSL_PARAM_locate_const(params, name) != nullptr) {
+                probe->found = true;
+                break;
+            }
+        }
+        return 1;
+    };
+    ERR_set_mark();
+    // EVP_PKEY_export does not change the key. It takes a non-const pointer only for the
+    // legacy path.
+    const int exported = EVP_PKEY_export(const_cast<EVP_PKEY*>(key), selection, callback, &probe);
+    ERR_pop_to_mark();
+    return exported == 1 && probe.found;
 }
 
 /**
- * @brief Returns true if the informed key has a private key.
+ * @brief Returns true if the key has a public part.
+ *
+ * It looks for the RSA modulus (`n`) or the public key (`pub`) of the other key types. It
+ * does not validate the key.
+ */
+inline bool has_public_key(const EVP_PKEY* key) noexcept {
+    return has_key_component(key, EVP_PKEY_PUBLIC_KEY, {OSSL_PKEY_PARAM_RSA_N, OSSL_PKEY_PARAM_PUB_KEY});
+}
+
+/**
+ * @brief Returns true if the key has a private part.
+ *
+ * It looks for the RSA private exponent (`d`) or the private key (`priv`) of the other key
+ * types. It does not validate the key.
  */
 inline bool has_private_key(const EVP_PKEY* key) noexcept {
-    auto ctx = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>(
-        EVP_PKEY_CTX_new_from_pkey(NULL, const_cast<EVP_PKEY*>(key), NULL),
-        EVP_PKEY_CTX_free);
-    return ctx && EVP_PKEY_private_check(ctx.get()) == 1;
+    // EVP_PKEY_PRIVATE_KEY alone makes the EC export fail. The key pair includes the
+    // private part when the key has one.
+    return has_key_component(key, EVP_PKEY_KEYPAIR, {OSSL_PKEY_PARAM_RSA_D, OSSL_PKEY_PARAM_PRIV_KEY});
 }
 
 } // namespace detail
