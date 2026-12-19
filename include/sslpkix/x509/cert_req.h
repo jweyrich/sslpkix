@@ -319,7 +319,7 @@ public:
         }
 
         ERR_clear_error();
-        auto* new_handle = PEM_read_bio_X509_REQ(sink.handle(), nullptr, nullptr, nullptr);
+        auto* new_handle = PEM_read_bio_X509_REQ(sink.handle(), nullptr, detail::pem_password_no_prompt, nullptr);
         if (!new_handle) {
             throw error::cert_req::RuntimeError("Failed to load certificate request from " + sink.source());
         }

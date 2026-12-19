@@ -12,6 +12,7 @@
 #include <openssl/core_names.h>
 #include <openssl/param_build.h>
 #include <openssl/rsa.h>
+#include <openssl/ui.h>
 #include <filesystem>
 #include <fstream>
 #include <functional>
@@ -33,6 +34,45 @@ std::string create_test_private_key_pem() {
     MemorySink sink;
     REQUIRE_NOTHROW(sink.open_rw());
     REQUIRE_NOTHROW(private_key.save_private(sink));
+    return sink.read_all();
+}
+
+// Replaces OpenSSL's default UI method, for the lifetime of the object, with one that
+// counts passphrase prompts and refuses them. OpenSSL's default PEM callback asks for a
+// passphrase through this method, so a count of zero shows that nothing prompted.
+class PromptRecorder {
+public:
+    PromptRecorder()
+        : method_(UI_create_method("sslpkix test prompt recorder"), UI_destroy_method)
+        , previous_(UI_get_default_method()) {
+        REQUIRE(method_);
+        REQUIRE(UI_method_set_reader(method_.get(), &PromptRecorder::read) == 0);
+        prompts_ = 0;
+        UI_set_default_method(method_.get());
+    }
+    ~PromptRecorder() { UI_set_default_method(previous_); }
+    PromptRecorder(const PromptRecorder&) = delete;
+    PromptRecorder& operator=(const PromptRecorder&) = delete;
+
+    int prompts() const { return prompts_; }
+
+private:
+    static int read(UI*, UI_STRING*) {
+        ++prompts_;
+        return -1;
+    }
+
+    static inline int prompts_ = 0;
+    std::unique_ptr<UI_METHOD, decltype(&UI_destroy_method)> method_;
+    const UI_METHOD* previous_;
+};
+
+// Returns the PEM encoding of `key`, encrypted with AES-256-CBC under `password`.
+std::string encrypt_private_key_pem(const PrivateKey& key, const char* password) {
+    MemorySink sink;
+    REQUIRE_NOTHROW(sink.open_rw());
+    REQUIRE(PEM_write_bio_PrivateKey(sink.handle(), key.handle(), EVP_aes_256_cbc(),
+                                     nullptr, 0, nullptr, const_cast<char*>(password)) == 1);
     return sink.read_all();
 }
 
@@ -511,16 +551,28 @@ TEST_CASE("PrivateKey from_memory", "[PrivateKey][from_memory]") {
 
     SECTION("Loads an encrypted PEM with its password") {
         auto original = PrivateKey::generate_rsa(512);
+        const std::string encrypted_pem = encrypt_private_key_pem(original, "secret");
 
-        char password[] = "secret";
-        MemorySink sink;
-        REQUIRE_NOTHROW(sink.open_rw());
-        REQUIRE(PEM_write_bio_PrivateKey(sink.handle(), original.handle(), EVP_aes_256_cbc(),
-                                         nullptr, 0, nullptr, password) == 1);
-        const std::string encrypted_pem = sink.read_all();
-
-        auto key = PrivateKey::from_memory(encrypted_pem, password);
+        PromptRecorder recorder;
+        auto key = PrivateKey::from_memory(encrypted_pem, "secret");
         REQUIRE(key == original);
+        REQUIRE(recorder.prompts() == 0);
+    }
+
+    SECTION("Throws on an encrypted PEM without a password, and does not prompt") {
+        const std::string encrypted_pem = encrypt_private_key_pem(PrivateKey::generate_rsa(512), "secret");
+
+        PromptRecorder recorder;
+        REQUIRE_THROWS_AS(PrivateKey::from_memory(encrypted_pem), error::key::RuntimeError);
+        REQUIRE(recorder.prompts() == 0);
+    }
+
+    SECTION("Throws on an encrypted PEM with the wrong password") {
+        const std::string encrypted_pem = encrypt_private_key_pem(PrivateKey::generate_rsa(512), "secret");
+
+        PromptRecorder recorder;
+        REQUIRE_THROWS_AS(PrivateKey::from_memory(encrypted_pem, "wrong"), error::key::RuntimeError);
+        REQUIRE(recorder.prompts() == 0);
     }
 
     SECTION("Throws on a public key PEM") {
@@ -562,6 +614,22 @@ TEST_CASE("PrivateKey from_file", "[PrivateKey][from_file]") {
         REQUIRE_NOTHROW(sink.open_rw());
         REQUIRE_NOTHROW(key->save_private(sink));
         REQUIRE(sink.read_all() == pem);
+    }
+
+    SECTION("Throws on an encrypted PEM file without a password, and does not prompt") {
+        const std::string encrypted_pem = encrypt_private_key_pem(PrivateKey::generate_rsa(512), "secret");
+        const fs::path path = fs::temp_directory_path() /
+                              ("sslpkix_test_key_" + std::to_string(std::random_device{}()) + ".pem");
+        {
+            std::ofstream out(path, std::ios::binary);
+            REQUIRE(out.good());
+            out << encrypted_pem;
+        }
+
+        PromptRecorder recorder;
+        CHECK_THROWS_AS(PrivateKey::from_file(path.string()), error::key::RuntimeError);
+        fs::remove(path);
+        REQUIRE(recorder.prompts() == 0);
     }
 
     SECTION("Throws on a missing file") {

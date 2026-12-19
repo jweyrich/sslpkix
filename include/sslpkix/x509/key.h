@@ -5,7 +5,9 @@
 #include "sslpkix/exception.h"
 #include "sslpkix/x509/key_capabilities.h"
 #include "sslpkix/x509/key_traits.h"
+#include <algorithm> // For std::min
 #include <cstdio> // For FILE
+#include <cstring> // For std::memcpy and std::strlen
 #include <limits> // For std::numeric_limits
 #include <memory> // For std::unique_ptr
 #include <string>
@@ -17,6 +19,29 @@
 #include <openssl/x509.h> // For d2i_PUBKEY_ex, i2d_X509_PUBKEY
 
 namespace sslpkix {
+
+namespace detail {
+
+/**
+ * @brief A `pem_password_cb` that never asks for a passphrase.
+ *
+ * `userdata` is the NUL-terminated passphrase, or nullptr for none. Every PEM read passes
+ * this callback, because a null callback makes OpenSSL fall back to its default one, which
+ * asks for the passphrase on the controlling terminal and blocks until it gets an answer.
+ * With no passphrase this returns -1, so reading an encrypted PEM fails instead. A
+ * passphrase longer than `size` is truncated, as OpenSSL's default callback does.
+ */
+inline int pem_password_no_prompt(char* buf, int size, int /*rwflag*/, void* userdata) {
+    if (!userdata || !buf || size <= 0) {
+        return -1;
+    }
+    const char* password = static_cast<const char*>(userdata);
+    const size_t length = std::min(std::strlen(password), static_cast<size_t>(size));
+    std::memcpy(buf, password, length);
+    return static_cast<int>(length);
+}
+
+} // namespace detail
 
 /**
  * @brief A public key: a value type that holds a reference to an OpenSSL `EVP_PKEY`.
@@ -85,7 +110,8 @@ public:
      */
     static PublicKey from_pem(IoSink& sink) {
         ERR_clear_error();
-        EVP_PKEY* key = PEM_read_bio_PUBKEY_ex(sink.handle(), nullptr, nullptr, nullptr, nullptr, nullptr);
+        EVP_PKEY* key = PEM_read_bio_PUBKEY_ex(sink.handle(), nullptr, detail::pem_password_no_prompt,
+                                               nullptr, nullptr, nullptr);
         if (!key) {
             throw error::key::RuntimeError("Failed to load public key from " + sink.source());
         }
@@ -352,14 +378,15 @@ public:
     /**
      * @brief Reads a PEM-encoded private key from the sink.
      *
-     * @param password Passphrase for an encrypted key, or nullptr.
+     * @param password Passphrase for an encrypted key, or nullptr. Nothing ever asks for a
+     * passphrase: without one, an encrypted key fails to load.
      *
      * @throws `error::key::RuntimeError` if the sink does not contain a valid private key,
      * or the password is wrong.
      */
     static PrivateKey from_pem(IoSink& sink, const char* password = nullptr) {
         ERR_clear_error();
-        EVP_PKEY* key = PEM_read_bio_PrivateKey(sink.handle(), nullptr, nullptr,
+        EVP_PKEY* key = PEM_read_bio_PrivateKey(sink.handle(), nullptr, detail::pem_password_no_prompt,
                                                 const_cast<void*>(static_cast<const void*>(password)));
         if (!key) {
             throw error::key::RuntimeError("Failed to load private key from " + sink.source());
@@ -370,7 +397,8 @@ public:
     /**
      * @brief Reads a PEM-encoded private key from a file.
      *
-     * @param password Passphrase for an encrypted key, or nullptr.
+     * @param password Passphrase for an encrypted key, or nullptr. Nothing ever asks for a
+     * passphrase: without one, an encrypted key fails to load.
      *
      * @throws `error::iosink::RuntimeError` if the file cannot be opened.
      * @throws `error::key::RuntimeError` if the file does not contain a valid private key,
@@ -385,7 +413,8 @@ public:
     /**
      * @brief Reads a PEM-encoded private key from memory.
      *
-     * @param password Passphrase for an encrypted key, or nullptr.
+     * @param password Passphrase for an encrypted key, or nullptr. Nothing ever asks for a
+     * passphrase: without one, an encrypted key fails to load.
      *
      * @throws `error::iosink::InvalidArgumentError` if `pem_data` is empty or too large.
      * @throws `error::key::RuntimeError` if `pem_data` is not a valid private key,

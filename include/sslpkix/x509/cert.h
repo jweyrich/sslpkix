@@ -560,7 +560,7 @@ public:
         }
 
         ERR_clear_error();
-        auto* cert = PEM_read_bio_X509(sink.handle(), nullptr, nullptr, nullptr);
+        auto* cert = PEM_read_bio_X509(sink.handle(), nullptr, detail::pem_password_no_prompt, nullptr);
         if (!cert) {
             throw error::cert::RuntimeError("Failed to load certificate from: " + sink.source());
         }
