@@ -92,6 +92,9 @@ Typedefs</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ab7d234ae43e80364d3c981dc035930e2"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#ab7d234ae43e80364d3c981dc035930e2">asn1_time_to_time_t</a> (const ASN1_TIME *time)</td></tr>
 <tr class="separator:ab7d234ae43e80364d3c981dc035930e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a1261cffdd00ee21de9ffe9cbfd0d7656">pem_password_no_prompt</a> (char *buf, int size, int, void *userdata)</td></tr>
+<tr class="memdesc:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="mdescLeft">&#160;</td><td class="mdescRight">A <code>pem_password_cb</code> that never asks for a passphrase.  <a href="namespacesslpkix_1_1detail.html#a1261cffdd00ee21de9ffe9cbfd0d7656">More...</a><br /></td></tr>
+<tr class="separator:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a9fdf78de2b088b6717a1e681b1ea74a8"><td class="memItemLeft" align="right" valign="top"><a class="el" href="classsslpkix_1_1PublicKey.html">PublicKey</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a9fdf78de2b088b6717a1e681b1ea74a8">decode_spki</a> (const X509_PUBKEY *spki)</td></tr>
 <tr class="memdesc:a9fdf78de2b088b6717a1e681b1ea74a8"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a new key decoded from the SubjectPublicKeyInfo of a certificate or request.  <a href="namespacesslpkix_1_1detail.html#a9fdf78de2b088b6717a1e681b1ea74a8">More...</a><br /></td></tr>
 <tr class="separator:a9fdf78de2b088b6717a1e681b1ea74a8"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -201,9 +204,9 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00516">516</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00545">545</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="exception_8h_source.html#l00112">sslpkix::exception::BaseException&lt; BaseType &gt;::errors()</a>, and <a class="el" href="key_8h_source.html#l00125">sslpkix::PublicKey::from_der()</a>.</p>
+<p class="reference">References <a class="el" href="exception_8h_source.html#l00112">sslpkix::exception::BaseException&lt; BaseType &gt;::errors()</a>, and <a class="el" href="key_8h_source.html#l00151">sslpkix::PublicKey::from_der()</a>.</p>
 
 <p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00386">sslpkix::Certificate::pubkey()</a>, and <a class="el" href="cert__req_8h_source.html#l00193">sslpkix::CertificateRequest::pubkey()</a>.</p>
 
@@ -302,7 +305,7 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00063">63</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00175">sslpkix::PublicKey::algorithm()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00201">sslpkix::PublicKey::algorithm()</a>.</p>
 
 </div>
 </div>
@@ -386,7 +389,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00342">sslpkix::PrivateKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00368">sslpkix::PrivateKey::wrap()</a>.</p>
 
 </div>
 </div>
@@ -421,14 +424,69 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00071">sslpkix::PublicKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00096">sslpkix::PublicKey::wrap()</a>.</p>
+
+</div>
+</div>
+<a id="a1261cffdd00ee21de9ffe9cbfd0d7656"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a1261cffdd00ee21de9ffe9cbfd0d7656">&#9670;&nbsp;</a></span>pem_password_no_prompt()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">int sslpkix::detail::pem_password_no_prompt </td>
+          <td>(</td>
+          <td class="paramtype">char *&#160;</td>
+          <td class="paramname"><em>buf</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname"><em>size</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">int&#160;</td>
+          <td class="paramname">, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">void *&#160;</td>
+          <td class="paramname"><em>userdata</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>A <code>pem_password_cb</code> that never asks for a passphrase. </p>
+<p><code>userdata</code> is the NUL-terminated passphrase, or nullptr for none. Every PEM read passes this callback, because a null callback makes OpenSSL fall back to its default one, which asks for the passphrase on the controlling terminal and blocks until it gets an answer. With no passphrase this returns -1, so reading an encrypted PEM fails instead. A passphrase longer than <code>size</code> is truncated, as OpenSSL's default callback does. </p>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00034">34</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00111">sslpkix::PublicKey::from_pem()</a>, <a class="el" href="key_8h_source.html#l00387">sslpkix::PrivateKey::from_pem()</a>, <a class="el" href="cert_8h_source.html#l00557">sslpkix::Certificate::load()</a>, and <a class="el" href="cert__req_8h_source.html#l00316">sslpkix::CertificateRequest::load()</a>.</p>
 
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Fri Dec 18 2026 19:53:49 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Dec 19 2026 02:58:03 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
