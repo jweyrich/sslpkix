@@ -43,8 +43,7 @@ std::string create_test_private_key_pem() {
 class PromptRecorder {
 public:
     PromptRecorder()
-        : method_(UI_create_method("sslpkix test prompt recorder"), UI_destroy_method)
-        , previous_(UI_get_default_method()) {
+        : method_(UI_create_method("sslpkix test prompt recorder"), UI_destroy_method), previous_(UI_get_default_method()) {
         REQUIRE(method_);
         REQUIRE(UI_method_set_reader(method_.get(), &PromptRecorder::read) == 0);
         prompts_ = 0;
