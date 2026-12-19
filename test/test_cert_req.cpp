@@ -14,6 +14,7 @@
 #include <algorithm> // For std::equal
 #include <memory> // For std::unique_ptr
 #include <optional>
+#include <vector>
 
 using namespace sslpkix;
 
@@ -495,6 +496,76 @@ TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest IO Operation
         // Verify the loaded request
         REQUIRE(loaded_req);
         REQUIRE(loaded_req.version() == req.version());
+    }
+}
+
+TEST_CASE_METHOD(CertificateRequestTestFixture, "CertificateRequest converts to and from PEM strings and DER", "[certificate_request][io][der]") {
+    CertificateRequest req;
+    auto private_key = create_keypair();
+    REQUIRE_NOTHROW(req.set_version(CertificateRequest::Version::v1));
+    REQUIRE_NOTHROW(req.set_pubkey(private_key.public_key()));
+    REQUIRE_NOTHROW(req.set_subject(create_certificate_name()));
+    REQUIRE_NOTHROW(req.sign(private_key));
+
+    // The request encoded by OpenSSL directly, to compare against the library.
+    const int length = i2d_X509_REQ(req.handle(), nullptr);
+    REQUIRE(length > 0);
+    std::vector<unsigned char> expected_der(static_cast<size_t>(length));
+    unsigned char* p = expected_der.data();
+    REQUIRE(i2d_X509_REQ(req.handle(), &p) == length);
+
+    SECTION("to_pem returns what save writes") {
+        MemorySink sink;
+        sink.open_rw();
+        REQUIRE_NOTHROW(req.save(sink));
+        REQUIRE(req.to_pem() == sink.read_all());
+    }
+
+    SECTION("from_memory reads a PEM string") {
+        CertificateRequest loaded = CertificateRequest::from_memory(req.to_pem());
+        REQUIRE(loaded.to_der() == expected_der);
+        REQUIRE(loaded.verify_signature(private_key));
+    }
+
+    SECTION("to_der returns the DER encoding") {
+        REQUIRE(req.to_der() == expected_der);
+    }
+
+    SECTION("from_der reads the DER encoding") {
+        CertificateRequest from_vector = CertificateRequest::from_der(expected_der);
+        REQUIRE(from_vector.to_der() == expected_der);
+        REQUIRE(from_vector.verify_signature(private_key));
+
+        CertificateRequest from_pointer = CertificateRequest::from_der(expected_der.data(), static_cast<long>(expected_der.size()));
+        REQUIRE(from_pointer.to_der() == expected_der);
+    }
+
+    SECTION("from_der rejects bytes after the request") {
+        std::vector<unsigned char> der = expected_der;
+        der.push_back(0x00);
+        REQUIRE_THROWS_AS(CertificateRequest::from_der(der), error::cert_req::RuntimeError);
+    }
+
+    SECTION("from_der and from_memory reject empty and invalid input") {
+        REQUIRE_THROWS_AS(CertificateRequest::from_der(std::vector<unsigned char>()), error::cert_req::InvalidArgumentError);
+        REQUIRE_THROWS_AS(CertificateRequest::from_der(nullptr, 10), error::cert_req::InvalidArgumentError);
+        const unsigned char garbage[] = {0x30, 0x03, 0x02, 0x01, 0x00};
+        REQUIRE_THROWS_AS(CertificateRequest::from_der(garbage, sizeof(garbage)), error::cert_req::RuntimeError);
+
+        REQUIRE_THROWS_AS(CertificateRequest::from_memory(""), error::iosink::InvalidArgumentError);
+        REQUIRE_THROWS_AS(CertificateRequest::from_memory("not a request"), error::cert_req::RuntimeError);
+    }
+
+    SECTION("An unsigned request cannot be encoded") {
+        CertificateRequest unsigned_req;
+        REQUIRE_THROWS_AS(unsigned_req.to_pem(), error::cert_req::RuntimeError);
+        REQUIRE_THROWS_AS(unsigned_req.to_der(), error::cert_req::RuntimeError);
+    }
+
+    SECTION("A request with a null handle throws") {
+        CertificateRequest null_req(nullptr);
+        REQUIRE_THROWS_AS(null_req.to_pem(), error::cert_req::LogicError);
+        REQUIRE_THROWS_AS(null_req.to_der(), error::cert_req::LogicError);
     }
 }
 

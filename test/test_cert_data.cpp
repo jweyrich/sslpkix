@@ -150,3 +150,60 @@ TEST_CASE("A certificate chain from test/data", "[certificate][data]") {
         REQUIRE(verifier.verify(copy));
     }
 }
+
+TEST_CASE("Certificates convert to and from PEM strings and DER", "[certificate][data][der]") {
+    const std::string pem = read_file(data_path("leaf.pem"));
+    Certificate leaf = load_cert("leaf.pem");
+
+    SECTION("to_pem returns the PEM that was loaded") {
+        REQUIRE(leaf.to_pem() == pem);
+    }
+
+    SECTION("from_memory reads a PEM string") {
+        Certificate cert = Certificate::from_memory(pem);
+        REQUIRE(cert == leaf);
+        REQUIRE(to_der(cert) == to_der(leaf));
+    }
+
+    SECTION("to_der returns the DER encoding") {
+        REQUIRE(leaf.to_der() == to_der(leaf));
+    }
+
+    SECTION("from_der reads the DER encoding") {
+        const std::vector<unsigned char> der = to_der(leaf);
+        Certificate from_vector = Certificate::from_der(der);
+        REQUIRE(from_vector == leaf);
+        REQUIRE(from_vector.to_der() == der);
+
+        Certificate from_pointer = Certificate::from_der(der.data(), static_cast<long>(der.size()));
+        REQUIRE(from_pointer == leaf);
+    }
+
+    SECTION("from_der rejects bytes after the certificate") {
+        std::vector<unsigned char> der = to_der(leaf);
+        der.push_back(0x00);
+        REQUIRE_THROWS_AS(Certificate::from_der(der), error::cert::RuntimeError);
+    }
+
+    SECTION("from_der and from_memory reject empty and invalid input") {
+        REQUIRE_THROWS_AS(Certificate::from_der(std::vector<unsigned char>()), error::cert::InvalidArgumentError);
+        REQUIRE_THROWS_AS(Certificate::from_der(nullptr, 10), error::cert::InvalidArgumentError);
+        const unsigned char garbage[] = {0x30, 0x03, 0x02, 0x01, 0x00};
+        REQUIRE_THROWS_AS(Certificate::from_der(garbage, sizeof(garbage)), error::cert::RuntimeError);
+
+        REQUIRE_THROWS_AS(Certificate::from_memory(""), error::iosink::InvalidArgumentError);
+        REQUIRE_THROWS_AS(Certificate::from_memory("not a certificate"), error::cert::RuntimeError);
+    }
+
+    SECTION("An unsigned certificate cannot be encoded") {
+        Certificate unsigned_cert;
+        REQUIRE_THROWS_AS(unsigned_cert.to_pem(), error::cert::RuntimeError);
+        REQUIRE_THROWS_AS(unsigned_cert.to_der(), error::cert::RuntimeError);
+    }
+
+    SECTION("A moved-from certificate throws") {
+        Certificate other(std::move(leaf));
+        REQUIRE_THROWS_AS(leaf.to_pem(), error::cert::LogicError);
+        REQUIRE_THROWS_AS(leaf.to_der(), error::cert::LogicError);
+    }
+}

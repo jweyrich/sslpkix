@@ -75,6 +75,27 @@ std::string encrypt_private_key_pem(const PrivateKey& key, const char* password)
     return sink.read_all();
 }
 
+// Returns the DER encoding of `key` as an EncryptedPrivateKeyInfo (PKCS#8), encrypted with
+// AES-256-CBC under `password`.
+std::vector<unsigned char> encrypt_private_key_der(const PrivateKey& key, const char* password) {
+    MemorySink sink;
+    REQUIRE_NOTHROW(sink.open_rw());
+    REQUIRE(i2d_PKCS8PrivateKey_bio(sink.handle(), key.handle(), EVP_aes_256_cbc(), nullptr, 0,
+                                    nullptr, const_cast<char*>(password)) == 1);
+    const std::string der = sink.read_all();
+    return std::vector<unsigned char>(der.begin(), der.end());
+}
+
+// Returns `key` encoded by `i2d`, through OpenSSL directly, to compare against the library.
+std::vector<unsigned char> i2d_bytes(int (*i2d)(const EVP_PKEY*, unsigned char**), const PublicKey& key) {
+    const int length = i2d(key.handle(), nullptr);
+    REQUIRE(length > 0);
+    std::vector<unsigned char> der(static_cast<size_t>(length));
+    unsigned char* p = der.data();
+    REQUIRE(i2d(key.handle(), &p) == length);
+    return der;
+}
+
 std::string print_to_string(const std::function<int(BIO*)>& print) {
     MemorySink sink;
     REQUIRE_NOTHROW(sink.open_rw());
@@ -477,6 +498,170 @@ TEST_CASE("PublicKey::from_der", "[PublicKey][load]") {
     REQUIRE_THROWS_AS(PublicKey::from_der(der, 0), error::key::InvalidArgumentError);
     const unsigned char garbage[] = {0x30, 0x03, 0x02, 0x01, 0x00};
     REQUIRE_THROWS_AS(PublicKey::from_der(garbage, sizeof(garbage)), error::key::RuntimeError);
+}
+
+TEST_CASE("Keys convert to PEM strings", "[Key][string]") {
+    auto key = PrivateKey::generate_ec();
+
+    SECTION("to_pem returns what save writes: the public part only") {
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_NOTHROW(key.save(sink));
+
+        const std::string pem = key.to_pem();
+        REQUIRE(pem == sink.read_all());
+        REQUIRE_THAT(pem, Catch::Matchers::StartsWith("-----BEGIN PUBLIC KEY-----"));
+        REQUIRE(PublicKey::from_memory(pem) == key);
+    }
+
+    SECTION("to_pem_private returns what save_private writes") {
+        MemorySink sink;
+        REQUIRE_NOTHROW(sink.open_rw());
+        REQUIRE_NOTHROW(key.save_private(sink));
+
+        const std::string pem = key.to_pem_private();
+        REQUIRE(pem == sink.read_all());
+        REQUIRE_THAT(pem, Catch::Matchers::StartsWith("-----BEGIN PRIVATE KEY-----"));
+        auto decoded = PrivateKey::from_memory(pem);
+        REQUIRE(decoded == key);
+        REQUIRE(EVP_PKEY_eq(decoded.handle(), key.handle()) == 1);
+    }
+
+    SECTION("A moved-from key throws") {
+        PrivateKey other(std::move(key));
+        REQUIRE_THROWS_AS(key.to_pem(), error::key::LogicError);
+        REQUIRE_THROWS_AS(key.to_pem_private(), error::key::LogicError);
+    }
+}
+
+TEST_CASE("PublicKey DER encoding", "[PublicKey][der]") {
+    auto key = PrivateKey::generate_ec();
+
+    SECTION("to_der returns the SubjectPublicKeyInfo, also for a PrivateKey") {
+        const std::vector<unsigned char> der = key.to_der();
+        REQUIRE(der == i2d_bytes(i2d_PUBKEY, key));
+
+        auto decoded = PublicKey::from_der(der);
+        REQUIRE(decoded == key);
+        REQUIRE_FALSE(detail::has_private_key(decoded.handle()));
+    }
+
+    SECTION("from_der rejects an empty vector") {
+        REQUIRE_THROWS_AS(PublicKey::from_der(std::vector<unsigned char>()), error::key::InvalidArgumentError);
+    }
+
+    SECTION("from_der rejects bytes after the key") {
+        std::vector<unsigned char> der = key.to_der();
+        der.push_back(0x00);
+        REQUIRE_THROWS_AS(PublicKey::from_der(der), error::key::RuntimeError);
+        REQUIRE_THROWS_AS(PublicKey::from_der(der.data(), static_cast<long>(der.size())), error::key::RuntimeError);
+    }
+
+    SECTION("A moved-from key throws") {
+        PrivateKey other(std::move(key));
+        REQUIRE_THROWS_AS(key.to_der(), error::key::LogicError);
+    }
+}
+
+TEST_CASE("PrivateKey DER encoding", "[PrivateKey][der]") {
+    SECTION("to_der_private round-trips every key type through from_der") {
+        std::vector<PrivateKey> keys;
+        keys.push_back(PrivateKey::generate_rsa(512));
+        keys.push_back(PrivateKey::generate_ec());
+        keys.push_back(PrivateKey::generate_ed());
+        keys.push_back(PrivateKey::generate_ed(traits::ED::KeyGroup::ED448));
+        keys.push_back(PrivateKey::generate_x25519());
+        keys.push_back(PrivateKey::generate_x448());
+
+        for (const auto& key : keys) {
+            CAPTURE(key.type_name());
+            const std::vector<unsigned char> der = key.to_der_private();
+            auto decoded = PrivateKey::from_der(der);
+            REQUIRE(decoded.algorithm() == key.algorithm());
+            REQUIRE(detail::has_private_key(decoded.handle()));
+            REQUIRE(EVP_PKEY_eq(decoded.handle(), key.handle()) == 1);
+            REQUIRE(decoded.to_der_private() == der);
+        }
+    }
+
+    SECTION("to_der_private writes an unencrypted PKCS#8 PrivateKeyInfo") {
+        auto key = PrivateKey::generate_rsa(512);
+        const std::vector<unsigned char> der = key.to_der_private();
+
+        const unsigned char* p = der.data();
+        PKCS8_PRIV_KEY_INFO* info = d2i_PKCS8_PRIV_KEY_INFO(nullptr, &p, static_cast<long>(der.size()));
+        REQUIRE(info != nullptr);
+        PKCS8_PRIV_KEY_INFO_free(info);
+        REQUIRE(p == der.data() + der.size());
+    }
+
+    SECTION("to_der_private and to_pem_private encode the same key") {
+        auto key = PrivateKey::generate_ec();
+        const std::vector<unsigned char> der = key.to_der_private();
+        auto from_pem = PrivateKey::from_memory(key.to_pem_private());
+        REQUIRE(from_pem.to_der_private() == der);
+    }
+
+    SECTION("from_der reads a traditional (algorithm-specific) private key") {
+        auto key = PrivateKey::generate_rsa(512);
+        const std::vector<unsigned char> der = i2d_bytes(i2d_PrivateKey, key); // RSAPrivateKey (PKCS#1)
+        REQUIRE(der != key.to_der_private());
+
+        auto decoded = PrivateKey::from_der(der);
+        REQUIRE(EVP_PKEY_eq(decoded.handle(), key.handle()) == 1);
+        REQUIRE(detail::has_private_key(decoded.handle()));
+    }
+
+    SECTION("from_der reads an encrypted PKCS#8 key with its password, and does not prompt") {
+        auto key = PrivateKey::generate_ec();
+        const std::vector<unsigned char> der = encrypt_private_key_der(key, "secret");
+
+        PromptRecorder recorder;
+        auto decoded = PrivateKey::from_der(der, "secret");
+        REQUIRE(EVP_PKEY_eq(decoded.handle(), key.handle()) == 1);
+        REQUIRE(recorder.prompts() == 0);
+    }
+
+    SECTION("from_der throws on an encrypted key without a password, and does not prompt") {
+        const std::vector<unsigned char> der = encrypt_private_key_der(PrivateKey::generate_ec(), "secret");
+
+        PromptRecorder recorder;
+        REQUIRE_THROWS_AS(PrivateKey::from_der(der), error::key::RuntimeError);
+        REQUIRE(recorder.prompts() == 0);
+    }
+
+    SECTION("from_der throws on an encrypted key with the wrong password") {
+        const std::vector<unsigned char> der = encrypt_private_key_der(PrivateKey::generate_ec(), "secret");
+
+        PromptRecorder recorder;
+        REQUIRE_THROWS_AS(PrivateKey::from_der(der, "wrong"), error::key::RuntimeError);
+        REQUIRE(recorder.prompts() == 0);
+    }
+
+    SECTION("from_der throws on a public key") {
+        const std::vector<unsigned char> der = PrivateKey::generate_ec().to_der();
+        REQUIRE_THROWS_AS(PrivateKey::from_der(der), error::key::RuntimeError);
+    }
+
+    SECTION("from_der rejects bytes after the key") {
+        std::vector<unsigned char> der = PrivateKey::generate_ec().to_der_private();
+        der.push_back(0x00);
+        REQUIRE_THROWS_AS(PrivateKey::from_der(der), error::key::RuntimeError);
+    }
+
+    SECTION("from_der rejects empty and invalid input") {
+        REQUIRE_THROWS_AS(PrivateKey::from_der(std::vector<unsigned char>()), error::key::InvalidArgumentError);
+        REQUIRE_THROWS_AS(PrivateKey::from_der(nullptr, 10), error::key::InvalidArgumentError);
+        const unsigned char garbage[] = {0x30, 0x03, 0x02, 0x01, 0x00};
+        REQUIRE_THROWS_AS(PrivateKey::from_der(garbage, 0), error::key::InvalidArgumentError);
+        REQUIRE_THROWS_AS(PrivateKey::from_der(garbage, sizeof(garbage)), error::key::RuntimeError);
+    }
+
+    SECTION("A moved-from key throws") {
+        auto key = PrivateKey::generate_ec();
+        PrivateKey other(std::move(key));
+        REQUIRE_THROWS_AS(key.to_der_private(), error::key::LogicError);
+    }
 }
 
 TEST_CASE("Printing a key", "[Key][print]") {

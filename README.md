@@ -77,6 +77,20 @@ int main() {
 }
 ```
 
+Keys, certificates and certificate requests also convert to and from PEM strings
+and DER bytes, with no sink:
+
+```cpp
+std::string pem = cert.to_pem();
+std::vector<unsigned char> der = cert.to_der();
+auto same_cert = sslpkix::Certificate::from_der(der);
+
+std::string key_pem = key.to_pem_private();                  // PKCS#8
+std::vector<unsigned char> key_der = key.to_der_private();   // PKCS#8
+auto same_key = sslpkix::PrivateKey::from_der(key_der);      // optional password
+auto public_der = key.to_der();                              // SubjectPublicKeyInfo
+```
+
 Errors are reported by throwing exceptions. In a CMake project, link the
 installed library with `find_package(sslpkix)` and `target_link_libraries(app PRIVATE sslpkix::sslpkix)`.
 

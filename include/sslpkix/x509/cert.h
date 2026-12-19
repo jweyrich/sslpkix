@@ -85,6 +85,53 @@ public:
     }
 
     /**
+     * @brief Reads a PEM-encoded certificate from memory. When `pem_data` holds more than
+     * one certificate, this reads the first.
+     *
+     * @throws `error::iosink::InvalidArgumentError` if `pem_data` is empty or too large.
+     * @throws `error::cert::RuntimeError` if `pem_data` is not a valid PEM certificate.
+     */
+    static Certificate from_memory(const std::string& pem_data) {
+        MemorySink sink;
+        detail::open_memory_sink(sink, pem_data);
+        Certificate cert;
+        cert.load(sink);
+        return cert;
+    }
+
+    /**
+     * @brief Decodes a DER-encoded certificate. The certificate must take up all `length` bytes.
+     *
+     * @throws `error::cert::InvalidArgumentError` if `der` is null or `length` is not positive.
+     * @throws `error::cert::RuntimeError` if `der` is not a valid DER certificate, or has bytes after it.
+     */
+    static Certificate from_der(const unsigned char* der, long length) {
+        if (!der || length <= 0) {
+            throw error::cert::InvalidArgumentError("DER data cannot be empty");
+        }
+        const unsigned char* p = der;
+        ERR_clear_error();
+        handle_ptr cert(d2i_X509(nullptr, &p, length));
+        if (!cert) {
+            throw error::cert::RuntimeError("Failed to decode DER certificate");
+        }
+        if (p != der + length) {
+            throw error::cert::RuntimeError("Unexpected data after the DER certificate");
+        }
+        return Certificate(std::move(cert));
+    }
+
+    /**
+     * @brief Decodes a DER-encoded certificate. The certificate must take up the whole vector.
+     *
+     * @throws `error::cert::InvalidArgumentError` if `der` is empty or too large.
+     * @throws `error::cert::RuntimeError` if `der` is not a valid DER certificate, or has bytes after it.
+     */
+    static Certificate from_der(const std::vector<unsigned char>& der) {
+        return from_der(der.data(), detail::der_length(der));
+    }
+
+    /**
      * @brief Copy constructor. Makes a deep copy of the certificate.
      *
      * Any certificate can be copied, including one that is incomplete or unsigned.
@@ -579,6 +626,32 @@ public:
         if (!PEM_write_bio_X509(sink.handle(), x509)) {
             throw error::cert::RuntimeError("Failed to save certificate to: " + sink.source());
         }
+    }
+
+    /**
+     * @brief Returns the certificate in PEM format: what `save` writes.
+     *
+     * @throws `error::cert::LogicError` if the certificate handle is null.
+     * @throws `error::cert::RuntimeError` if the certificate cannot be written, for example because it is unsigned.
+     */
+    std::string to_pem() const {
+        return detail::write_to_string([this](IoSink& sink) { save(sink); });
+    }
+
+    /**
+     * @brief Returns the certificate in DER format.
+     *
+     * @throws `error::cert::LogicError` if the certificate handle is null.
+     * @throws `error::cert::RuntimeError` if the certificate cannot be encoded, for example because it is unsigned.
+     */
+    std::vector<unsigned char> to_der() const {
+        const X509* x509 = checked();
+        ERR_clear_error();
+        std::vector<unsigned char> der = detail::encode_der(i2d_X509, x509);
+        if (der.empty()) {
+            throw error::cert::RuntimeError("Failed to encode certificate");
+        }
+        return der;
     }
 
     /**
