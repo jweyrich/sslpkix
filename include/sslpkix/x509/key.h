@@ -13,14 +13,68 @@
 #include <string>
 #include <type_traits> // For std::enable_if_t and std::is_invocable_v
 #include <utility> // For std::forward and std::move
+#include <vector>
+#include <openssl/decoder.h> // For OSSL_DECODER_CTX_new_for_pkey
 #include <openssl/err.h> // For ERR_clear_error, ERR_set_mark, ERR_pop_to_mark
 #include <openssl/evp.h> // For EVP_PKEY
 #include <openssl/pem.h> // For PEM_read_*, PEM_write_*, etc
-#include <openssl/x509.h> // For d2i_PUBKEY_ex, i2d_X509_PUBKEY
+#include <openssl/x509.h> // For d2i_PUBKEY_ex, i2d_PUBKEY, i2d_X509_PUBKEY, i2d_PKCS8PrivateKey_bio
 
 namespace sslpkix {
 
 namespace detail {
+
+/**
+ * @brief Opens `sink` read-only over a copy of `pem_data`.
+ *
+ * @throws `error::iosink::InvalidArgumentError` if `pem_data` is empty or too large.
+ */
+inline void open_memory_sink(MemorySink& sink, const std::string& pem_data) {
+    if (pem_data.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+        throw error::iosink::InvalidArgumentError("PEM data is too large");
+    }
+    sink.open_ro(pem_data.data(), static_cast<int>(pem_data.size()));
+}
+
+/**
+ * @brief Returns what `write` writes to a new read-write memory sink.
+ */
+template <typename Write>
+std::string write_to_string(Write&& write) {
+    MemorySink sink;
+    sink.open_rw();
+    std::forward<Write>(write)(sink);
+    return sink.read_all();
+}
+
+/**
+ * @brief Returns the size of `der` as the `long` that the `d2i_*` functions take.
+ *
+ * @throws `exception::InvalidArgumentError` if `der` is larger than a `long` can hold.
+ */
+inline long der_length(const std::vector<unsigned char>& der) {
+    if (der.size() > static_cast<size_t>(std::numeric_limits<long>::max())) {
+        throw exception::InvalidArgumentError("DER data is too large");
+    }
+    return static_cast<long>(der.size());
+}
+
+/**
+ * @brief Returns `object` encoded by `i2d`, or an empty vector if it cannot be encoded.
+ */
+template <typename T>
+std::vector<unsigned char> encode_der(int (*i2d)(const T*, unsigned char**), const T* object) {
+    const int length = i2d(object, nullptr);
+    if (length <= 0) {
+        return {};
+    }
+    std::vector<unsigned char> der(static_cast<size_t>(length));
+    unsigned char* p = der.data();
+    if (i2d(object, &p) != length) {
+        return {};
+    }
+    return der;
+}
 
 /**
  * @brief A `pem_password_cb` that never asks for a passphrase.
@@ -52,7 +106,7 @@ inline int pem_password_no_prompt(char* buf, int size, int /*rwflag*/, void* use
  * Every other `PublicKey` holds a key with a public part.
  *
  * A `PublicKey` is created by a named constructor (`from_pem`, `from_file`, `from_memory`,
- * `wrap`), by `PrivateKey::public_key()`, by `Certificate::pubkey()` or
+ * `from_der`, `wrap`), by `PrivateKey::public_key()`, by `Certificate::pubkey()` or
  * `CertificateRequest::pubkey()`, or by copying a `PrivateKey`. A copy of a `PrivateKey`
  * shares the private key's `EVP_PKEY`, which still contains the private part. The methods
  * of `PublicKey` only ever use or write the public part. Use `PrivateKey::public_key()`
@@ -138,15 +192,16 @@ public:
      */
     static PublicKey from_memory(const std::string& pem_data) {
         MemorySink sink;
-        open_memory_sink(sink, pem_data);
+        detail::open_memory_sink(sink, pem_data);
         return from_pem(sink);
     }
 
     /**
-     * @brief Decodes a DER-encoded public key (SubjectPublicKeyInfo).
+     * @brief Decodes a DER-encoded public key (SubjectPublicKeyInfo). The key must take up
+     * all `length` bytes.
      *
      * @throws `error::key::InvalidArgumentError` if `der` is null or `length` is not positive.
-     * @throws `error::key::RuntimeError` if `der` is not a valid DER public key.
+     * @throws `error::key::RuntimeError` if `der` is not a valid DER public key, or has bytes after it.
      */
     static PublicKey from_der(const unsigned char* der, long length) {
         if (!der || length <= 0) {
@@ -154,11 +209,25 @@ public:
         }
         const unsigned char* p = der;
         ERR_clear_error();
-        EVP_PKEY* key = d2i_PUBKEY_ex(nullptr, &p, length, nullptr, nullptr);
+        detail::handle_ptr key(d2i_PUBKEY_ex(nullptr, &p, length, nullptr, nullptr));
         if (!key) {
             throw error::key::RuntimeError("Failed to decode DER public key");
         }
-        return PublicKey(detail::handle_ptr(key));
+        if (p != der + length) {
+            throw error::key::RuntimeError("Unexpected data after the DER public key");
+        }
+        return PublicKey(std::move(key));
+    }
+
+    /**
+     * @brief Decodes a DER-encoded public key (SubjectPublicKeyInfo). The key must take up
+     * the whole vector.
+     *
+     * @throws `error::key::InvalidArgumentError` if `der` is empty or too large.
+     * @throws `error::key::RuntimeError` if `der` is not a valid DER public key, or has bytes after it.
+     */
+    static PublicKey from_der(const std::vector<unsigned char>& der) {
+        return from_der(der.data(), detail::der_length(der));
     }
 
     /**
@@ -275,6 +344,34 @@ public:
     }
 
     /**
+     * @brief Returns the public part of the key in PEM format (SubjectPublicKeyInfo): what
+     * `save` writes. This returns only the public part, also when called on a `PrivateKey`.
+     *
+     * @throws `error::key::LogicError` if the key was moved from.
+     * @throws `error::key::RuntimeError` if the key cannot be written.
+     */
+    std::string to_pem() const {
+        return detail::write_to_string([this](IoSink& sink) { save(sink); });
+    }
+
+    /**
+     * @brief Returns the public part of the key in DER format (SubjectPublicKeyInfo).
+     * This returns only the public part, also when called on a `PrivateKey`.
+     *
+     * @throws `error::key::LogicError` if the key was moved from.
+     * @throws `error::key::RuntimeError` if the key cannot be encoded.
+     */
+    std::vector<unsigned char> to_der() const {
+        const EVP_PKEY* key = checked();
+        ERR_clear_error();
+        std::vector<unsigned char> der = detail::encode_der(i2d_PUBKEY, key);
+        if (der.empty()) {
+            throw error::key::RuntimeError("Failed to encode public key");
+        }
+        return der;
+    }
+
+    /**
      * @brief Compares the public parts of two keys. A moved-from key equals only another
      * moved-from key. Keys of different types compare as different.
      */
@@ -336,13 +433,6 @@ protected:
         return detail::handle_ptr(handle);
     }
 
-    static void open_memory_sink(MemorySink& sink, const std::string& pem_data) {
-        if (pem_data.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
-            throw error::iosink::InvalidArgumentError("PEM data is too large");
-        }
-        sink.open_ro(pem_data.data(), static_cast<int>(pem_data.size()));
-    }
-
     detail::handle_ptr _handle;
 
     friend class PrivateKey; // For PrivateKey::public_key(), which builds a separate PublicKey
@@ -353,8 +443,9 @@ protected:
  *
  * Every `PrivateKey`, except a moved-from one, holds a private part: the named constructors
  * generate one, read one, or reject a key without one. A `PrivateKey` can be passed wherever
- * a `PublicKey` is expected. The inherited methods (`save`, `print`, `operator==`) use only
- * the public part. `save_private` and `print_private` write the private part.
+ * a `PublicKey` is expected. The inherited methods (`save`, `to_pem`, `to_der`, `print`,
+ * `operator==`) use only the public part. `save_private`, `to_pem_private`, `to_der_private`
+ * and `print_private` write the private part.
  */
 class PrivateKey : public PublicKey {
 public:
@@ -422,8 +513,60 @@ public:
      */
     static PrivateKey from_memory(const std::string& pem_data, const char* password = nullptr) {
         MemorySink sink;
-        open_memory_sink(sink, pem_data);
+        detail::open_memory_sink(sink, pem_data);
         return from_pem(sink, password);
+    }
+
+    /**
+     * @brief Decodes a DER-encoded private key: a PKCS#8 PrivateKeyInfo, a PKCS#8
+     * EncryptedPrivateKeyInfo, or an algorithm-specific structure such as PKCS#1
+     * RSAPrivateKey. The key must take up all `length` bytes.
+     *
+     * @param password Passphrase for an encrypted key, or nullptr. Nothing ever asks for a
+     * passphrase: without one, an encrypted key fails to load.
+     *
+     * @throws `error::key::InvalidArgumentError` if `der` is null or `length` is not positive.
+     * @throws `error::key::RuntimeError` if `der` is not a valid DER private key, has bytes
+     * after it, or the password is wrong.
+     */
+    static PrivateKey from_der(const unsigned char* der, long length, const char* password = nullptr) {
+        if (!der || length <= 0) {
+            throw error::key::InvalidArgumentError("DER data cannot be empty");
+        }
+        ERR_clear_error();
+        EVP_PKEY* decoded = nullptr;
+        std::unique_ptr<OSSL_DECODER_CTX, decltype(&OSSL_DECODER_CTX_free)> ctx(
+            OSSL_DECODER_CTX_new_for_pkey(&decoded, "DER", nullptr, nullptr, EVP_PKEY_KEYPAIR, nullptr, nullptr),
+            OSSL_DECODER_CTX_free);
+        if (!ctx) {
+            throw error::key::RuntimeError("Failed to create a DER private key decoder");
+        }
+        if (password &&
+            OSSL_DECODER_CTX_set_passphrase(ctx.get(), reinterpret_cast<const unsigned char*>(password), std::strlen(password)) != 1) {
+            throw error::key::RuntimeError("Failed to set the passphrase of the DER private key decoder");
+        }
+        const unsigned char* p = der;
+        size_t remaining = static_cast<size_t>(length);
+        const int result = OSSL_DECODER_from_data(ctx.get(), &p, &remaining);
+        detail::handle_ptr key(decoded);
+        if (result != 1 || !key || !detail::has_private_key(key.get())) {
+            throw error::key::RuntimeError("Failed to decode DER private key");
+        }
+        if (remaining != 0) {
+            throw error::key::RuntimeError("Unexpected data after the DER private key");
+        }
+        return PrivateKey(std::move(key));
+    }
+
+    /**
+     * @brief Decodes a DER-encoded private key. See `from_der(const unsigned char*, long, const char*)`.
+     *
+     * @throws `error::key::InvalidArgumentError` if `der` is empty or too large.
+     * @throws `error::key::RuntimeError` if `der` is not a valid DER private key, has bytes
+     * after it, or the password is wrong.
+     */
+    static PrivateKey from_der(const std::vector<unsigned char>& der, const char* password = nullptr) {
+        return from_der(der.data(), detail::der_length(der), password);
     }
 
     /**
@@ -501,6 +644,35 @@ public:
         if (!PEM_write_bio_PrivateKey(sink.handle(), checked(), nullptr, nullptr, 0, nullptr, nullptr)) {
             throw error::key::RuntimeError("Failed to save private key to " + sink.source());
         }
+    }
+
+    /**
+     * @brief Returns the key, including its private part, in unencrypted PEM format
+     * (PKCS#8): what `save_private` writes.
+     *
+     * @throws `error::key::LogicError` if the key was moved from.
+     * @throws `error::key::RuntimeError` if the key cannot be written.
+     */
+    std::string to_pem_private() const {
+        return detail::write_to_string([this](IoSink& sink) { save_private(sink); });
+    }
+
+    /**
+     * @brief Returns the key, including its private part, in unencrypted DER format
+     * (PKCS#8 PrivateKeyInfo).
+     *
+     * @throws `error::key::LogicError` if the key was moved from.
+     * @throws `error::key::RuntimeError` if the key cannot be encoded.
+     */
+    std::vector<unsigned char> to_der_private() const {
+        EVP_PKEY* key = checked();
+        const std::string der = detail::write_to_string([key](IoSink& sink) {
+            ERR_clear_error();
+            if (i2d_PKCS8PrivateKey_bio(sink.handle(), key, nullptr, nullptr, 0, nullptr, nullptr) != 1) {
+                throw error::key::RuntimeError("Failed to encode private key");
+            }
+        });
+        return std::vector<unsigned char>(der.begin(), der.end());
     }
 
     /**

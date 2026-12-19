@@ -6,6 +6,8 @@
 #include "sslpkix/x509/cert_name.h"
 #include <iostream>
 #include <memory> // For std::unique_ptr and std::move
+#include <string>
+#include <vector>
 #include <openssl/x509v3.h> // For X509_REQ
 #include <openssl/err.h> // For ERR_clear_error, ERR_set_mark, ERR_pop_to_mark
 
@@ -98,6 +100,53 @@ public:
             throw error::cert_req::RuntimeError("Failed to duplicate certificate request during copy construction");
         }
         _handle.reset(duplicated);
+    }
+
+    /**
+     * @brief Reads a PEM-encoded certificate request from memory.
+     *
+     * @throws `error::iosink::InvalidArgumentError` if `pem_data` is empty or too large.
+     * @throws `error::cert_req::RuntimeError` if `pem_data` is not a valid PEM certificate request.
+     */
+    static CertificateRequest from_memory(const std::string& pem_data) {
+        MemorySink sink;
+        detail::open_memory_sink(sink, pem_data);
+        CertificateRequest req(nullptr);
+        req.load(sink);
+        return req;
+    }
+
+    /**
+     * @brief Decodes a DER-encoded certificate request. The request must take up all `length` bytes.
+     *
+     * @throws `error::cert_req::InvalidArgumentError` if `der` is null or `length` is not positive.
+     * @throws `error::cert_req::RuntimeError` if `der` is not a valid DER certificate request, or has bytes after it.
+     */
+    static CertificateRequest from_der(const unsigned char* der, long length) {
+        if (!der || length <= 0) {
+            throw error::cert_req::InvalidArgumentError("DER data cannot be empty");
+        }
+        const unsigned char* p = der;
+        ERR_clear_error();
+        CertificateRequest req(nullptr);
+        req._handle.reset(d2i_X509_REQ(nullptr, &p, length));
+        if (!req._handle) {
+            throw error::cert_req::RuntimeError("Failed to decode DER certificate request");
+        }
+        if (p != der + length) {
+            throw error::cert_req::RuntimeError("Unexpected data after the DER certificate request");
+        }
+        return req;
+    }
+
+    /**
+     * @brief Decodes a DER-encoded certificate request. The request must take up the whole vector.
+     *
+     * @throws `error::cert_req::InvalidArgumentError` if `der` is empty or too large.
+     * @throws `error::cert_req::RuntimeError` if `der` is not a valid DER certificate request, or has bytes after it.
+     */
+    static CertificateRequest from_der(const std::vector<unsigned char>& der) {
+        return from_der(der.data(), detail::der_length(der));
     }
 
     // Move constructor
@@ -339,6 +388,32 @@ public:
         if (!PEM_write_bio_X509_REQ(sink.handle(), req)) {
             throw error::cert_req::RuntimeError("Failed to save certificate request to " + sink.source());
         }
+    }
+
+    /**
+     * @brief Returns the certificate request in PEM format: what `save` writes.
+     *
+     * @throws `error::cert_req::LogicError` if the certificate request handle is null.
+     * @throws `error::cert_req::RuntimeError` if the request cannot be written, for example because it is unsigned.
+     */
+    std::string to_pem() const {
+        return detail::write_to_string([this](IoSink& sink) { save(sink); });
+    }
+
+    /**
+     * @brief Returns the certificate request in DER format.
+     *
+     * @throws `error::cert_req::LogicError` if the certificate request handle is null.
+     * @throws `error::cert_req::RuntimeError` if the request cannot be encoded, for example because it is unsigned.
+     */
+    std::vector<unsigned char> to_der() const {
+        const X509_REQ* req = checked();
+        ERR_clear_error();
+        std::vector<unsigned char> der = detail::encode_der(i2d_X509_REQ, req);
+        if (der.empty()) {
+            throw error::cert_req::RuntimeError("Failed to encode certificate request");
+        }
+        return der;
     }
 
 private:
