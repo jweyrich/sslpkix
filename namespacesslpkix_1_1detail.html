@@ -92,6 +92,20 @@ Typedefs</h2></td></tr>
 Functions</h2></td></tr>
 <tr class="memitem:ab7d234ae43e80364d3c981dc035930e2"><td class="memItemLeft" align="right" valign="top">time_t&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#ab7d234ae43e80364d3c981dc035930e2">asn1_time_to_time_t</a> (const ASN1_TIME *time)</td></tr>
 <tr class="separator:ab7d234ae43e80364d3c981dc035930e2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a72f8c678f1dbb50490c54eecfc9220d7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a72f8c678f1dbb50490c54eecfc9220d7">open_memory_sink</a> (<a class="el" href="classsslpkix_1_1MemorySink.html">MemorySink</a> &amp;sink, const std::string &amp;pem_data)</td></tr>
+<tr class="memdesc:a72f8c678f1dbb50490c54eecfc9220d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens <code>sink</code> read-only over a copy of <code>pem_data</code>.  <a href="namespacesslpkix_1_1detail.html#a72f8c678f1dbb50490c54eecfc9220d7">More...</a><br /></td></tr>
+<tr class="separator:a72f8c678f1dbb50490c54eecfc9220d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62dfaf132ac22cb94bffe2b37a405481"><td class="memTemplParams" colspan="2">template&lt;typename Write &gt; </td></tr>
+<tr class="memitem:a62dfaf132ac22cb94bffe2b37a405481"><td class="memTemplItemLeft" align="right" valign="top">std::string&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a62dfaf132ac22cb94bffe2b37a405481">write_to_string</a> (Write &amp;&amp;write)</td></tr>
+<tr class="memdesc:a62dfaf132ac22cb94bffe2b37a405481"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns what <code>write</code> writes to a new read-write memory sink.  <a href="namespacesslpkix_1_1detail.html#a62dfaf132ac22cb94bffe2b37a405481">More...</a><br /></td></tr>
+<tr class="separator:a62dfaf132ac22cb94bffe2b37a405481"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ade1894ed5a4e0963aba3e1af93cc1d4e"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#ade1894ed5a4e0963aba3e1af93cc1d4e">der_length</a> (const std::vector&lt; unsigned char &gt; &amp;der)</td></tr>
+<tr class="memdesc:ade1894ed5a4e0963aba3e1af93cc1d4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the size of <code>der</code> as the <code>long</code> that the <code>d2i_*</code> functions take.  <a href="namespacesslpkix_1_1detail.html#ade1894ed5a4e0963aba3e1af93cc1d4e">More...</a><br /></td></tr>
+<tr class="separator:ade1894ed5a4e0963aba3e1af93cc1d4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8780184be3de1bfbe247b2dee45284e5"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:a8780184be3de1bfbe247b2dee45284e5"><td class="memTemplItemLeft" align="right" valign="top">std::vector&lt; unsigned char &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a8780184be3de1bfbe247b2dee45284e5">encode_der</a> (int(*i2d)(const T *, unsigned char **), const T *object)</td></tr>
+<tr class="memdesc:a8780184be3de1bfbe247b2dee45284e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns <code>object</code> encoded by <code>i2d</code>, or an empty vector if it cannot be encoded.  <a href="namespacesslpkix_1_1detail.html#a8780184be3de1bfbe247b2dee45284e5">More...</a><br /></td></tr>
+<tr class="separator:a8780184be3de1bfbe247b2dee45284e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a1261cffdd00ee21de9ffe9cbfd0d7656">pem_password_no_prompt</a> (char *buf, int size, int, void *userdata)</td></tr>
 <tr class="memdesc:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="mdescLeft">&#160;</td><td class="mdescRight">A <code>pem_password_cb</code> that never asks for a passphrase.  <a href="namespacesslpkix_1_1detail.html#a1261cffdd00ee21de9ffe9cbfd0d7656">More...</a><br /></td></tr>
 <tr class="separator:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -167,7 +181,7 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert_8cpp_source.html#l00008">8</a> of file <a class="el" href="cert_8cpp_source.html">cert.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00160">sslpkix::Certificate::has_required_fields()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00207">sslpkix::Certificate::has_required_fields()</a>.</p>
 
 </div>
 </div>
@@ -204,11 +218,85 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00545">545</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00717">717</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="exception_8h_source.html#l00112">sslpkix::exception::BaseException&lt; BaseType &gt;::errors()</a>, and <a class="el" href="key_8h_source.html#l00151">sslpkix::PublicKey::from_der()</a>.</p>
+<p class="reference">References <a class="el" href="exception_8h_source.html#l00112">sslpkix::exception::BaseException&lt; BaseType &gt;::errors()</a>, and <a class="el" href="key_8h_source.html#l00206">sslpkix::PublicKey::from_der()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00386">sslpkix::Certificate::pubkey()</a>, and <a class="el" href="cert__req_8h_source.html#l00193">sslpkix::CertificateRequest::pubkey()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00433">sslpkix::Certificate::pubkey()</a>, and <a class="el" href="cert__req_8h_source.html#l00242">sslpkix::CertificateRequest::pubkey()</a>.</p>
+
+</div>
+</div>
+<a id="ade1894ed5a4e0963aba3e1af93cc1d4e"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ade1894ed5a4e0963aba3e1af93cc1d4e">&#9670;&nbsp;</a></span>der_length()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">long sslpkix::detail::der_length </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; unsigned char &gt; &amp;&#160;</td>
+          <td class="paramname"><em>der</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the size of <code>der</code> as the <code>long</code> that the <code>d2i_*</code> functions take. </p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">&lt;tt&gt;exception::InvalidArgumentError&lt;/tt&gt;</td><td>if <code>der</code> is larger than a <code>long</code> can hold. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00055">55</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00130">sslpkix::Certificate::from_der()</a>, <a class="el" href="cert__req_8h_source.html#l00148">sslpkix::CertificateRequest::from_der()</a>, <a class="el" href="key_8h_source.html#l00229">sslpkix::PublicKey::from_der()</a>, and <a class="el" href="key_8h_source.html#l00568">sslpkix::PrivateKey::from_der()</a>.</p>
+
+</div>
+</div>
+<a id="a8780184be3de1bfbe247b2dee45284e5"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a8780184be3de1bfbe247b2dee45284e5">&#9670;&nbsp;</a></span>encode_der()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;unsigned char&gt; sslpkix::detail::encode_der </td>
+          <td>(</td>
+          <td class="paramtype">int(*)(const T *, unsigned char **)&#160;</td>
+          <td class="paramname"><em>i2d</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const T *&#160;</td>
+          <td class="paramname"><em>object</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns <code>object</code> encoded by <code>i2d</code>, or an empty vector if it cannot be encoded. </p>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00066">66</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00647">sslpkix::Certificate::to_der()</a>, <a class="el" href="cert__req_8h_source.html#l00409">sslpkix::CertificateRequest::to_der()</a>, and <a class="el" href="key_8h_source.html#l00364">sslpkix::PublicKey::to_der()</a>.</p>
 
 </div>
 </div>
@@ -305,7 +393,7 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00063">63</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00201">sslpkix::PublicKey::algorithm()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00270">sslpkix::PublicKey::algorithm()</a>.</p>
 
 </div>
 </div>
@@ -389,7 +477,7 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00368">sslpkix::PrivateKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00532">sslpkix::PrivateKey::from_der()</a>, and <a class="el" href="key_8h_source.html#l00459">sslpkix::PrivateKey::wrap()</a>.</p>
 
 </div>
 </div>
@@ -424,7 +512,57 @@ Functions</h2></td></tr>
 
 <p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00096">sslpkix::PublicKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00150">sslpkix::PublicKey::wrap()</a>.</p>
+
+</div>
+</div>
+<a id="a72f8c678f1dbb50490c54eecfc9220d7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a72f8c678f1dbb50490c54eecfc9220d7">&#9670;&nbsp;</a></span>open_memory_sink()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">void sslpkix::detail::open_memory_sink </td>
+          <td>(</td>
+          <td class="paramtype"><a class="el" href="classsslpkix_1_1MemorySink.html">MemorySink</a> &amp;&#160;</td>
+          <td class="paramname"><em>sink</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const std::string &amp;&#160;</td>
+          <td class="paramname"><em>pem_data</em>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Opens <code>sink</code> read-only over a copy of <code>pem_data</code>. </p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">&lt;tt&gt;error::iosink::InvalidArgumentError&lt;/tt&gt;</td><td>if <code>pem_data</code> is empty or too large. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00032">32</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00173">sslpkix::MemorySink::open_ro()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00094">sslpkix::Certificate::from_memory()</a>, <a class="el" href="cert__req_8h_source.html#l00111">sslpkix::CertificateRequest::from_memory()</a>, <a class="el" href="key_8h_source.html#l00193">sslpkix::PublicKey::from_memory()</a>, and <a class="el" href="key_8h_source.html#l00514">sslpkix::PrivateKey::from_memory()</a>.</p>
 
 </div>
 </div>
@@ -477,16 +615,44 @@ Functions</h2></td></tr>
 <p>A <code>pem_password_cb</code> that never asks for a passphrase. </p>
 <p><code>userdata</code> is the NUL-terminated passphrase, or nullptr for none. Every PEM read passes this callback, because a null callback makes OpenSSL fall back to its default one, which asks for the passphrase on the controlling terminal and blocks until it gets an answer. With no passphrase this returns -1, so reading an encrypted PEM fails instead. A passphrase longer than <code>size</code> is truncated, as OpenSSL's default callback does. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00034">34</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00088">88</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00111">sslpkix::PublicKey::from_pem()</a>, <a class="el" href="key_8h_source.html#l00387">sslpkix::PrivateKey::from_pem()</a>, <a class="el" href="cert_8h_source.html#l00557">sslpkix::Certificate::load()</a>, and <a class="el" href="cert__req_8h_source.html#l00316">sslpkix::CertificateRequest::load()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00165">sslpkix::PublicKey::from_pem()</a>, <a class="el" href="key_8h_source.html#l00478">sslpkix::PrivateKey::from_pem()</a>, <a class="el" href="cert_8h_source.html#l00604">sslpkix::Certificate::load()</a>, and <a class="el" href="cert__req_8h_source.html#l00365">sslpkix::CertificateRequest::load()</a>.</p>
+
+</div>
+</div>
+<a id="a62dfaf132ac22cb94bffe2b37a405481"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a62dfaf132ac22cb94bffe2b37a405481">&#9670;&nbsp;</a></span>write_to_string()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<div class="memtemplate">
+template&lt;typename Write &gt; </div>
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string sslpkix::detail::write_to_string </td>
+          <td>(</td>
+          <td class="paramtype">Write &amp;&amp;&#160;</td>
+          <td class="paramname"><em>write</em></td><td>)</td>
+          <td></td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p>Returns what <code>write</code> writes to a new read-write memory sink. </p>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00043">43</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00208">sslpkix::MemorySink::open_rw()</a>, and <a class="el" href="iosink_8h_source.html#l00226">sslpkix::MemorySink::read_all()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00667">sslpkix::PrivateKey::to_der_private()</a>, <a class="el" href="cert_8h_source.html#l00637">sslpkix::Certificate::to_pem()</a>, <a class="el" href="cert__req_8h_source.html#l00399">sslpkix::CertificateRequest::to_pem()</a>, <a class="el" href="key_8h_source.html#l00353">sslpkix::PublicKey::to_pem()</a>, and <a class="el" href="key_8h_source.html#l00656">sslpkix::PrivateKey::to_pem_private()</a>.</p>
 
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 02:58:03 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

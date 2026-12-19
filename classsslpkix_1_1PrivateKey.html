@@ -118,6 +118,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a2daaf85050897f7c32f66b11937cada9"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#a2daaf85050897f7c32f66b11937cada9">save_private</a> (<a class="el" href="classsslpkix_1_1IoSink.html">IoSink</a> &amp;sink) const</td></tr>
 <tr class="memdesc:a2daaf85050897f7c32f66b11937cada9"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the key, including its private part, to the sink in unencrypted PEM format (PKCS#8).  <a href="classsslpkix_1_1PrivateKey.html#a2daaf85050897f7c32f66b11937cada9">More...</a><br /></td></tr>
 <tr class="separator:a2daaf85050897f7c32f66b11937cada9"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a50b3acf7179a38e0458c8b1e9e2622a4"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#a50b3acf7179a38e0458c8b1e9e2622a4">to_pem_private</a> () const</td></tr>
+<tr class="memdesc:a50b3acf7179a38e0458c8b1e9e2622a4"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the key, including its private part, in unencrypted PEM format (PKCS#8): what <code>save_private</code> writes.  <a href="classsslpkix_1_1PrivateKey.html#a50b3acf7179a38e0458c8b1e9e2622a4">More...</a><br /></td></tr>
+<tr class="separator:a50b3acf7179a38e0458c8b1e9e2622a4"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a95b2184d6877c70829535ea4b6117cf7"><td class="memItemLeft" align="right" valign="top">std::vector&lt; unsigned char &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#a95b2184d6877c70829535ea4b6117cf7">to_der_private</a> () const</td></tr>
+<tr class="memdesc:a95b2184d6877c70829535ea4b6117cf7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the key, including its private part, in unencrypted DER format (PKCS#8 PrivateKeyInfo).  <a href="classsslpkix_1_1PrivateKey.html#a95b2184d6877c70829535ea4b6117cf7">More...</a><br /></td></tr>
+<tr class="separator:a95b2184d6877c70829535ea4b6117cf7"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a7bedb8c1c03c26884c72de42b6e7e141"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#a7bedb8c1c03c26884c72de42b6e7e141">print_private_ex</a> (BIO *bio) const</td></tr>
 <tr class="memdesc:a7bedb8c1c03c26884c72de42b6e7e141"><td class="mdescLeft">&#160;</td><td class="mdescRight">Prints the key, including its private part.  <a href="classsslpkix_1_1PrivateKey.html#a7bedb8c1c03c26884c72de42b6e7e141">More...</a><br /></td></tr>
 <tr class="separator:a7bedb8c1c03c26884c72de42b6e7e141"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -166,6 +172,12 @@ Public Member Functions</h2></td></tr>
 <tr class="memitem:a1300bb72e196b3793e8ce3fd8eb97745 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#a1300bb72e196b3793e8ce3fd8eb97745">save</a> (<a class="el" href="classsslpkix_1_1IoSink.html">IoSink</a> &amp;sink) const</td></tr>
 <tr class="memdesc:a1300bb72e196b3793e8ce3fd8eb97745 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Writes the public part of the key to the sink in PEM format (SubjectPublicKeyInfo). This writes only the public part, also when called on a <code><a class="el" href="classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part.">PrivateKey</a></code>.  <a href="classsslpkix_1_1PublicKey.html#a1300bb72e196b3793e8ce3fd8eb97745">More...</a><br /></td></tr>
 <tr class="separator:a1300bb72e196b3793e8ce3fd8eb97745 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a87c13d5fff8a48cbc1034ea2497f4735 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top">std::string&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#a87c13d5fff8a48cbc1034ea2497f4735">to_pem</a> () const</td></tr>
+<tr class="memdesc:a87c13d5fff8a48cbc1034ea2497f4735 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the public part of the key in PEM format (SubjectPublicKeyInfo): what <code>save</code> writes. This returns only the public part, also when called on a <code><a class="el" href="classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part.">PrivateKey</a></code>.  <a href="classsslpkix_1_1PublicKey.html#a87c13d5fff8a48cbc1034ea2497f4735">More...</a><br /></td></tr>
+<tr class="separator:a87c13d5fff8a48cbc1034ea2497f4735 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:af75aa434d47b56b89c41473fe0b31055 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top">std::vector&lt; unsigned char &gt;&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#af75aa434d47b56b89c41473fe0b31055">to_der</a> () const</td></tr>
+<tr class="memdesc:af75aa434d47b56b89c41473fe0b31055 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the public part of the key in DER format (SubjectPublicKeyInfo). This returns only the public part, also when called on a <code><a class="el" href="classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part.">PrivateKey</a></code>.  <a href="classsslpkix_1_1PublicKey.html#af75aa434d47b56b89c41473fe0b31055">More...</a><br /></td></tr>
+<tr class="separator:af75aa434d47b56b89c41473fe0b31055 inherit pub_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-static-methods"></a>
 Static Public Member Functions</h2></td></tr>
@@ -181,6 +193,12 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memitem:a9f63c9dd2169da6f3c574710ee067b43"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classsslpkix_1_1PrivateKey.html">PrivateKey</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#a9f63c9dd2169da6f3c574710ee067b43">from_memory</a> (const std::string &amp;pem_data, const char *password=nullptr)</td></tr>
 <tr class="memdesc:a9f63c9dd2169da6f3c574710ee067b43"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a PEM-encoded private key from memory.  <a href="classsslpkix_1_1PrivateKey.html#a9f63c9dd2169da6f3c574710ee067b43">More...</a><br /></td></tr>
 <tr class="separator:a9f63c9dd2169da6f3c574710ee067b43"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ae412585576ef110382ad9f5dde70f89b"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classsslpkix_1_1PrivateKey.html">PrivateKey</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#ae412585576ef110382ad9f5dde70f89b">from_der</a> (const unsigned char *der, long length, const char *password=nullptr)</td></tr>
+<tr class="memdesc:ae412585576ef110382ad9f5dde70f89b"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a DER-encoded private key: a PKCS#8 PrivateKeyInfo, a PKCS#8 EncryptedPrivateKeyInfo, or an algorithm-specific structure such as PKCS#1 RSAPrivateKey. The key must take up all <code>length</code> bytes.  <a href="classsslpkix_1_1PrivateKey.html#ae412585576ef110382ad9f5dde70f89b">More...</a><br /></td></tr>
+<tr class="separator:ae412585576ef110382ad9f5dde70f89b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:aca4aaa34534fa8b6cc2ab57833f765f0"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classsslpkix_1_1PrivateKey.html">PrivateKey</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#aca4aaa34534fa8b6cc2ab57833f765f0">from_der</a> (const std::vector&lt; unsigned char &gt; &amp;der, const char *password=nullptr)</td></tr>
+<tr class="memdesc:aca4aaa34534fa8b6cc2ab57833f765f0"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a DER-encoded private key. See <code><a class="el" href="classsslpkix_1_1PrivateKey.html#ae412585576ef110382ad9f5dde70f89b" title="Decodes a DER-encoded private key: a PKCS#8 PrivateKeyInfo, a PKCS#8 EncryptedPrivateKeyInfo,...">from_der(const unsigned char*, long, const char*)</a></code>.  <a href="classsslpkix_1_1PrivateKey.html#aca4aaa34534fa8b6cc2ab57833f765f0">More...</a><br /></td></tr>
+<tr class="separator:aca4aaa34534fa8b6cc2ab57833f765f0"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:ad0711c92082e2d8466016a957ce51c93"><td class="memTemplParams" colspan="2">template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_invocable_v&lt; decltype(traits::key_type_traits&lt; KeyTraits &gt;::generate_func), Args... &gt; , int &gt; </td></tr>
 <tr class="memitem:ad0711c92082e2d8466016a957ce51c93"><td class="memTemplItemLeft" align="right" valign="top">static <a class="el" href="classsslpkix_1_1PrivateKey.html">PrivateKey</a>&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PrivateKey.html#ad0711c92082e2d8466016a957ce51c93">generate</a> (Args &amp;&amp;... args)</td></tr>
 <tr class="memdesc:ad0711c92082e2d8466016a957ce51c93"><td class="mdescLeft">&#160;</td><td class="mdescRight">Generates a key of the type described by <code>KeyTraits</code> (<code><a class="el" href="structsslpkix_1_1traits_1_1RSA.html">traits::RSA</a></code>, <code><a class="el" href="structsslpkix_1_1traits_1_1EC.html">traits::EC</a></code>, ...). The arguments are those of <code>KeyTraits::generate_key</code>.  <a href="classsslpkix_1_1PrivateKey.html#ad0711c92082e2d8466016a957ce51c93">More...</a><br /></td></tr>
@@ -216,8 +234,11 @@ Static Public Member Functions</h2></td></tr>
 <tr class="memdesc:a0a82fa5f48b12a847be1ce954adb3381 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Reads a PEM-encoded public key (SubjectPublicKeyInfo) from memory.  <a href="classsslpkix_1_1PublicKey.html#a0a82fa5f48b12a847be1ce954adb3381">More...</a><br /></td></tr>
 <tr class="separator:a0a82fa5f48b12a847be1ce954adb3381 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af43d3229ada9fa040f9596a02975c248 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classsslpkix_1_1PublicKey.html">PublicKey</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#af43d3229ada9fa040f9596a02975c248">from_der</a> (const unsigned char *der, long length)</td></tr>
-<tr class="memdesc:af43d3229ada9fa040f9596a02975c248 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a DER-encoded public key (SubjectPublicKeyInfo).  <a href="classsslpkix_1_1PublicKey.html#af43d3229ada9fa040f9596a02975c248">More...</a><br /></td></tr>
+<tr class="memdesc:af43d3229ada9fa040f9596a02975c248 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a DER-encoded public key (SubjectPublicKeyInfo). The key must take up all <code>length</code> bytes.  <a href="classsslpkix_1_1PublicKey.html#af43d3229ada9fa040f9596a02975c248">More...</a><br /></td></tr>
 <tr class="separator:af43d3229ada9fa040f9596a02975c248 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a815198d687bde94081c31342dfa6bf20 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="classsslpkix_1_1PublicKey.html">PublicKey</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#a815198d687bde94081c31342dfa6bf20">from_der</a> (const std::vector&lt; unsigned char &gt; &amp;der)</td></tr>
+<tr class="memdesc:a815198d687bde94081c31342dfa6bf20 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Decodes a DER-encoded public key (SubjectPublicKeyInfo). The key must take up the whole vector.  <a href="classsslpkix_1_1PublicKey.html#a815198d687bde94081c31342dfa6bf20">More...</a><br /></td></tr>
+<tr class="separator:a815198d687bde94081c31342dfa6bf20 inherit pub_static_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pri-methods"></a>
 Private Member Functions</h2></td></tr>
@@ -238,17 +259,15 @@ Additional Inherited Members</h2></td></tr>
 <tr class="memitem:acab91a39723fb932e86c11d9512e4bf8 inherit pro_static_methods_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top">static <a class="el" href="namespacesslpkix_1_1detail.html#a574b7064c1e8c199d2c3c4f328cbe197">detail::handle_ptr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#acab91a39723fb932e86c11d9512e4bf8">share</a> (EVP_PKEY *<a class="el" href="classsslpkix_1_1PublicKey.html#ac8d3585efb77e0892c5b7f60d498779c">handle</a>)</td></tr>
 <tr class="memdesc:acab91a39723fb932e86c11d9512e4bf8 inherit pro_static_methods_classsslpkix_1_1PublicKey"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns a new reference to <code>handle</code>, or an empty pointer if <code>handle</code> is null.  <a href="classsslpkix_1_1PublicKey.html#acab91a39723fb932e86c11d9512e4bf8">More...</a><br /></td></tr>
 <tr class="separator:acab91a39723fb932e86c11d9512e4bf8 inherit pro_static_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:ab901b3b1ee38b14e249203663337799d inherit pro_static_methods_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top">static void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#ab901b3b1ee38b14e249203663337799d">open_memory_sink</a> (<a class="el" href="classsslpkix_1_1MemorySink.html">MemorySink</a> &amp;sink, const std::string &amp;pem_data)</td></tr>
-<tr class="separator:ab901b3b1ee38b14e249203663337799d inherit pro_static_methods_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="inherit_header pro_attribs_classsslpkix_1_1PublicKey"><td colspan="2" onclick="javascript:toggleInherit('pro_attribs_classsslpkix_1_1PublicKey')"><img src="closed.png" alt="-"/>&#160;Protected Attributes inherited from <a class="el" href="classsslpkix_1_1PublicKey.html">sslpkix::PublicKey</a></td></tr>
 <tr class="memitem:af306883f3feb456e6414244a78ddd16d inherit pro_attribs_classsslpkix_1_1PublicKey"><td class="memItemLeft" align="right" valign="top"><a class="el" href="namespacesslpkix_1_1detail.html#a574b7064c1e8c199d2c3c4f328cbe197">detail::handle_ptr</a>&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1PublicKey.html#af306883f3feb456e6414244a78ddd16d">_handle</a></td></tr>
 <tr class="separator:af306883f3feb456e6414244a78ddd16d inherit pro_attribs_classsslpkix_1_1PublicKey"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock"><p>A key pair: a <code><a class="el" href="classsslpkix_1_1PublicKey.html" title="A public key: a value type that holds a reference to an OpenSSL EVP_PKEY.">PublicKey</a></code> whose <code>EVP_PKEY</code> also holds the private part. </p>
-<p>Every <code><a class="el" href="classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part.">PrivateKey</a></code>, except a moved-from one, holds a private part: the named constructors generate one, read one, or reject a key without one. A <code><a class="el" href="classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part.">PrivateKey</a></code> can be passed wherever a <code><a class="el" href="classsslpkix_1_1PublicKey.html" title="A public key: a value type that holds a reference to an OpenSSL EVP_PKEY.">PublicKey</a></code> is expected. The inherited methods (<code>save</code>, <code>print</code>, <code>operator==</code>) use only the public part. <code>save_private</code> and <code>print_private</code> write the private part. </p>
+<p>Every <code><a class="el" href="classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part.">PrivateKey</a></code>, except a moved-from one, holds a private part: the named constructors generate one, read one, or reject a key without one. A <code><a class="el" href="classsslpkix_1_1PrivateKey.html" title="A key pair: a PublicKey whose EVP_PKEY also holds the private part.">PrivateKey</a></code> can be passed wherever a <code><a class="el" href="classsslpkix_1_1PublicKey.html" title="A public key: a value type that holds a reference to an OpenSSL EVP_PKEY.">PublicKey</a></code> is expected. The inherited methods (<code>save</code>, <code>to_pem</code>, <code>to_der</code>, <code>print</code>, <code>operator==</code>) use only the public part. <code>save_private</code>, <code>to_pem_private</code>, <code>to_der_private</code> and <code>print_private</code> write the private part. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00359">359</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00450">450</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 </div><h2 class="groupheader">Constructor &amp; Destructor Documentation</h2>
 <a id="a473e20c1b9269244445e7e33c63ded44"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a473e20c1b9269244445e7e33c63ded44">&#9670;&nbsp;</a></span>PrivateKey() <span class="overload">[1/3]</span></h2>
@@ -353,11 +372,123 @@ Additional Inherited Members</h2></td></tr>
 
 <p>Takes ownership of <code>handle</code>, which must not be null and must hold a private part. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00531">531</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00703">703</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
 <h2 class="groupheader">Member Function Documentation</h2>
+<a id="aca4aaa34534fa8b6cc2ab57833f765f0"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#aca4aaa34534fa8b6cc2ab57833f765f0">&#9670;&nbsp;</a></span>from_der() <span class="overload">[1/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="classsslpkix_1_1PrivateKey.html">PrivateKey</a> sslpkix::PrivateKey::from_der </td>
+          <td>(</td>
+          <td class="paramtype">const std::vector&lt; unsigned char &gt; &amp;&#160;</td>
+          <td class="paramname"><em>der</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>password</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Decodes a DER-encoded private key. See <code><a class="el" href="classsslpkix_1_1PrivateKey.html#ae412585576ef110382ad9f5dde70f89b" title="Decodes a DER-encoded private key: a PKCS#8 PrivateKeyInfo, a PKCS#8 EncryptedPrivateKeyInfo,...">from_der(const unsigned char*, long, const char*)</a></code>. </p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">&lt;tt&gt;error::key::InvalidArgumentError&lt;/tt&gt;</td><td>if <code>der</code> is empty or too large. </td></tr>
+    <tr><td class="paramname">&lt;tt&gt;error::key::RuntimeError&lt;/tt&gt;</td><td>if <code>der</code> is not a valid DER private key, has bytes after it, or the password is wrong. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00568">568</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">References <a class="el" href="key_8h_source.html#l00055">sslpkix::detail::der_length()</a>, and <a class="el" href="key_8h_source.html#l00532">from_der()</a>.</p>
+
+</div>
+</div>
+<a id="ae412585576ef110382ad9f5dde70f89b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae412585576ef110382ad9f5dde70f89b">&#9670;&nbsp;</a></span>from_der() <span class="overload">[2/2]</span></h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">static <a class="el" href="classsslpkix_1_1PrivateKey.html">PrivateKey</a> sslpkix::PrivateKey::from_der </td>
+          <td>(</td>
+          <td class="paramtype">const unsigned char *&#160;</td>
+          <td class="paramname"><em>der</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">long&#160;</td>
+          <td class="paramname"><em>length</em>, </td>
+        </tr>
+        <tr>
+          <td class="paramkey"></td>
+          <td></td>
+          <td class="paramtype">const char *&#160;</td>
+          <td class="paramname"><em>password</em> = <code>nullptr</code>&#160;</td>
+        </tr>
+        <tr>
+          <td></td>
+          <td>)</td>
+          <td></td><td></td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span><span class="mlabel">static</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Decodes a DER-encoded private key: a PKCS#8 PrivateKeyInfo, a PKCS#8 EncryptedPrivateKeyInfo, or an algorithm-specific structure such as PKCS#1 RSAPrivateKey. The key must take up all <code>length</code> bytes. </p>
+<dl class="params"><dt>Parameters</dt><dd>
+  <table class="params">
+    <tr><td class="paramname">password</td><td>Passphrase for an encrypted key, or nullptr. Nothing ever asks for a passphrase: without one, an encrypted key fails to load.</td></tr>
+  </table>
+  </dd>
+</dl>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">&lt;tt&gt;error::key::InvalidArgumentError&lt;/tt&gt;</td><td>if <code>der</code> is null or <code>length</code> is not positive. </td></tr>
+    <tr><td class="paramname">&lt;tt&gt;error::key::RuntimeError&lt;/tt&gt;</td><td>if <code>der</code> is not a valid DER private key, has bytes after it, or the password is wrong. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00532">532</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">References <a class="el" href="key__details_8h_source.html#l00123">sslpkix::detail::has_private_key()</a>, and <a class="el" href="key_8h_source.html#l00438">sslpkix::PublicKey::PrivateKey</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00568">from_der()</a>.</p>
+
+</div>
+</div>
 <a id="a0b5b451819bfa1f761858897619b3c74"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a0b5b451819bfa1f761858897619b3c74">&#9670;&nbsp;</a></span>from_file()</h2>
 
@@ -407,9 +538,9 @@ Additional Inherited Members</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00407">407</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00498">498</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00387">from_pem()</a>, and <a class="el" href="iosink_8h_source.html#l00078">sslpkix::FileSink::open()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00478">from_pem()</a>, and <a class="el" href="iosink_8h_source.html#l00078">sslpkix::FileSink::open()</a>.</p>
 
 </div>
 </div>
@@ -462,9 +593,9 @@ Additional Inherited Members</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00423">423</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00514">514</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00387">from_pem()</a>, and <a class="el" href="key_8h_source.html#l00339">sslpkix::PublicKey::open_memory_sink()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00478">from_pem()</a>, and <a class="el" href="key_8h_source.html#l00032">sslpkix::detail::open_memory_sink()</a>.</p>
 
 </div>
 </div>
@@ -516,11 +647,11 @@ Additional Inherited Members</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00387">387</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00478">478</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="iosink_8h_source.html#l00042">sslpkix::IoSink::handle()</a>, <a class="el" href="key_8h_source.html#l00034">sslpkix::detail::pem_password_no_prompt()</a>, <a class="el" href="key_8h_source.html#l00348">sslpkix::PublicKey::PrivateKey</a>, and <a class="el" href="iosink_8h_source.html#l00058">sslpkix::IoSink::source()</a>.</p>
+<p class="reference">References <a class="el" href="iosink_8h_source.html#l00042">sslpkix::IoSink::handle()</a>, <a class="el" href="key_8h_source.html#l00088">sslpkix::detail::pem_password_no_prompt()</a>, <a class="el" href="key_8h_source.html#l00438">sslpkix::PublicKey::PrivateKey</a>, and <a class="el" href="iosink_8h_source.html#l00058">sslpkix::IoSink::source()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00407">from_file()</a>, and <a class="el" href="key_8h_source.html#l00423">from_memory()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00498">from_file()</a>, and <a class="el" href="key_8h_source.html#l00514">from_memory()</a>.</p>
 
 </div>
 </div>
@@ -558,9 +689,9 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00438">438</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00581">581</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00348">sslpkix::PublicKey::PrivateKey</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00438">sslpkix::PublicKey::PrivateKey</a>.</p>
 
 </div>
 </div>
@@ -588,7 +719,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00456">456</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00599">599</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -626,7 +757,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00450">450</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00593">593</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -654,7 +785,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00462">462</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00605">605</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -682,9 +813,9 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00467">467</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00610">610</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key__traits_8h_source.html#l00308">sslpkix::traits::ED::generate_key()</a>, and <a class="el" href="key_8h_source.html#l00348">sslpkix::PublicKey::PrivateKey</a>.</p>
+<p class="reference">References <a class="el" href="key__traits_8h_source.html#l00308">sslpkix::traits::ED::generate_key()</a>, and <a class="el" href="key_8h_source.html#l00438">sslpkix::PublicKey::PrivateKey</a>.</p>
 
 </div>
 </div>
@@ -712,7 +843,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00444">444</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00587">587</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -739,7 +870,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00471">471</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00614">614</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -766,7 +897,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00475">475</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00618">618</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 </div>
 </div>
@@ -855,9 +986,9 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00519">519</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00691">691</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00510">print_private_ex()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00682">print_private_ex()</a>.</p>
 
 </div>
 </div>
@@ -893,11 +1024,11 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00510">510</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00682">682</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00317">sslpkix::PublicKey::checked()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00414">sslpkix::PublicKey::checked()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00519">print_private()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00691">print_private()</a>.</p>
 
 </div>
 </div>
@@ -927,7 +1058,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 
 <p class="definition">Definition at line <a class="el" href="key_8cpp_source.html#l00060">60</a> of file <a class="el" href="key_8cpp_source.html">key.cpp</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00317">sslpkix::PublicKey::checked()</a>, <a class="el" href="key__traits_8h_source.html#l00430">sslpkix::traits::extract_pubkey_parameters()</a>, and <a class="el" href="key_8h_source.html#l00168">sslpkix::PublicKey::PublicKey()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00414">sslpkix::PublicKey::checked()</a>, <a class="el" href="key__traits_8h_source.html#l00430">sslpkix::traits::extract_pubkey_parameters()</a>, and <a class="el" href="key_8h_source.html#l00237">sslpkix::PublicKey::PublicKey()</a>.</p>
 
 </div>
 </div>
@@ -964,9 +1095,87 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00499">499</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00642">642</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00317">sslpkix::PublicKey::checked()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00414">sslpkix::PublicKey::checked()</a>.</p>
+
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00656">to_pem_private()</a>.</p>
+
+</div>
+</div>
+<a id="a95b2184d6877c70829535ea4b6117cf7"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a95b2184d6877c70829535ea4b6117cf7">&#9670;&nbsp;</a></span>to_der_private()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::vector&lt;unsigned char&gt; sslpkix::PrivateKey::to_der_private </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the key, including its private part, in unencrypted DER format (PKCS#8 PrivateKeyInfo). </p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">&lt;tt&gt;error::key::LogicError&lt;/tt&gt;</td><td>if the key was moved from. </td></tr>
+    <tr><td class="paramname">&lt;tt&gt;error::key::RuntimeError&lt;/tt&gt;</td><td>if the key cannot be encoded. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00667">667</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">References <a class="el" href="key_8h_source.html#l00414">sslpkix::PublicKey::checked()</a>, <a class="el" href="iosink_8h_source.html#l00042">sslpkix::IoSink::handle()</a>, and <a class="el" href="key_8h_source.html#l00043">sslpkix::detail::write_to_string()</a>.</p>
+
+</div>
+</div>
+<a id="a50b3acf7179a38e0458c8b1e9e2622a4"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a50b3acf7179a38e0458c8b1e9e2622a4">&#9670;&nbsp;</a></span>to_pem_private()</h2>
+
+<div class="memitem">
+<div class="memproto">
+<table class="mlabels">
+  <tr>
+  <td class="mlabels-left">
+      <table class="memname">
+        <tr>
+          <td class="memname">std::string sslpkix::PrivateKey::to_pem_private </td>
+          <td>(</td>
+          <td class="paramname"></td><td>)</td>
+          <td> const</td>
+        </tr>
+      </table>
+  </td>
+  <td class="mlabels-right">
+<span class="mlabels"><span class="mlabel">inline</span></span>  </td>
+  </tr>
+</table>
+</div><div class="memdoc">
+
+<p>Returns the key, including its private part, in unencrypted PEM format (PKCS#8): what <code>save_private</code> writes. </p>
+<dl class="exception"><dt>Exceptions</dt><dd>
+  <table class="exception">
+    <tr><td class="paramname">&lt;tt&gt;error::key::LogicError&lt;/tt&gt;</td><td>if the key was moved from. </td></tr>
+    <tr><td class="paramname">&lt;tt&gt;error::key::RuntimeError&lt;/tt&gt;</td><td>if the key cannot be written. </td></tr>
+  </table>
+  </dd>
+</dl>
+
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00656">656</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+
+<p class="reference">References <a class="el" href="key_8h_source.html#l00642">save_private()</a>, and <a class="el" href="key_8h_source.html#l00043">sslpkix::detail::write_to_string()</a>.</p>
 
 </div>
 </div>
@@ -1003,9 +1212,9 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00368">368</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00459">459</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key_8h_source.html#l00186">sslpkix::PublicKey::handle()</a>, <a class="el" href="key__details_8h_source.html#l00123">sslpkix::detail::has_private_key()</a>, <a class="el" href="key_8h_source.html#l00348">sslpkix::PublicKey::PrivateKey</a>, and <a class="el" href="key_8h_source.html#l00329">sslpkix::PublicKey::share()</a>.</p>
+<p class="reference">References <a class="el" href="key_8h_source.html#l00255">sslpkix::PublicKey::handle()</a>, <a class="el" href="key__details_8h_source.html#l00123">sslpkix::detail::has_private_key()</a>, <a class="el" href="key_8h_source.html#l00438">sslpkix::PublicKey::PrivateKey</a>, and <a class="el" href="key_8h_source.html#l00426">sslpkix::PublicKey::share()</a>.</p>
 
 </div>
 </div>
@@ -1016,7 +1225,7 @@ template&lt;typename KeyTraits , typename... Args, std::enable_if_t&lt; std::is_
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 02:58:03 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

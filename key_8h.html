@@ -88,6 +88,8 @@ $(function() {
 <code>#include &lt;string&gt;</code><br />
 <code>#include &lt;type_traits&gt;</code><br />
 <code>#include &lt;utility&gt;</code><br />
+<code>#include &lt;vector&gt;</code><br />
+<code>#include &lt;openssl/decoder.h&gt;</code><br />
 <code>#include &lt;openssl/err.h&gt;</code><br />
 <code>#include &lt;openssl/evp.h&gt;</code><br />
 <code>#include &lt;openssl/pem.h&gt;</code><br />
@@ -97,38 +99,39 @@ Include dependency graph for key.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="key_8h__incl.png" border="0" usemap="#akey_8h" alt=""/></div>
 <map name="akey_8h" id="akey_8h">
-<area shape="rect" title=" " alt="" coords="1533,5,1587,32"/>
-<area shape="rect" href="bio__wrapper_8h.html" title=" " alt="" coords="5,229,168,256"/>
+<area shape="rect" title=" " alt="" coords="1157,5,1211,32"/>
+<area shape="rect" href="bio__wrapper_8h.html" title=" " alt="" coords="93,229,256,256"/>
 <area shape="rect" title=" " alt="" coords="625,304,703,331"/>
-<area shape="rect" href="iosink_8h.html" title=" " alt="" coords="412,155,535,181"/>
-<area shape="rect" href="exception_8h.html" title=" " alt="" coords="883,229,1031,256"/>
-<area shape="rect" title=" " alt="" coords="1127,379,1185,405"/>
-<area shape="rect" title=" " alt="" coords="1238,304,1330,331"/>
-<area shape="rect" title=" " alt="" coords="1565,304,1625,331"/>
-<area shape="rect" title=" " alt="" coords="1591,379,1652,405"/>
-<area shape="rect" title=" " alt="" coords="560,229,627,256"/>
-<area shape="rect" title=" " alt="" coords="702,229,807,256"/>
-<area shape="rect" href="key__capabilities_8h.html" title=" " alt="" coords="847,155,1073,181"/>
-<area shape="rect" href="key__traits_8h.html" title=" " alt="" coords="1468,80,1652,107"/>
-<area shape="rect" title=" " alt="" coords="1709,229,1821,256"/>
-<area shape="rect" title=" " alt="" coords="2056,80,2141,107"/>
-<area shape="rect" title=" " alt="" coords="2165,80,2224,107"/>
-<area shape="rect" title=" " alt="" coords="2248,80,2365,107"/>
-<area shape="rect" title=" " alt="" coords="2389,80,2509,107"/>
-<area shape="rect" title=" " alt="" coords="93,304,201,331"/>
-<area shape="rect" title=" " alt="" coords="293,229,373,256"/>
-<area shape="rect" title=" " alt="" coords="398,229,485,256"/>
-<area shape="rect" title=" " alt="" coords="1025,304,1074,331"/>
-<area shape="rect" title=" " alt="" coords="914,304,1001,331"/>
-<area shape="rect" title=" " alt="" coords="917,379,979,405"/>
-<area shape="rect" href="error_8h.html" title=" " alt="" coords="1099,304,1213,331"/>
-<area shape="rect" href="key__details_8h.html" title=" " alt="" coords="1291,155,1485,181"/>
-<area shape="rect" title=" " alt="" coords="1459,229,1626,256"/>
-<area shape="rect" title=" " alt="" coords="1097,155,1266,181"/>
-<area shape="rect" title=" " alt="" coords="1560,155,1635,181"/>
-<area shape="rect" title=" " alt="" coords="1659,155,1727,181"/>
-<area shape="rect" title=" " alt="" coords="1163,229,1274,256"/>
-<area shape="rect" title=" " alt="" coords="1298,229,1435,256"/>
+<area shape="rect" href="iosink_8h.html" title=" " alt="" coords="469,155,592,181"/>
+<area shape="rect" href="exception_8h.html" title=" " alt="" coords="971,229,1119,256"/>
+<area shape="rect" title=" " alt="" coords="856,379,915,405"/>
+<area shape="rect" title=" " alt="" coords="1203,304,1295,331"/>
+<area shape="rect" title=" " alt="" coords="1733,304,1793,331"/>
+<area shape="rect" title=" " alt="" coords="709,379,771,405"/>
+<area shape="rect" title=" " alt="" coords="1549,379,1611,405"/>
+<area shape="rect" title=" " alt="" coords="597,229,664,256"/>
+<area shape="rect" title=" " alt="" coords="739,229,845,256"/>
+<area shape="rect" href="key__capabilities_8h.html" title=" " alt="" coords="1071,155,1297,181"/>
+<area shape="rect" href="key__traits_8h.html" title=" " alt="" coords="1511,80,1695,107"/>
+<area shape="rect" title=" " alt="" coords="1983,229,2095,256"/>
+<area shape="rect" title=" " alt="" coords="2228,80,2313,107"/>
+<area shape="rect" title=" " alt="" coords="2337,80,2396,107"/>
+<area shape="rect" title=" " alt="" coords="2420,80,2559,107"/>
+<area shape="rect" title=" " alt="" coords="2583,80,2700,107"/>
+<area shape="rect" title=" " alt="" coords="2724,80,2844,107"/>
+<area shape="rect" title=" " alt="" coords="82,304,190,331"/>
+<area shape="rect" title=" " alt="" coords="280,229,360,256"/>
+<area shape="rect" title=" " alt="" coords="385,229,471,256"/>
+<area shape="rect" title=" " alt="" coords="967,304,1017,331"/>
+<area shape="rect" title=" " alt="" coords="1041,304,1127,331"/>
+<area shape="rect" href="error_8h.html" title=" " alt="" coords="828,304,943,331"/>
+<area shape="rect" href="key__details_8h.html" title=" " alt="" coords="1371,155,1565,181"/>
+<area shape="rect" title=" " alt="" coords="1667,229,1834,256"/>
+<area shape="rect" title=" " alt="" coords="1733,155,1902,181"/>
+<area shape="rect" title=" " alt="" coords="1927,155,2001,181"/>
+<area shape="rect" title=" " alt="" coords="1641,155,1709,181"/>
+<area shape="rect" title=" " alt="" coords="1371,229,1482,256"/>
+<area shape="rect" title=" " alt="" coords="1506,229,1643,256"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -167,6 +170,20 @@ Namespaces</h2></td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
 Functions</h2></td></tr>
+<tr class="memitem:a72f8c678f1dbb50490c54eecfc9220d7"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a72f8c678f1dbb50490c54eecfc9220d7">sslpkix::detail::open_memory_sink</a> (MemorySink &amp;sink, const std::string &amp;pem_data)</td></tr>
+<tr class="memdesc:a72f8c678f1dbb50490c54eecfc9220d7"><td class="mdescLeft">&#160;</td><td class="mdescRight">Opens <code>sink</code> read-only over a copy of <code>pem_data</code>.  <a href="namespacesslpkix_1_1detail.html#a72f8c678f1dbb50490c54eecfc9220d7">More...</a><br /></td></tr>
+<tr class="separator:a72f8c678f1dbb50490c54eecfc9220d7"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a62dfaf132ac22cb94bffe2b37a405481"><td class="memTemplParams" colspan="2">template&lt;typename Write &gt; </td></tr>
+<tr class="memitem:a62dfaf132ac22cb94bffe2b37a405481"><td class="memTemplItemLeft" align="right" valign="top">std::string&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a62dfaf132ac22cb94bffe2b37a405481">sslpkix::detail::write_to_string</a> (Write &amp;&amp;write)</td></tr>
+<tr class="memdesc:a62dfaf132ac22cb94bffe2b37a405481"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns what <code>write</code> writes to a new read-write memory sink.  <a href="namespacesslpkix_1_1detail.html#a62dfaf132ac22cb94bffe2b37a405481">More...</a><br /></td></tr>
+<tr class="separator:a62dfaf132ac22cb94bffe2b37a405481"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ade1894ed5a4e0963aba3e1af93cc1d4e"><td class="memItemLeft" align="right" valign="top">long&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#ade1894ed5a4e0963aba3e1af93cc1d4e">sslpkix::detail::der_length</a> (const std::vector&lt; unsigned char &gt; &amp;der)</td></tr>
+<tr class="memdesc:ade1894ed5a4e0963aba3e1af93cc1d4e"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns the size of <code>der</code> as the <code>long</code> that the <code>d2i_*</code> functions take.  <a href="namespacesslpkix_1_1detail.html#ade1894ed5a4e0963aba3e1af93cc1d4e">More...</a><br /></td></tr>
+<tr class="separator:ade1894ed5a4e0963aba3e1af93cc1d4e"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a8780184be3de1bfbe247b2dee45284e5"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:a8780184be3de1bfbe247b2dee45284e5"><td class="memTemplItemLeft" align="right" valign="top">std::vector&lt; unsigned char &gt;&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a8780184be3de1bfbe247b2dee45284e5">sslpkix::detail::encode_der</a> (int(*i2d)(const T *, unsigned char **), const T *object)</td></tr>
+<tr class="memdesc:a8780184be3de1bfbe247b2dee45284e5"><td class="mdescLeft">&#160;</td><td class="mdescRight">Returns <code>object</code> encoded by <code>i2d</code>, or an empty vector if it cannot be encoded.  <a href="namespacesslpkix_1_1detail.html#a8780184be3de1bfbe247b2dee45284e5">More...</a><br /></td></tr>
+<tr class="separator:a8780184be3de1bfbe247b2dee45284e5"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="memItemLeft" align="right" valign="top">int&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a1261cffdd00ee21de9ffe9cbfd0d7656">sslpkix::detail::pem_password_no_prompt</a> (char *buf, int size, int, void *userdata)</td></tr>
 <tr class="memdesc:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="mdescLeft">&#160;</td><td class="mdescRight">A <code>pem_password_cb</code> that never asks for a passphrase.  <a href="namespacesslpkix_1_1detail.html#a1261cffdd00ee21de9ffe9cbfd0d7656">More...</a><br /></td></tr>
 <tr class="separator:a1261cffdd00ee21de9ffe9cbfd0d7656"><td class="memSeparator" colspan="2">&#160;</td></tr>
@@ -177,7 +194,7 @@ Functions</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 02:58:03 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
