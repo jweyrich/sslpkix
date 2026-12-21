@@ -68,7 +68,6 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#nested-classes">Classes</a> &#124;
 <a href="#typedef-members">Typedefs</a> &#124;
 <a href="#func-members">Functions</a>  </div>
   <div class="headertitle">
@@ -76,16 +75,13 @@ $(function() {
 </div><!--header-->
 <div class="contents">
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1detail_1_1EVP__PKEY__Deleter.html">EVP_PKEY_Deleter</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="typedef-members"></a>
 Typedefs</h2></td></tr>
+<tr class="memitem:afb43c3ea2685df7383a888648b1e048b"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#afb43c3ea2685df7383a888648b1e048b">EVP_PKEY_Deleter</a> = <a class="el" href="structsslpkix_1_1FreeWith.html">FreeWith</a>&lt;&amp;EVP_PKEY_free &gt;</td></tr>
+<tr class="separator:afb43c3ea2685df7383a888648b1e048b"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:af640d0f4d6c3c4a884e93cae4e5eb6dd"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#af640d0f4d6c3c4a884e93cae4e5eb6dd">handle_type</a> = EVP_PKEY</td></tr>
 <tr class="separator:af640d0f4d6c3c4a884e93cae4e5eb6dd"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a574b7064c1e8c199d2c3c4f328cbe197"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a574b7064c1e8c199d2c3c4f328cbe197">handle_ptr</a> = std::unique_ptr&lt; <a class="el" href="namespacesslpkix_1_1detail.html#af640d0f4d6c3c4a884e93cae4e5eb6dd">handle_type</a>, <a class="el" href="structsslpkix_1_1detail_1_1EVP__PKEY__Deleter.html">EVP_PKEY_Deleter</a> &gt;</td></tr>
+<tr class="memitem:a574b7064c1e8c199d2c3c4f328cbe197"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix_1_1detail.html#a574b7064c1e8c199d2c3c4f328cbe197">handle_ptr</a> = std::unique_ptr&lt; <a class="el" href="namespacesslpkix_1_1detail.html#af640d0f4d6c3c4a884e93cae4e5eb6dd">handle_type</a>, <a class="el" href="namespacesslpkix_1_1detail.html#afb43c3ea2685df7383a888648b1e048b">EVP_PKEY_Deleter</a> &gt;</td></tr>
 <tr class="separator:a574b7064c1e8c199d2c3c4f328cbe197"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="func-members"></a>
@@ -130,6 +126,22 @@ Functions</h2></td></tr>
 <tr class="separator:ad80b80b6823680020593a43e497a9e20"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <h2 class="groupheader">Typedef Documentation</h2>
+<a id="afb43c3ea2685df7383a888648b1e048b"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#afb43c3ea2685df7383a888648b1e048b">&#9670;&nbsp;</a></span>EVP_PKEY_Deleter</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="namespacesslpkix_1_1detail.html#afb43c3ea2685df7383a888648b1e048b">sslpkix::detail::EVP_PKEY_Deleter</a> = typedef <a class="el" href="structsslpkix_1_1FreeWith.html">FreeWith</a>&lt;&amp;EVP_PKEY_free&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00048">48</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+
+</div>
+</div>
 <a id="a574b7064c1e8c199d2c3c4f328cbe197"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a574b7064c1e8c199d2c3c4f328cbe197">&#9670;&nbsp;</a></span>handle_ptr</h2>
 
@@ -137,12 +149,12 @@ Functions</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="namespacesslpkix_1_1detail.html#a574b7064c1e8c199d2c3c4f328cbe197">sslpkix::detail::handle_ptr</a> = typedef std::unique_ptr&lt;<a class="el" href="namespacesslpkix_1_1detail.html#af640d0f4d6c3c4a884e93cae4e5eb6dd">handle_type</a>, <a class="el" href="structsslpkix_1_1detail_1_1EVP__PKEY__Deleter.html">EVP_PKEY_Deleter</a>&gt;</td>
+          <td class="memname">using <a class="el" href="namespacesslpkix_1_1detail.html#a574b7064c1e8c199d2c3c4f328cbe197">sslpkix::detail::handle_ptr</a> = typedef std::unique_ptr&lt;<a class="el" href="namespacesslpkix_1_1detail.html#af640d0f4d6c3c4a884e93cae4e5eb6dd">handle_type</a>, <a class="el" href="namespacesslpkix_1_1detail.html#afb43c3ea2685df7383a888648b1e048b">EVP_PKEY_Deleter</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00057">57</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00051">51</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
 </div>
 </div>
@@ -158,7 +170,7 @@ Functions</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00056">56</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00050">50</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
 </div>
 </div>
@@ -181,7 +193,7 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="cert_8cpp_source.html#l00008">8</a> of file <a class="el" href="cert_8cpp_source.html">cert.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00207">sslpkix::Certificate::has_required_fields()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00202">sslpkix::Certificate::has_required_fields()</a>.</p>
 
 </div>
 </div>
@@ -220,9 +232,9 @@ Functions</h2></td></tr>
 
 <p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00717">717</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">References <a class="el" href="exception_8h_source.html#l00112">sslpkix::exception::BaseException&lt; BaseType &gt;::errors()</a>, and <a class="el" href="key_8h_source.html#l00206">sslpkix::PublicKey::from_der()</a>.</p>
+<p class="reference">References <a class="el" href="exception_8h_source.html#l00112">sslpkix::exception::BaseException&lt; BaseType &gt;::errors()</a>, and <a class="el" href="key_8h_source.html#l00207">sslpkix::PublicKey::from_der()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00433">sslpkix::Certificate::pubkey()</a>, and <a class="el" href="cert__req_8h_source.html#l00242">sslpkix::CertificateRequest::pubkey()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00427">sslpkix::Certificate::pubkey()</a>, and <a class="el" href="cert__req_8h_source.html#l00237">sslpkix::CertificateRequest::pubkey()</a>.</p>
 
 </div>
 </div>
@@ -258,9 +270,9 @@ Functions</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00055">55</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00056">56</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00130">sslpkix::Certificate::from_der()</a>, <a class="el" href="cert__req_8h_source.html#l00148">sslpkix::CertificateRequest::from_der()</a>, <a class="el" href="key_8h_source.html#l00229">sslpkix::PublicKey::from_der()</a>, and <a class="el" href="key_8h_source.html#l00568">sslpkix::PrivateKey::from_der()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00125">sslpkix::Certificate::from_der()</a>, <a class="el" href="cert__req_8h_source.html#l00143">sslpkix::CertificateRequest::from_der()</a>, <a class="el" href="key_8h_source.html#l00230">sslpkix::PublicKey::from_der()</a>, and <a class="el" href="key_8h_source.html#l00568">sslpkix::PrivateKey::from_der()</a>.</p>
 
 </div>
 </div>
@@ -294,9 +306,9 @@ template&lt;typename T &gt; </div>
 
 <p>Returns <code>object</code> encoded by <code>i2d</code>, or an empty vector if it cannot be encoded. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00066">66</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00067">67</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00647">sslpkix::Certificate::to_der()</a>, <a class="el" href="cert__req_8h_source.html#l00409">sslpkix::CertificateRequest::to_der()</a>, and <a class="el" href="key_8h_source.html#l00364">sslpkix::PublicKey::to_der()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00641">sslpkix::Certificate::to_der()</a>, <a class="el" href="cert__req_8h_source.html#l00404">sslpkix::CertificateRequest::to_der()</a>, and <a class="el" href="key_8h_source.html#l00365">sslpkix::PublicKey::to_der()</a>.</p>
 
 </div>
 </div>
@@ -328,7 +340,7 @@ template&lt;typename T &gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="key_8cpp_source.html#l00096">96</a> of file <a class="el" href="key_8cpp_source.html">key.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00379">sslpkix::traits::X25519::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00402">sslpkix::traits::X448::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00059">sslpkix::traits::RSA::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00185">sslpkix::traits::DH::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00248">sslpkix::traits::EC::generate_key()</a>, and <a class="el" href="key__traits_8h_source.html#l00308">sslpkix::traits::ED::generate_key()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00380">sslpkix::traits::X25519::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00403">sslpkix::traits::X448::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00060">sslpkix::traits::RSA::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00186">sslpkix::traits::DH::generate_key()</a>, <a class="el" href="key__traits_8h_source.html#l00249">sslpkix::traits::EC::generate_key()</a>, and <a class="el" href="key__traits_8h_source.html#l00309">sslpkix::traits::ED::generate_key()</a>.</p>
 
 </div>
 </div>
@@ -360,7 +372,7 @@ template&lt;typename T &gt; </div>
 
 <p class="definition">Definition at line <a class="el" href="key_8cpp_source.html#l00128">128</a> of file <a class="el" href="key_8cpp_source.html">key.cpp</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00109">sslpkix::traits::DSA::generate_key()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key__traits_8h_source.html#l00110">sslpkix::traits::DSA::generate_key()</a>.</p>
 
 </div>
 </div>
@@ -391,9 +403,9 @@ template&lt;typename T &gt; </div>
 <p>Get the algorithm type object. </p>
 <dl class="section return"><dt>Returns</dt><dd>int The algorithm type (EVP_PKEY_RSA, EVP_PKEY_EC etc, or EVP_PKEY_NONE if the key is invalid) </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00063">63</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00057">57</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00270">sslpkix::PublicKey::algorithm()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00271">sslpkix::PublicKey::algorithm()</a>.</p>
 
 </div>
 </div>
@@ -440,9 +452,9 @@ template&lt;typename T &gt; </div>
 <p>Returns true if exporting <code>selection</code> from <code>key</code> yields one of <code>names</code>. </p>
 <p>It only looks for the components. It does not validate them, so a malformed key still has the parts it carries. The export runs the provider's export function, or the legacy method's for a legacy key, and copies nothing out of the callback. Any error the export raises is popped from the OpenSSL error queue. </p>
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00076">76</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00070">70</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key__details_8h_source.html#l00123">has_private_key()</a>, and <a class="el" href="key__details_8h_source.html#l00111">has_public_key()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key__details_8h_source.html#l00117">has_private_key()</a>, and <a class="el" href="key__details_8h_source.html#l00105">has_public_key()</a>.</p>
 
 </div>
 </div>
@@ -473,11 +485,11 @@ template&lt;typename T &gt; </div>
 <p>Returns true if the key has a private part. </p>
 <p>It looks for the RSA private exponent (<code>d</code>) or the private key (<code>priv</code>) of the other key types. It does not validate the key. Every key type in OpenSSL's own providers uses one of these names. A key type from another provider that names its private key differently is reported as having no private part. </p>
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00123">123</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00117">117</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
+<p class="reference">References <a class="el" href="key__details_8h_source.html#l00070">has_key_component()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00532">sslpkix::PrivateKey::from_der()</a>, and <a class="el" href="key_8h_source.html#l00459">sslpkix::PrivateKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00533">sslpkix::PrivateKey::from_der()</a>, and <a class="el" href="key_8h_source.html#l00460">sslpkix::PrivateKey::wrap()</a>.</p>
 
 </div>
 </div>
@@ -508,11 +520,11 @@ template&lt;typename T &gt; </div>
 <p>Returns true if the key has a public part. </p>
 <p>It looks for the RSA modulus (<code>n</code>) or the public key (<code>pub</code>) of the other key types. It does not validate the key. Every key type in OpenSSL's own providers uses one of these names. A key type from another provider that names its public key differently is reported as having no public part. </p>
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00111">111</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00105">105</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
 
-<p class="reference">References <a class="el" href="key__details_8h_source.html#l00076">has_key_component()</a>.</p>
+<p class="reference">References <a class="el" href="key__details_8h_source.html#l00070">has_key_component()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00150">sslpkix::PublicKey::wrap()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00151">sslpkix::PublicKey::wrap()</a>.</p>
 
 </div>
 </div>
@@ -558,11 +570,11 @@ template&lt;typename T &gt; </div>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00032">32</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00033">33</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 <p class="reference">References <a class="el" href="iosink_8h_source.html#l00173">sslpkix::MemorySink::open_ro()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00094">sslpkix::Certificate::from_memory()</a>, <a class="el" href="cert__req_8h_source.html#l00111">sslpkix::CertificateRequest::from_memory()</a>, <a class="el" href="key_8h_source.html#l00193">sslpkix::PublicKey::from_memory()</a>, and <a class="el" href="key_8h_source.html#l00514">sslpkix::PrivateKey::from_memory()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00089">sslpkix::Certificate::from_memory()</a>, <a class="el" href="cert__req_8h_source.html#l00106">sslpkix::CertificateRequest::from_memory()</a>, <a class="el" href="key_8h_source.html#l00194">sslpkix::PublicKey::from_memory()</a>, and <a class="el" href="key_8h_source.html#l00515">sslpkix::PrivateKey::from_memory()</a>.</p>
 
 </div>
 </div>
@@ -615,9 +627,9 @@ template&lt;typename T &gt; </div>
 <p>A <code>pem_password_cb</code> that never asks for a passphrase. </p>
 <p><code>userdata</code> is the NUL-terminated passphrase, or nullptr for none. Every PEM read passes this callback, because a null callback makes OpenSSL fall back to its default one, which asks for the passphrase on the controlling terminal and blocks until it gets an answer. With no passphrase this returns -1, so reading an encrypted PEM fails instead. A passphrase longer than <code>size</code> is truncated, as OpenSSL's default callback does. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00088">88</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00089">89</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00165">sslpkix::PublicKey::from_pem()</a>, <a class="el" href="key_8h_source.html#l00478">sslpkix::PrivateKey::from_pem()</a>, <a class="el" href="cert_8h_source.html#l00604">sslpkix::Certificate::load()</a>, and <a class="el" href="cert__req_8h_source.html#l00365">sslpkix::CertificateRequest::load()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00166">sslpkix::PublicKey::from_pem()</a>, <a class="el" href="key_8h_source.html#l00479">sslpkix::PrivateKey::from_pem()</a>, <a class="el" href="cert_8h_source.html#l00598">sslpkix::Certificate::load()</a>, and <a class="el" href="cert__req_8h_source.html#l00360">sslpkix::CertificateRequest::load()</a>.</p>
 
 </div>
 </div>
@@ -641,18 +653,18 @@ template&lt;typename Write &gt; </div>
 
 <p>Returns what <code>write</code> writes to a new read-write memory sink. </p>
 
-<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00043">43</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="key_8h_source.html#l00044">44</a> of file <a class="el" href="key_8h_source.html">key.h</a>.</p>
 
 <p class="reference">References <a class="el" href="iosink_8h_source.html#l00208">sslpkix::MemorySink::open_rw()</a>, and <a class="el" href="iosink_8h_source.html#l00226">sslpkix::MemorySink::read_all()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00667">sslpkix::PrivateKey::to_der_private()</a>, <a class="el" href="cert_8h_source.html#l00637">sslpkix::Certificate::to_pem()</a>, <a class="el" href="cert__req_8h_source.html#l00399">sslpkix::CertificateRequest::to_pem()</a>, <a class="el" href="key_8h_source.html#l00353">sslpkix::PublicKey::to_pem()</a>, and <a class="el" href="key_8h_source.html#l00656">sslpkix::PrivateKey::to_pem_private()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="key_8h_source.html#l00667">sslpkix::PrivateKey::to_der_private()</a>, <a class="el" href="cert_8h_source.html#l00631">sslpkix::Certificate::to_pem()</a>, <a class="el" href="cert__req_8h_source.html#l00394">sslpkix::CertificateRequest::to_pem()</a>, <a class="el" href="key_8h_source.html#l00354">sslpkix::PublicKey::to_pem()</a>, and <a class="el" href="key_8h_source.html#l00656">sslpkix::PrivateKey::to_pem_private()</a>.</p>
 
 </div>
 </div>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Mon Dec 21 2026 00:22:16 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

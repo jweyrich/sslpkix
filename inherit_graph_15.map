@@ -1,3 +1,5 @@
 <map id="Graphical Class Hierarchy" name="Graphical Class Hierarchy">
-<area shape="rect" id="node1" href="$structsslpkix_1_1detail_1_1EVP__PKEY__Deleter.html" title=" " alt="" coords="5,5,152,47"/>
+<area shape="rect" id="node1" href="$classsslpkix_1_1IoSink.html" title=" " alt="" coords="5,31,121,57"/>
+<area shape="rect" id="node2" href="$classsslpkix_1_1FileSink.html" title=" " alt="" coords="185,5,312,32"/>
+<area shape="rect" id="node3" href="$classsslpkix_1_1MemorySink.html" title=" " alt="" coords="169,56,328,83"/>
 </map>

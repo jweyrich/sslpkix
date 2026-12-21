@@ -1,40 +1,42 @@
 <map id="cert_req.h" name="cert_req.h">
-<area shape="rect" id="node1" title=" " alt="" coords="873,5,959,32"/>
-<area shape="rect" id="node2" href="$bio__wrapper_8h.html" title=" " alt="" coords="44,304,207,331"/>
-<area shape="rect" id="node3" title=" " alt="" coords="484,379,561,405"/>
-<area shape="rect" id="node5" href="$digest_8h.html" title=" " alt="" coords="1045,155,1205,181"/>
-<area shape="rect" id="node10" title=" " alt="" coords="1997,453,2056,480"/>
-<area shape="rect" id="node13" title=" " alt="" coords="2554,453,2617,480"/>
-<area shape="rect" id="node18" title=" " alt="" coords="722,304,827,331"/>
-<area shape="rect" id="node22" href="$key_8h.html" title=" " alt="" coords="1704,80,1845,107"/>
-<area shape="rect" id="node25" title=" " alt="" coords="617,304,697,331"/>
-<area shape="rect" id="node37" href="$cert__name_8h.html" title=" " alt="" coords="379,229,568,256"/>
-<area shape="rect" id="node38" title=" " alt="" coords="2699,80,2835,107"/>
-<area shape="rect" id="node4" title=" " alt="" coords="351,379,459,405"/>
-<area shape="rect" id="node6" href="$key__details_8h.html" title=" " alt="" coords="1163,229,1357,256"/>
-<area shape="rect" id="node9" title=" " alt="" coords="1153,379,1239,405"/>
-<area shape="rect" id="node19" title=" " alt="" coords="1687,304,1799,331"/>
-<area shape="rect" id="node21" title=" " alt="" coords="942,229,1087,256"/>
-<area shape="rect" id="node7" href="$exception_8h.html" title=" " alt="" coords="1218,304,1366,331"/>
-<area shape="rect" id="node16" title=" " alt="" coords="1390,304,1501,331"/>
-<area shape="rect" id="node17" title=" " alt="" coords="1822,304,1989,331"/>
-<area shape="rect" id="node20" title=" " alt="" coords="1525,304,1662,331"/>
-<area shape="rect" id="node8" title=" " alt="" coords="1330,379,1379,405"/>
-<area shape="rect" id="node11" title=" " alt="" coords="1506,379,1598,405"/>
-<area shape="rect" id="node12" title=" " alt="" coords="1826,379,1886,405"/>
-<area shape="rect" id="node14" href="$error_8h.html" title=" " alt="" coords="2357,379,2472,405"/>
-<area shape="rect" id="node15" title=" " alt="" coords="2413,453,2475,480"/>
-<area shape="rect" id="node23" href="$iosink_8h.html" title=" " alt="" coords="795,229,917,256"/>
-<area shape="rect" id="node24" title=" " alt="" coords="527,304,593,331"/>
-<area shape="rect" id="node27" href="$key__capabilities_8h.html" title=" " alt="" coords="2019,229,2245,256"/>
-<area shape="rect" id="node28" href="$key__traits_8h.html" title=" " alt="" coords="1513,155,1697,181"/>
-<area shape="rect" id="node32" title=" " alt="" coords="1772,155,1857,181"/>
-<area shape="rect" id="node33" title=" " alt="" coords="1881,155,1940,181"/>
-<area shape="rect" id="node34" title=" " alt="" coords="1964,155,2103,181"/>
-<area shape="rect" id="node35" title=" " alt="" coords="2127,155,2244,181"/>
-<area shape="rect" id="node36" title=" " alt="" coords="281,304,401,331"/>
-<area shape="rect" id="node26" title=" " alt="" coords="1005,304,1091,331"/>
-<area shape="rect" id="node29" title=" " alt="" coords="1626,229,1795,256"/>
-<area shape="rect" id="node30" title=" " alt="" coords="1820,229,1895,256"/>
-<area shape="rect" id="node31" title=" " alt="" coords="1534,229,1602,256"/>
+<area shape="rect" id="node1" title=" " alt="" coords="2567,5,2654,32"/>
+<area shape="rect" id="node2" href="$bio__wrapper_8h.html" title=" " alt="" coords="2384,229,2547,256"/>
+<area shape="rect" id="node3" href="$deleter_8h.html" title=" " alt="" coords="2245,304,2374,331"/>
+<area shape="rect" id="node5" title=" " alt="" coords="1964,379,2041,405"/>
+<area shape="rect" id="node7" href="$digest_8h.html" title=" " alt="" coords="131,155,291,181"/>
+<area shape="rect" id="node12" title=" " alt="" coords="1709,453,1768,480"/>
+<area shape="rect" id="node15" title=" " alt="" coords="665,453,727,480"/>
+<area shape="rect" id="node20" title=" " alt="" coords="1838,304,1943,331"/>
+<area shape="rect" id="node24" href="$key_8h.html" title=" " alt="" coords="1063,80,1204,107"/>
+<area shape="rect" id="node27" title=" " alt="" coords="2571,229,2651,256"/>
+<area shape="rect" id="node39" href="$cert__name_8h.html" title=" " alt="" coords="2737,155,2927,181"/>
+<area shape="rect" id="node40" title=" " alt="" coords="3275,80,3411,107"/>
+<area shape="rect" id="node6" title=" " alt="" coords="2411,304,2519,331"/>
+<area shape="rect" id="node4" title=" " alt="" coords="2245,379,2374,405"/>
+<area shape="rect" id="node8" href="$key__details_8h.html" title=" " alt="" coords="568,229,763,256"/>
+<area shape="rect" id="node11" title=" " alt="" coords="123,379,210,405"/>
+<area shape="rect" id="node21" title=" " alt="" coords="517,304,629,331"/>
+<area shape="rect" id="node23" title=" " alt="" coords="94,229,239,256"/>
+<area shape="rect" id="node9" href="$exception_8h.html" title=" " alt="" coords="1191,304,1339,331"/>
+<area shape="rect" id="node18" title=" " alt="" coords="866,304,977,331"/>
+<area shape="rect" id="node19" title=" " alt="" coords="1001,304,1167,331"/>
+<area shape="rect" id="node22" title=" " alt="" coords="705,304,842,331"/>
+<area shape="rect" id="node10" title=" " alt="" coords="1241,379,1290,405"/>
+<area shape="rect" id="node13" title=" " alt="" coords="449,379,541,405"/>
+<area shape="rect" id="node14" title=" " alt="" coords="689,379,749,405"/>
+<area shape="rect" id="node16" href="$error_8h.html" title=" " alt="" coords="917,379,1032,405"/>
+<area shape="rect" id="node17" title=" " alt="" coords="848,453,909,480"/>
+<area shape="rect" id="node25" href="$iosink_8h.html" title=" " alt="" coords="2017,155,2140,181"/>
+<area shape="rect" id="node26" title=" " alt="" coords="2192,229,2259,256"/>
+<area shape="rect" id="node29" href="$key__capabilities_8h.html" title=" " alt="" coords="887,229,1113,256"/>
+<area shape="rect" id="node30" href="$key__traits_8h.html" title=" " alt="" coords="1225,155,1409,181"/>
+<area shape="rect" id="node34" title=" " alt="" coords="573,155,659,181"/>
+<area shape="rect" id="node35" title=" " alt="" coords="733,155,792,181"/>
+<area shape="rect" id="node36" title=" " alt="" coords="816,155,955,181"/>
+<area shape="rect" id="node37" title=" " alt="" coords="979,155,1096,181"/>
+<area shape="rect" id="node38" title=" " alt="" coords="2675,229,2795,256"/>
+<area shape="rect" id="node28" title=" " alt="" coords="1929,229,2015,256"/>
+<area shape="rect" id="node31" title=" " alt="" coords="1430,229,1599,256"/>
+<area shape="rect" id="node32" title=" " alt="" coords="1187,229,1261,256"/>
+<area shape="rect" id="node33" title=" " alt="" coords="1286,229,1354,256"/>
 </map>

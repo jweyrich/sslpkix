@@ -68,7 +68,6 @@ $(function() {
 </div><!-- top -->
 <div class="header">
   <div class="summary">
-<a href="#nested-classes">Classes</a> &#124;
 <a href="#pub-types">Public Types</a> &#124;
 <a href="#pub-methods">Public Member Functions</a> &#124;
 <a href="#pub-static-methods">Static Public Member Functions</a> &#124;
@@ -86,18 +85,13 @@ $(function() {
 
 <p><code>#include &lt;<a class="el" href="cert__name_8h_source.html">cert_name.h</a>&gt;</code></p>
 <table class="memberdecls">
-<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
-Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1CertificateName_1_1Deleter.html">Deleter</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1CertificateName_1_1OpenSSLFree.html">OpenSSLFree</a></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
-</table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-types"></a>
 Public Types</h2></td></tr>
 <tr class="memitem:af47c28252f5f6afef591e5d72261dfe9"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateName.html#af47c28252f5f6afef591e5d72261dfe9">handle_type</a> = X509_NAME</td></tr>
 <tr class="separator:af47c28252f5f6afef591e5d72261dfe9"><td class="memSeparator" colspan="2">&#160;</td></tr>
-<tr class="memitem:a1f9acf003c8279d55d986413fe2a9833"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateName.html#a1f9acf003c8279d55d986413fe2a9833">handle_ptr</a> = std::unique_ptr&lt; X509_NAME, <a class="el" href="structsslpkix_1_1CertificateName_1_1Deleter.html">Deleter</a> &gt;</td></tr>
+<tr class="memitem:ae469911a5d03ca7c6e55b112298437d2"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateName.html#ae469911a5d03ca7c6e55b112298437d2">Deleter</a> = <a class="el" href="structsslpkix_1_1FreeWith.html">FreeWith</a>&lt;&amp;X509_NAME_free &gt;</td></tr>
+<tr class="separator:ae469911a5d03ca7c6e55b112298437d2"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a1f9acf003c8279d55d986413fe2a9833"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1CertificateName.html#a1f9acf003c8279d55d986413fe2a9833">handle_ptr</a> = std::unique_ptr&lt; X509_NAME, <a class="el" href="classsslpkix_1_1CertificateName.html#ae469911a5d03ca7c6e55b112298437d2">Deleter</a> &gt;</td></tr>
 <tr class="separator:a1f9acf003c8279d55d986413fe2a9833"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
@@ -250,8 +244,24 @@ Friends</h2></td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
 <div class="textblock">
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00024">24</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00025">25</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 </div><h2 class="groupheader">Member Typedef Documentation</h2>
+<a id="ae469911a5d03ca7c6e55b112298437d2"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ae469911a5d03ca7c6e55b112298437d2">&#9670;&nbsp;</a></span>Deleter</h2>
+
+<div class="memitem">
+<div class="memproto">
+      <table class="memname">
+        <tr>
+          <td class="memname">using <a class="el" href="classsslpkix_1_1CertificateName.html#ae469911a5d03ca7c6e55b112298437d2">sslpkix::CertificateName::Deleter</a> =  <a class="el" href="structsslpkix_1_1FreeWith.html">FreeWith</a>&lt;&amp;X509_NAME_free&gt;</td>
+        </tr>
+      </table>
+</div><div class="memdoc">
+
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00031">31</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+
+</div>
+</div>
 <a id="a1f9acf003c8279d55d986413fe2a9833"></a>
 <h2 class="memtitle"><span class="permalink"><a href="#a1f9acf003c8279d55d986413fe2a9833">&#9670;&nbsp;</a></span>handle_ptr</h2>
 
@@ -259,12 +269,12 @@ Friends</h2></td></tr>
 <div class="memproto">
       <table class="memname">
         <tr>
-          <td class="memname">using <a class="el" href="classsslpkix_1_1CertificateName.html#a1f9acf003c8279d55d986413fe2a9833">sslpkix::CertificateName::handle_ptr</a> =  std::unique_ptr&lt;X509_NAME, <a class="el" href="structsslpkix_1_1CertificateName_1_1Deleter.html">Deleter</a>&gt;</td>
+          <td class="memname">using <a class="el" href="classsslpkix_1_1CertificateName.html#a1f9acf003c8279d55d986413fe2a9833">sslpkix::CertificateName::handle_ptr</a> =  std::unique_ptr&lt;X509_NAME, <a class="el" href="classsslpkix_1_1CertificateName.html#ae469911a5d03ca7c6e55b112298437d2">Deleter</a>&gt;</td>
         </tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00038">38</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00033">33</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -280,7 +290,7 @@ Friends</h2></td></tr>
       </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00027">27</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00028">28</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -311,7 +321,7 @@ Friends</h2></td></tr>
 
 <p>Takes ownership of <code>handle</code>, which must not be null. </p>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00046">46</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00041">41</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -338,11 +348,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00095">95</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00084">84</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00482">reset()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00471">reset()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00112">copy_of()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00101">copy_of()</a>.</p>
 
 </div>
 </div>
@@ -370,9 +380,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00125">125</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00114">114</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>, and <a class="el" href="cert__name_8h_source.html#l00482">reset()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>, and <a class="el" href="cert__name_8h_source.html#l00471">reset()</a>.</p>
 
 </div>
 </div>
@@ -437,9 +447,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00229">229</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00218">218</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00210">add_entry_by_txt()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00199">add_entry_by_txt()</a>.</p>
 
 </div>
 </div>
@@ -477,9 +487,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00225">225</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00214">214</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -533,11 +543,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00184">184</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00173">173</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00054">checked()</a>, and <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00049">checked()</a>, and <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00225">add_entry()</a>, <a class="el" href="cert__name_8h_source.html#l00394">set_common_name()</a>, <a class="el" href="cert__name_8h_source.html#l00389">set_country()</a>, <a class="el" href="cert__name_8h_source.html#l00395">set_email()</a>, <a class="el" href="cert__name_8h_source.html#l00391">set_locality()</a>, <a class="el" href="cert__name_8h_source.html#l00392">set_organization()</a>, <a class="el" href="cert__name_8h_source.html#l00393">set_organizational_unit()</a>, and <a class="el" href="cert__name_8h_source.html#l00390">set_state()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00214">add_entry()</a>, <a class="el" href="cert__name_8h_source.html#l00383">set_common_name()</a>, <a class="el" href="cert__name_8h_source.html#l00378">set_country()</a>, <a class="el" href="cert__name_8h_source.html#l00384">set_email()</a>, <a class="el" href="cert__name_8h_source.html#l00380">set_locality()</a>, <a class="el" href="cert__name_8h_source.html#l00381">set_organization()</a>, <a class="el" href="cert__name_8h_source.html#l00382">set_organizational_unit()</a>, and <a class="el" href="cert__name_8h_source.html#l00379">set_state()</a>.</p>
 
 </div>
 </div>
@@ -590,11 +600,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00210">210</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00199">199</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00054">checked()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00049">checked()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00229">add_entry()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00218">add_entry()</a>.</p>
 
 </div>
 </div>
@@ -629,11 +639,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00054">54</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00049">49</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>, and <a class="el" href="cert__name_8h_source.html#l00210">add_entry_by_txt()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>, and <a class="el" href="cert__name_8h_source.html#l00199">add_entry_by_txt()</a>.</p>
 
 </div>
 </div>
@@ -660,9 +670,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00385">385</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00374">374</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -709,7 +719,7 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00429">429</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00418">418</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -746,11 +756,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00112">112</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00101">101</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00095">CertificateName()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00084">CertificateName()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00540">sslpkix::Certificate::issuer()</a>, <a class="el" href="cert_8h_source.html#l00517">sslpkix::Certificate::subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00299">sslpkix::CertificateRequest::subject()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert_8h_source.html#l00534">sslpkix::Certificate::issuer()</a>, <a class="el" href="cert_8h_source.html#l00511">sslpkix::Certificate::subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00294">sslpkix::CertificateRequest::subject()</a>.</p>
 
 </div>
 </div>
@@ -777,9 +787,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00380">380</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00369">369</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -806,9 +816,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00386">386</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00375">375</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -836,11 +846,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00263">263</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00252">252</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00258">get_entry()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00247">get_entry()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00076">entry_value_to_utf8()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00065">entry_value_to_utf8()</a>.</p>
 
 </div>
 </div>
@@ -870,9 +880,9 @@ Friends</h2></td></tr>
 <p>Get the number of entries in the certificate name. </p>
 <dl class="section note"><dt>Note</dt><dd>If handle is null, return 0 </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00237">237</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00226">226</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
 </div>
 </div>
@@ -900,9 +910,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00312">312</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00301">301</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -949,9 +959,9 @@ Friends</h2></td></tr>
 <p>Get entry value into provided buffer. </p>
 <dl class="section note"><dt>Note</dt><dd>If buffer is null, return the size of the entry value </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00320">320</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00309">309</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -998,11 +1008,11 @@ Friends</h2></td></tr>
 </dl>
 <dl class="section return"><dt>Returns</dt><dd>The length of the UTF-8 value in bytes, <code>entry_not_found</code> if the handle is null or has no such entry, or -1 if the value cannot be converted. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00076">76</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00065">65</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00263">entry()</a>, <a class="el" href="cert__name_8h_source.html#l00067">entry_not_found</a>, and <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00252">entry()</a>, <a class="el" href="cert__name_8h_source.html#l00056">entry_not_found</a>, and <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -1030,9 +1040,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00250">250</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00239">239</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00245">find_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00234">find_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1073,11 +1083,11 @@ Friends</h2></td></tr>
 <p>Find an entry by NID. </p>
 <dl class="section note"><dt>Note</dt><dd>If start_pos is -1, start from the beginning </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00245">245</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00234">234</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00250">find_entry()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00239">find_entry()</a>.</p>
 
 </div>
 </div>
@@ -1108,11 +1118,11 @@ Friends</h2></td></tr>
 <p>Get an entry by index. </p>
 <dl class="section note"><dt>Note</dt><dd>If index is out of bounds, return nullptr </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00258">258</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00247">247</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00263">entry()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00252">entry()</a>.</p>
 
 </div>
 </div>
@@ -1149,11 +1159,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00272">272</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00261">261</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00067">entry_not_found</a>, <a class="el" href="cert__name_8h_source.html#l00076">entry_value_to_utf8()</a>, and <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00056">entry_not_found</a>, <a class="el" href="cert__name_8h_source.html#l00065">entry_value_to_utf8()</a>, and <a class="el" href="error_8cpp_source.html#l00043">sslpkix::error::to_string()</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00385">common_name()</a>, <a class="el" href="cert__name_8h_source.html#l00380">country()</a>, <a class="el" href="cert__name_8h_source.html#l00386">email()</a>, <a class="el" href="cert__name_8h_source.html#l00312">entry_value()</a>, <a class="el" href="cert__name_8h_source.html#l00382">locality()</a>, <a class="el" href="cert__name_8h_source.html#l00383">organization()</a>, <a class="el" href="cert__name_8h_source.html#l00384">organizational_unit()</a>, and <a class="el" href="cert__name_8h_source.html#l00381">state()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00374">common_name()</a>, <a class="el" href="cert__name_8h_source.html#l00369">country()</a>, <a class="el" href="cert__name_8h_source.html#l00375">email()</a>, <a class="el" href="cert__name_8h_source.html#l00301">entry_value()</a>, <a class="el" href="cert__name_8h_source.html#l00371">locality()</a>, <a class="el" href="cert__name_8h_source.html#l00372">organization()</a>, <a class="el" href="cert__name_8h_source.html#l00373">organizational_unit()</a>, and <a class="el" href="cert__name_8h_source.html#l00370">state()</a>.</p>
 
 </div>
 </div>
@@ -1200,9 +1210,9 @@ Friends</h2></td></tr>
 <p>Get entry value, as UTF-8, into provided buffer. </p>
 <dl class="section note"><dt>Note</dt><dd>If buffer is null, return the length of the UTF-8 value, in bytes. Otherwise copy at most <code>buffer_size - 1</code> bytes, NUL-terminate, and return the number of bytes copied. Return -1 if the entry is not found or its value cannot be converted to UTF-8. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00292">292</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00281">281</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00076">entry_value_to_utf8()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00065">entry_value_to_utf8()</a>.</p>
 
 </div>
 </div>
@@ -1229,11 +1239,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00159">159</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00148">148</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00482">reset()</a>, <a class="el" href="cert_8h_source.html#l00525">sslpkix::Certificate::set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00502">sslpkix::Certificate::set_subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00286">sslpkix::CertificateRequest::set_subject()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00471">reset()</a>, <a class="el" href="cert_8h_source.html#l00519">sslpkix::Certificate::set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00496">sslpkix::Certificate::set_subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00281">sslpkix::CertificateRequest::set_subject()</a>.</p>
 
 </div>
 </div>
@@ -1260,9 +1270,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00163">163</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00152">152</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
 </div>
 </div>
@@ -1289,11 +1299,11 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00167">167</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00156">156</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00172">operator bool()</a>, <a class="el" href="cert_8h_source.html#l00525">sslpkix::Certificate::set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00502">sslpkix::Certificate::set_subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00286">sslpkix::CertificateRequest::set_subject()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00161">operator bool()</a>, <a class="el" href="cert_8h_source.html#l00519">sslpkix::Certificate::set_issuer()</a>, <a class="el" href="cert_8h_source.html#l00496">sslpkix::Certificate::set_subject()</a>, and <a class="el" href="cert__req_8h_source.html#l00281">sslpkix::CertificateRequest::set_subject()</a>.</p>
 
 </div>
 </div>
@@ -1320,9 +1330,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00382">382</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00371">371</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -1349,9 +1359,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00347">347</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00336">336</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00330">to_string()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00319">to_string()</a>.</p>
 
 </div>
 </div>
@@ -1389,9 +1399,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00375">375</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00364">364</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00355">print_ex()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00344">print_ex()</a>.</p>
 
 </div>
 </div>
@@ -1418,9 +1428,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00172">172</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00161">161</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00167">has_handle()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00156">has_handle()</a>.</p>
 
 </div>
 </div>
@@ -1474,7 +1484,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00147">147</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00136">136</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -1501,9 +1511,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00383">383</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00372">372</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -1530,9 +1540,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00384">384</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00373">373</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -1561,9 +1571,9 @@ Friends</h2></td></tr>
 </div><div class="memdoc">
 <dl class="section return"><dt>Returns</dt><dd>false if the output BIO cannot be created or printing fails. </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00366">366</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00355">355</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00355">print_ex()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00344">print_ex()</a>.</p>
 
 </div>
 </div>
@@ -1610,11 +1620,11 @@ Friends</h2></td></tr>
 <p>Print the certificate name to a BIO. </p>
 <dl class="section note"><dt>Note</dt><dd>If handle is null, print nothing and return false </dd></dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00355">355</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00344">344</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00375">one_line_print()</a>, and <a class="el" href="cert__name_8h_source.html#l00366">print()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00364">one_line_print()</a>, and <a class="el" href="cert__name_8h_source.html#l00355">print()</a>.</p>
 
 </div>
 </div>
@@ -1644,11 +1654,11 @@ Friends</h2></td></tr>
 
 <p>Reset with new handle (takes ownership) </p>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00482">482</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00471">471</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00159">handle()</a>, and <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00148">handle()</a>, and <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00095">CertificateName()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00084">CertificateName()</a>.</p>
 
 </div>
 </div>
@@ -1676,9 +1686,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00394">394</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00383">383</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1706,9 +1716,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00389">389</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00378">378</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1736,9 +1746,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00395">395</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00384">384</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1766,9 +1776,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00391">391</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00380">380</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1796,9 +1806,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00392">392</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00381">381</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1826,9 +1836,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00393">393</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00382">382</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1856,9 +1866,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00390">390</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00379">379</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00184">add_entry_by_nid()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00173">add_entry_by_nid()</a>.</p>
 
 </div>
 </div>
@@ -1885,9 +1895,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00381">381</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00370">370</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -1923,11 +1933,11 @@ Friends</h2></td></tr>
   </dd>
 </dl>
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00330">330</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00319">319</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00041">handle_</a>.</p>
+<p class="reference">References <a class="el" href="cert__name_8h_source.html#l00036">handle_</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00347">one_line()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00336">one_line()</a>.</p>
 
 </div>
 </div>
@@ -1952,7 +1962,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00486">486</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00475">475</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -1976,7 +1986,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00487">487</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00476">476</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -2014,7 +2024,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00410">410</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00399">399</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -2052,7 +2062,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00414">414</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00403">403</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -2090,7 +2100,7 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00398">398</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00387">387</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
 </div>
 </div>
@@ -2115,9 +2125,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00067">67</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00056">56</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00076">entry_value_to_utf8()</a>, and <a class="el" href="cert__name_8h_source.html#l00272">get_entry_value()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00065">entry_value_to_utf8()</a>, and <a class="el" href="cert__name_8h_source.html#l00261">get_entry_value()</a>.</p>
 
 </div>
 </div>
@@ -2141,9 +2151,9 @@ Friends</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00041">41</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="cert__name_8h_source.html#l00036">36</a> of file <a class="el" href="cert__name_8h_source.html">cert_name.h</a>.</p>
 
-<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00125">CertificateName()</a>, <a class="el" href="cert__name_8h_source.html#l00054">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00237">entry_count()</a>, <a class="el" href="cert__name_8h_source.html#l00076">entry_value_to_utf8()</a>, <a class="el" href="cert__name_8h_source.html#l00245">find_entry_by_nid()</a>, <a class="el" href="cert__name_8h_source.html#l00258">get_entry()</a>, <a class="el" href="cert__name_8h_source.html#l00159">handle()</a>, <a class="el" href="cert__name_8h_source.html#l00167">has_handle()</a>, <a class="el" href="cert__name_8h_source.html#l00355">print_ex()</a>, <a class="el" href="cert__name_8h_source.html#l00482">reset()</a>, and <a class="el" href="cert__name_8h_source.html#l00330">to_string()</a>.</p>
+<p class="reference">Referenced by <a class="el" href="cert__name_8h_source.html#l00114">CertificateName()</a>, <a class="el" href="cert__name_8h_source.html#l00049">checked()</a>, <a class="el" href="cert__name_8h_source.html#l00226">entry_count()</a>, <a class="el" href="cert__name_8h_source.html#l00065">entry_value_to_utf8()</a>, <a class="el" href="cert__name_8h_source.html#l00234">find_entry_by_nid()</a>, <a class="el" href="cert__name_8h_source.html#l00247">get_entry()</a>, <a class="el" href="cert__name_8h_source.html#l00148">handle()</a>, <a class="el" href="cert__name_8h_source.html#l00156">has_handle()</a>, <a class="el" href="cert__name_8h_source.html#l00344">print_ex()</a>, <a class="el" href="cert__name_8h_source.html#l00471">reset()</a>, and <a class="el" href="cert__name_8h_source.html#l00319">to_string()</a>.</p>
 
 </div>
 </div>
@@ -2153,7 +2163,7 @@ Friends</h2></td></tr>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Mon Dec 21 2026 00:22:16 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>libsslpkix: sslpkix::detail::EVP_PKEY_Deleter Struct Reference</title>
+<title>libsslpkix: sslpkix::OpenSSLFree Struct Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -63,31 +63,36 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="namespacesslpkix.html">sslpkix</a></li><li class="navelem"><a class="el" href="namespacesslpkix_1_1detail.html">detail</a></li><li class="navelem"><a class="el" href="structsslpkix_1_1detail_1_1EVP__PKEY__Deleter.html">EVP_PKEY_Deleter</a></li>  </ul>
+<li class="navelem"><a class="el" href="namespacesslpkix.html">sslpkix</a></li><li class="navelem"><a class="el" href="structsslpkix_1_1OpenSSLFree.html">OpenSSLFree</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="structsslpkix_1_1detail_1_1EVP__PKEY__Deleter-members.html">List of all members</a>  </div>
+<a href="structsslpkix_1_1OpenSSLFree-members.html">List of all members</a>  </div>
   <div class="headertitle">
-<div class="title">sslpkix::detail::EVP_PKEY_Deleter Struct Reference</div>  </div>
+<div class="title">sslpkix::OpenSSLFree Struct Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
 
-<p><code>#include &lt;<a class="el" href="key__details_8h_source.html">key_details.h</a>&gt;</code></p>
+<p>A <code>std::unique_ptr</code> deleter for memory OpenSSL allocated, such as DER or hex buffers.  
+ <a href="structsslpkix_1_1OpenSSLFree.html#details">More...</a></p>
+
+<p><code>#include &lt;<a class="el" href="deleter_8h_source.html">deleter.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a8542006972821b6feb4552c85be8202b"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1detail_1_1EVP__PKEY__Deleter.html#a8542006972821b6feb4552c85be8202b">operator()</a> (EVP_PKEY *ptr) const noexcept</td></tr>
-<tr class="separator:a8542006972821b6feb4552c85be8202b"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:ac679eb57aeea80ec4cf95c1dbae59054"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1OpenSSLFree.html#ac679eb57aeea80ec4cf95c1dbae59054">operator()</a> (void *ptr) const noexcept</td></tr>
+<tr class="separator:ac679eb57aeea80ec4cf95c1dbae59054"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock">
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00047">47</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<div class="textblock"><p>A <code>std::unique_ptr</code> deleter for memory OpenSSL allocated, such as DER or hex buffers. </p>
+<dl class="section note"><dt>Note</dt><dd><code>OPENSSL_free</code> is a macro, so <code><a class="el" href="structsslpkix_1_1FreeWith.html" title="A std::unique_ptr deleter that calls the OpenSSL free function Fn, for example std::unique_ptr&lt;BIGNUM...">FreeWith</a></code> cannot take it. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="deleter_8h_source.html#l00026">26</a> of file <a class="el" href="deleter_8h_source.html">deleter.h</a>.</p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
-<a id="a8542006972821b6feb4552c85be8202b"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a8542006972821b6feb4552c85be8202b">&#9670;&nbsp;</a></span>operator()()</h2>
+<a id="ac679eb57aeea80ec4cf95c1dbae59054"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#ac679eb57aeea80ec4cf95c1dbae59054">&#9670;&nbsp;</a></span>operator()()</h2>
 
 <div class="memitem">
 <div class="memproto">
@@ -96,9 +101,9 @@ Public Member Functions</h2></td></tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void sslpkix::detail::EVP_PKEY_Deleter::operator() </td>
+          <td class="memname">void sslpkix::OpenSSLFree::operator() </td>
           <td>(</td>
-          <td class="paramtype">EVP_PKEY *&#160;</td>
+          <td class="paramtype">void *&#160;</td>
           <td class="paramname"><em>ptr</em></td><td>)</td>
           <td> const</td>
         </tr>
@@ -110,17 +115,17 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="key__details_8h_source.html#l00048">48</a> of file <a class="el" href="key__details_8h_source.html">key_details.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="deleter_8h_source.html#l00027">27</a> of file <a class="el" href="deleter_8h_source.html">deleter.h</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li><a class="el" href="key__details_8h_source.html">key_details.h</a></li>
+<li><a class="el" href="deleter_8h_source.html">deleter.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Mon Dec 21 2026 00:22:16 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

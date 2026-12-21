@@ -5,7 +5,7 @@
 <meta http-equiv="X-UA-Compatible" content="IE=9"/>
 <meta name="generator" content="Doxygen 1.9.1"/>
 <meta name="viewport" content="width=device-width, initial-scale=1"/>
-<title>libsslpkix: sslpkix::BioDeleter Struct Reference</title>
+<title>libsslpkix: sslpkix::FreeWith&lt; Fn &gt; Struct Template Reference</title>
 <link href="tabs.css" rel="stylesheet" type="text/css"/>
 <script type="text/javascript" src="jquery.js"></script>
 <script type="text/javascript" src="dynsections.js"></script>
@@ -63,47 +63,58 @@ $(function() {
 
 <div id="nav-path" class="navpath">
   <ul>
-<li class="navelem"><a class="el" href="namespacesslpkix.html">sslpkix</a></li><li class="navelem"><a class="el" href="structsslpkix_1_1BioDeleter.html">BioDeleter</a></li>  </ul>
+<li class="navelem"><a class="el" href="namespacesslpkix.html">sslpkix</a></li><li class="navelem"><a class="el" href="structsslpkix_1_1FreeWith.html">FreeWith</a></li>  </ul>
 </div>
 </div><!-- top -->
 <div class="header">
   <div class="summary">
 <a href="#pub-methods">Public Member Functions</a> &#124;
-<a href="structsslpkix_1_1BioDeleter-members.html">List of all members</a>  </div>
+<a href="structsslpkix_1_1FreeWith-members.html">List of all members</a>  </div>
   <div class="headertitle">
-<div class="title">sslpkix::BioDeleter Struct Reference</div>  </div>
+<div class="title">sslpkix::FreeWith&lt; Fn &gt; Struct Template Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
 
-<p>Frees a BIO. Shared by <code><a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a></code> and <code><a class="el" href="classsslpkix_1_1IoSink.html">IoSink</a></code>.  
- <a href="structsslpkix_1_1BioDeleter.html#details">More...</a></p>
+<p>A <code>std::unique_ptr</code> deleter that calls the OpenSSL free function <code>Fn</code>, for example <code>std::unique_ptr&lt;BIGNUM, <a class="el" href="structsslpkix_1_1FreeWith.html" title="A std::unique_ptr deleter that calls the OpenSSL free function Fn, for example std::unique_ptr&lt;BIGNUM...">FreeWith</a>&lt;&amp;BN_free&gt;&gt;</code>.  
+ <a href="structsslpkix_1_1FreeWith.html#details">More...</a></p>
 
-<p><code>#include &lt;<a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>&gt;</code></p>
+<p><code>#include &lt;<a class="el" href="deleter_8h_source.html">deleter.h</a>&gt;</code></p>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="pub-methods"></a>
 Public Member Functions</h2></td></tr>
-<tr class="memitem:a2dc2df8e075e7e84782f5978d40915d1"><td class="memItemLeft" align="right" valign="top">void&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1BioDeleter.html#a2dc2df8e075e7e84782f5978d40915d1">operator()</a> (BIO *bio) const noexcept</td></tr>
-<tr class="separator:a2dc2df8e075e7e84782f5978d40915d1"><td class="memSeparator" colspan="2">&#160;</td></tr>
+<tr class="memitem:a9630b0e670340ae19187ba551a2e1385"><td class="memTemplParams" colspan="2">template&lt;typename T &gt; </td></tr>
+<tr class="memitem:a9630b0e670340ae19187ba551a2e1385"><td class="memTemplItemLeft" align="right" valign="top">void&#160;</td><td class="memTemplItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1FreeWith.html#a9630b0e670340ae19187ba551a2e1385">operator()</a> (T *ptr) const noexcept</td></tr>
+<tr class="separator:a9630b0e670340ae19187ba551a2e1385"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 <a name="details" id="details"></a><h2 class="groupheader">Detailed Description</h2>
-<div class="textblock"><p>Frees a BIO. Shared by <code><a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a></code> and <code><a class="el" href="classsslpkix_1_1IoSink.html">IoSink</a></code>. </p>
+<div class="textblock"><h3>template&lt;auto Fn&gt;<br />
+struct sslpkix::FreeWith&lt; Fn &gt;</h3>
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00011">11</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p>A <code>std::unique_ptr</code> deleter that calls the OpenSSL free function <code>Fn</code>, for example <code>std::unique_ptr&lt;BIGNUM, <a class="el" href="structsslpkix_1_1FreeWith.html" title="A std::unique_ptr deleter that calls the OpenSSL free function Fn, for example std::unique_ptr&lt;BIGNUM...">FreeWith</a>&lt;&amp;BN_free&gt;&gt;</code>. </p>
+<dl class="section note"><dt>Note</dt><dd>Unlike <code>decltype(&amp;BN_free)</code>, it holds no function pointer, so the <code>std::unique_ptr</code> is the size of a raw pointer and needs no deleter argument. </dd>
+<dd>
+<code>std::unique_ptr</code> never calls its deleter with a null pointer. </dd></dl>
+
+<p class="definition">Definition at line <a class="el" href="deleter_8h_source.html#l00015">15</a> of file <a class="el" href="deleter_8h_source.html">deleter.h</a>.</p>
 </div><h2 class="groupheader">Member Function Documentation</h2>
-<a id="a2dc2df8e075e7e84782f5978d40915d1"></a>
-<h2 class="memtitle"><span class="permalink"><a href="#a2dc2df8e075e7e84782f5978d40915d1">&#9670;&nbsp;</a></span>operator()()</h2>
+<a id="a9630b0e670340ae19187ba551a2e1385"></a>
+<h2 class="memtitle"><span class="permalink"><a href="#a9630b0e670340ae19187ba551a2e1385">&#9670;&nbsp;</a></span>operator()()</h2>
 
 <div class="memitem">
 <div class="memproto">
+<div class="memtemplate">
+template&lt;auto Fn&gt; </div>
+<div class="memtemplate">
+template&lt;typename T &gt; </div>
 <table class="mlabels">
   <tr>
   <td class="mlabels-left">
       <table class="memname">
         <tr>
-          <td class="memname">void sslpkix::BioDeleter::operator() </td>
+          <td class="memname">void <a class="el" href="structsslpkix_1_1FreeWith.html">sslpkix::FreeWith</a>&lt; Fn &gt;::operator() </td>
           <td>(</td>
-          <td class="paramtype">BIO *&#160;</td>
-          <td class="paramname"><em>bio</em></td><td>)</td>
+          <td class="paramtype">T *&#160;</td>
+          <td class="paramname"><em>ptr</em></td><td>)</td>
           <td> const</td>
         </tr>
       </table>
@@ -114,17 +125,17 @@ Public Member Functions</h2></td></tr>
 </table>
 </div><div class="memdoc">
 
-<p class="definition">Definition at line <a class="el" href="bio__wrapper_8h_source.html#l00012">12</a> of file <a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a>.</p>
+<p class="definition">Definition at line <a class="el" href="deleter_8h_source.html#l00017">17</a> of file <a class="el" href="deleter_8h_source.html">deleter.h</a>.</p>
 
 </div>
 </div>
 <hr/>The documentation for this struct was generated from the following file:<ul>
-<li><a class="el" href="bio__wrapper_8h_source.html">bio_wrapper.h</a></li>
+<li><a class="el" href="deleter_8h_source.html">deleter.h</a></li>
 </ul>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Mon Dec 21 2026 00:22:16 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>

@@ -1,4 +1,5 @@
 var searchData=
 [
-  ['digest_2eh_418',['digest.h',['../digest_8h.html',1,'']]]
+  ['deleter_2eh_419',['deleter.h',['../deleter_8h.html',1,'']]],
+  ['digest_2eh_420',['digest.h',['../digest_8h.html',1,'']]]
 ];

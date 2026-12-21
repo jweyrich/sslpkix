@@ -69,21 +69,25 @@ $(function() {
 <div class="header">
   <div class="summary">
 <a href="#nested-classes">Classes</a> &#124;
-<a href="#namespaces">Namespaces</a>  </div>
+<a href="#namespaces">Namespaces</a> &#124;
+<a href="#typedef-members">Typedefs</a>  </div>
   <div class="headertitle">
 <div class="title">bio_wrapper.h File Reference</div>  </div>
 </div><!--header-->
 <div class="contents">
-<div class="textblock"><code>#include &lt;memory&gt;</code><br />
+<div class="textblock"><code>#include &quot;<a class="el" href="deleter_8h_source.html">sslpkix/deleter.h</a>&quot;</code><br />
+<code>#include &lt;memory&gt;</code><br />
 <code>#include &lt;openssl/bio.h&gt;</code><br />
 </div><div class="textblock"><div class="dynheader">
 Include dependency graph for bio_wrapper.h:</div>
 <div class="dyncontent">
 <div class="center"><img src="bio__wrapper_8h__incl.png" border="0" usemap="#abio__wrapper_8h" alt=""/></div>
 <map name="abio__wrapper_8h" id="abio__wrapper_8h">
-<area shape="rect" title=" " alt="" coords="46,5,159,32"/>
-<area shape="rect" title=" " alt="" coords="5,80,83,107"/>
-<area shape="rect" title=" " alt="" coords="107,80,215,107"/>
+<area shape="rect" title=" " alt="" coords="141,5,255,32"/>
+<area shape="rect" href="deleter_8h.html" title=" " alt="" coords="5,80,135,107"/>
+<area shape="rect" title=" " alt="" coords="159,80,237,107"/>
+<area shape="rect" title=" " alt="" coords="261,80,369,107"/>
+<area shape="rect" title=" " alt="" coords="5,155,135,181"/>
 </map>
 </div>
 </div><div class="textblock"><div class="dynheader">
@@ -111,9 +115,6 @@ This graph shows which files directly or indirectly include this file:</div>
 <table class="memberdecls">
 <tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="nested-classes"></a>
 Classes</h2></td></tr>
-<tr class="memitem:"><td class="memItemLeft" align="right" valign="top">struct &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="structsslpkix_1_1BioDeleter.html">sslpkix::BioDeleter</a></td></tr>
-<tr class="memdesc:"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees a BIO. Shared by <code><a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a></code> and <code><a class="el" href="classsslpkix_1_1IoSink.html">IoSink</a></code>.  <a href="structsslpkix_1_1BioDeleter.html#details">More...</a><br /></td></tr>
-<tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 <tr class="memitem:"><td class="memItemLeft" align="right" valign="top">class &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="classsslpkix_1_1BioWrapper.html">sslpkix::BioWrapper</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table><table class="memberdecls">
@@ -121,11 +122,17 @@ Classes</h2></td></tr>
 Namespaces</h2></td></tr>
 <tr class="memitem:namespacesslpkix"><td class="memItemLeft" align="right" valign="top"> &#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html">sslpkix</a></td></tr>
 <tr class="separator:"><td class="memSeparator" colspan="2">&#160;</td></tr>
+</table><table class="memberdecls">
+<tr class="heading"><td colspan="2"><h2 class="groupheader"><a name="typedef-members"></a>
+Typedefs</h2></td></tr>
+<tr class="memitem:ae89e178917c01dd1f68a4e1dbef0ea7a"><td class="memItemLeft" align="right" valign="top">using&#160;</td><td class="memItemRight" valign="bottom"><a class="el" href="namespacesslpkix.html#ae89e178917c01dd1f68a4e1dbef0ea7a">sslpkix::BioDeleter</a> = FreeWith&lt;&amp;BIO_free &gt;</td></tr>
+<tr class="memdesc:ae89e178917c01dd1f68a4e1dbef0ea7a"><td class="mdescLeft">&#160;</td><td class="mdescRight">Frees a BIO. Shared by <code><a class="el" href="classsslpkix_1_1BioWrapper.html">BioWrapper</a></code> and <code><a class="el" href="classsslpkix_1_1IoSink.html">IoSink</a></code>.  <a href="namespacesslpkix.html#ae89e178917c01dd1f68a4e1dbef0ea7a">More...</a><br /></td></tr>
+<tr class="separator:ae89e178917c01dd1f68a4e1dbef0ea7a"><td class="memSeparator" colspan="2">&#160;</td></tr>
 </table>
 </div><!-- contents -->
 <!-- start footer part -->
 <hr class="footer"/><address class="footer"><small>
-Generated on Sat Dec 19 2026 03:12:54 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
+Generated on Mon Dec 21 2026 00:22:16 for libsslpkix by&#160;<a href="https://www.doxygen.org/index.html"><img class="footer" src="doxygen.svg" width="104" height="31" alt="doxygen"/></a> 1.9.1
 </small></address>
 </body>
 </html>
