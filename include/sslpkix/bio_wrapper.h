@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sslpkix/deleter.h"
 #include <memory>
 #include <openssl/bio.h>
 
@@ -8,13 +9,7 @@ namespace sslpkix {
 /**
  * @brief Frees a BIO. Shared by `BioWrapper` and `IoSink`.
  */
-struct BioDeleter {
-    void operator()(BIO* bio) const noexcept {
-        if (bio) {
-            BIO_free(bio);
-        }
-    }
-};
+using BioDeleter = FreeWith<&BIO_free>;
 
 class BioWrapper {
 public:

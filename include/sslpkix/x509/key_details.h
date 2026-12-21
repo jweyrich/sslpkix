@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sslpkix/deleter.h"
 #include "sslpkix/exception.h"
 #include <initializer_list>
 #include <memory> // For std::unique_ptr
@@ -44,14 +45,7 @@ using LogicError = exception::LogicError;
 namespace detail {
 
 // Custom deleter for EVP_PKEY
-struct EVP_PKEY_Deleter {
-    void operator()(EVP_PKEY* ptr) const noexcept {
-        if (ptr) {
-            // std::cout << "Freeing EVP_PKEY " << ptr << std::endl;
-            EVP_PKEY_free(ptr);
-        }
-    }
-};
+using EVP_PKEY_Deleter = FreeWith<&EVP_PKEY_free>;
 
 using handle_type = EVP_PKEY;
 using handle_ptr = std::unique_ptr<handle_type, EVP_PKEY_Deleter>;

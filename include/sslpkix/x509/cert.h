@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sslpkix/bio_wrapper.h"
+#include "sslpkix/deleter.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
 #include "sslpkix/x509/cert_name.h"
@@ -35,13 +36,7 @@ using OverflowError = exception::OverflowError;
 class Certificate {
 public:
     // Custom deleter for OpenSSL X509
-    struct Deleter {
-        void operator()(X509* ptr) const noexcept {
-            if (ptr) {
-                X509_free(ptr);
-            }
-        }
-    };
+    using Deleter = FreeWith<&X509_free>;
 
     using handle_type = X509;
     using handle_ptr = std::unique_ptr<handle_type, Deleter>;
@@ -336,8 +331,8 @@ public:
         }
 
         ERR_clear_error();
-        std::unique_ptr<BIGNUM, decltype(&BN_free)> bn(
-            BN_bin2bn(big_endian.data(), static_cast<int>(big_endian.size()), nullptr), BN_free);
+        std::unique_ptr<BIGNUM, FreeWith<&BN_free>> bn(
+            BN_bin2bn(big_endian.data(), static_cast<int>(big_endian.size()), nullptr));
         if (!bn) {
             throw error::cert::RuntimeError("Failed to convert certificate serial number");
         }
@@ -369,13 +364,12 @@ public:
         auto* x509 = checked();
 
         ERR_clear_error();
-        std::unique_ptr<BIGNUM, decltype(&BN_free)> bn(
-            ASN1_INTEGER_to_BN(X509_get0_serialNumber(x509), nullptr), BN_free);
+        std::unique_ptr<BIGNUM, FreeWith<&BN_free>> bn(
+            ASN1_INTEGER_to_BN(X509_get0_serialNumber(x509), nullptr));
         if (!bn) {
             throw error::cert::RuntimeError("Failed to convert certificate serial number");
         }
-        std::unique_ptr<char, void (*)(char*)> hex(
-            BN_bn2hex(bn.get()), [](char* p) { OPENSSL_free(p); });
+        std::unique_ptr<char, OpenSSLFree> hex(BN_bn2hex(bn.get()));
         if (!hex) {
             throw error::cert::RuntimeError("Failed to convert certificate serial number to hex");
         }
@@ -896,8 +890,7 @@ private:
         }
 
         // Use RAII for extension cleanup
-        std::unique_ptr<X509_EXTENSION, decltype(&X509_EXTENSION_free)>
-            ext_guard(ext, &X509_EXTENSION_free);
+        std::unique_ptr<X509_EXTENSION, FreeWith<&X509_EXTENSION_free>> ext_guard(ext);
 
         if (X509_add_ext(subject, ext, -1) == 0) {
             throw error::cert::RuntimeError("Failed to add extension with NID: " + std::to_string(nid));

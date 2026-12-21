@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sslpkix/bio_wrapper.h"
+#include "sslpkix/deleter.h"
 #include "sslpkix/x509/digest.h"
 #include "sslpkix/x509/key.h"
 #include "sslpkix/x509/cert_name.h"
@@ -25,13 +26,7 @@ using LogicError = exception::LogicError;
 class CertificateRequest {
 public:
     // Custom deleter for OpenSSL X509_REQ
-    struct Deleter {
-        void operator()(X509_REQ* ptr) const noexcept {
-            if (ptr) {
-                X509_REQ_free(ptr);
-            }
-        }
-    };
+    using Deleter = FreeWith<&X509_REQ_free>;
 
     using handle_type = X509_REQ;
     using unique_ptr_type = std::unique_ptr<handle_type, Deleter>;
@@ -85,7 +80,7 @@ public:
         unsigned char* der = nullptr;
         ERR_set_mark();
         const int length = i2d_X509_REQ(src, &der);
-        std::unique_ptr<unsigned char, void (*)(unsigned char*)> der_guard(der, [](unsigned char* ptr) { OPENSSL_free(ptr); });
+        std::unique_ptr<unsigned char, OpenSSLFree> der_guard(der);
         if (length <= 0) {
             // The request cannot be encoded. The mark discards the encoder's errors.
             ERR_pop_to_mark();
