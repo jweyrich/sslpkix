@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sslpkix/deleter.h"
 #include "sslpkix/x509/key_capabilities.h"
 #include "sslpkix/x509/key_details.h"
 #include <openssl/core_names.h> // For OSSL parameter names
@@ -42,7 +43,7 @@ struct is_key_type_supported<T, std::void_t<decltype(key_type_traits<T>::evp_pke
 template <typename T>
 constexpr bool is_key_type_supported_v = is_key_type_supported<T>::value;
 
-using ossl_param_ptr = std::unique_ptr<OSSL_PARAM, decltype(&OSSL_PARAM_free)>;
+using ossl_param_ptr = std::unique_ptr<OSSL_PARAM, FreeWith<&OSSL_PARAM_free>>;
 
 ossl_param_ptr build_key_params(OSSL_PARAM_BLD* builder);
 

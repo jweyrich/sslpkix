@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sslpkix/bio_wrapper.h"
+#include "sslpkix/deleter.h"
 #include "sslpkix/exception.h"
 #include <iostream>
 #include <string>
@@ -27,13 +28,7 @@ public:
     using handle_type = X509_NAME;
 
     // Custom deleter for OpenSSL X509_NAME
-    struct Deleter {
-        void operator()(X509_NAME* ptr) const noexcept {
-            if (ptr) {
-                X509_NAME_free(ptr);
-            }
-        }
-    };
+    using Deleter = FreeWith<&X509_NAME_free>;
 
     using handle_ptr = std::unique_ptr<X509_NAME, Deleter>;
 
@@ -57,12 +52,6 @@ private:
         }
         return handle_.get();
     }
-
-    struct OpenSSLFree {
-        void operator()(unsigned char* ptr) const noexcept {
-            OPENSSL_free(ptr);
-        }
-    };
 
     static constexpr int entry_not_found = -2;
 

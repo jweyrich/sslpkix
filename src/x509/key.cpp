@@ -5,9 +5,9 @@
 
 namespace sslpkix {
 
-using param_builder_ptr = std::unique_ptr<OSSL_PARAM_BLD, decltype(&OSSL_PARAM_BLD_free)>;
-using ossl_param_ptr = std::unique_ptr<OSSL_PARAM, decltype(&OSSL_PARAM_free)>;
-using evp_pkey_ctx_ptr = std::unique_ptr<EVP_PKEY_CTX, decltype(&EVP_PKEY_CTX_free)>;
+using param_builder_ptr = std::unique_ptr<OSSL_PARAM_BLD, FreeWith<&OSSL_PARAM_BLD_free>>;
+using ossl_param_ptr = std::unique_ptr<OSSL_PARAM, FreeWith<&OSSL_PARAM_free>>;
+using evp_pkey_ctx_ptr = std::unique_ptr<EVP_PKEY_CTX, FreeWith<&EVP_PKEY_CTX_free>>;
 
 namespace traits {
 
@@ -16,7 +16,7 @@ ossl_param_ptr build_key_params(OSSL_PARAM_BLD* builder) {
     if (!params) {
         throw error::key::RuntimeError("Failed on OSSL_PARAM_BLD_to_param");
     }
-    return ossl_param_ptr(params, OSSL_PARAM_free);
+    return ossl_param_ptr(params);
 }
 
 std::optional<key_traits_variant> lookup_key_traits(const char* key_type_name) {
@@ -67,14 +67,14 @@ PublicKey PrivateKey::public_key() const {
     }
 
     // Build provider-native BN parameters directly:
-    param_builder_ptr params_builder(OSSL_PARAM_BLD_new(), OSSL_PARAM_BLD_free);
+    param_builder_ptr params_builder(OSSL_PARAM_BLD_new());
     if (!params_builder) {
         throw error::key::RuntimeError("Failed on OSSL_PARAM_BLD_new");
     }
 
     auto params = traits::extract_pubkey_parameters(key_type_name, pkey, params_builder.get());
 
-    evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
+    evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr));
     if (!ctx) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
     }
@@ -102,7 +102,7 @@ handle_ptr generate_key_ex(const char* key_type_name, const OSSL_PARAM* params) 
 
     ERR_clear_error();
     // Create a context for key generation based on algorithm name
-    evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
+    evp_pkey_ctx_ptr ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr));
     if (!ctx) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
     }
@@ -132,7 +132,7 @@ handle_ptr generate_key_with_paramgen(const char* key_type_name, const OSSL_PARA
 
     ERR_clear_error();
     // Step 1: generate the domain parameters
-    evp_pkey_ctx_ptr param_ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr), EVP_PKEY_CTX_free);
+    evp_pkey_ctx_ptr param_ctx(EVP_PKEY_CTX_new_from_name(nullptr, key_type_name, nullptr));
     if (!param_ctx) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_name");
     }
@@ -149,10 +149,10 @@ handle_ptr generate_key_with_paramgen(const char* key_type_name, const OSSL_PARA
     if (EVP_PKEY_generate(param_ctx.get(), &raw_domain_params) != 1) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_generate (paramgen)");
     }
-    std::unique_ptr<EVP_PKEY, decltype(&EVP_PKEY_free)> domain_params(raw_domain_params, EVP_PKEY_free);
+    std::unique_ptr<EVP_PKEY, FreeWith<&EVP_PKEY_free>> domain_params(raw_domain_params);
 
     // Step 2: generate the key from the domain parameters
-    evp_pkey_ctx_ptr key_ctx(EVP_PKEY_CTX_new_from_pkey(nullptr, domain_params.get(), nullptr), EVP_PKEY_CTX_free);
+    evp_pkey_ctx_ptr key_ctx(EVP_PKEY_CTX_new_from_pkey(nullptr, domain_params.get(), nullptr));
     if (!key_ctx) {
         throw error::key::RuntimeError("Failed on EVP_PKEY_CTX_new_from_pkey");
     }

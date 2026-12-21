@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sslpkix/bio_wrapper.h"
+#include "sslpkix/deleter.h"
 #include "sslpkix/iosink.h"
 #include "sslpkix/exception.h"
 #include "sslpkix/x509/key_capabilities.h"
@@ -535,9 +536,8 @@ public:
         }
         ERR_clear_error();
         EVP_PKEY* decoded = nullptr;
-        std::unique_ptr<OSSL_DECODER_CTX, decltype(&OSSL_DECODER_CTX_free)> ctx(
-            OSSL_DECODER_CTX_new_for_pkey(&decoded, "DER", nullptr, nullptr, EVP_PKEY_KEYPAIR, nullptr, nullptr),
-            OSSL_DECODER_CTX_free);
+        std::unique_ptr<OSSL_DECODER_CTX, FreeWith<&OSSL_DECODER_CTX_free>> ctx(
+            OSSL_DECODER_CTX_new_for_pkey(&decoded, "DER", nullptr, nullptr, EVP_PKEY_KEYPAIR, nullptr, nullptr));
         if (!ctx) {
             throw error::key::RuntimeError("Failed to create a DER private key decoder");
         }
@@ -721,7 +721,7 @@ inline PublicKey decode_spki(const X509_PUBKEY* spki) {
     }
     unsigned char* der = nullptr;
     const int length = i2d_X509_PUBKEY(spki, &der);
-    std::unique_ptr<unsigned char, void (*)(unsigned char*)> der_guard(der, [](unsigned char* ptr) { OPENSSL_free(ptr); });
+    std::unique_ptr<unsigned char, OpenSSLFree> der_guard(der);
     if (length <= 0) {
         throw error::key::RuntimeError("Failed to get public key");
     }

@@ -1,5 +1,6 @@
 #pragma once
 
+#include "sslpkix/deleter.h"
 #include "sslpkix/exception.h"
 #include "sslpkix/x509/cert.h"
 #include <memory> // For std::unique_ptr and std::move
@@ -41,13 +42,7 @@ private:
 class CertificateStore {
 public:
     // Custom deleters for OpenSSL X509_STORE
-    struct Deleter {
-        void operator()(X509_STORE* store) const noexcept {
-            if (store) {
-                X509_STORE_free(store);
-            }
-        }
-    };
+    using Deleter = FreeWith<&X509_STORE_free>;
 
     // More info at http://www.umich.edu/~x509/ssleay/x509_store.html
     using handle_type = X509_STORE;
@@ -111,7 +106,7 @@ public:
             return false;
         }
 
-        // auto param = std::unique_ptr<X509_VERIFY_PARAM, decltype(&X509_VERIFY_PARAM_free)>(..., X509_VERIFY_PARAM_free);
+        // auto param = std::unique_ptr<X509_VERIFY_PARAM, FreeWith<&X509_VERIFY_PARAM_free>>(...);
         // if (!param) {
         //     throw error::cert_store::BadAllocError("Failed to create new verify parameter");
         // }
